@@ -2,16 +2,19 @@ import { loop } from '../../../kit/motion.js';
 import { mulberry32 } from './kit.js';
 
 /** Soft flake sprites, blurred once into small canvases (docs R9). */
-function sprite(radius, blur, alpha) {
+function sprite(radius, blur, alpha, rgb = null) {
   const size = Math.ceil((radius + blur) * 2 + 4);
   const c = document.createElement('canvas');
   c.width = size;
   c.height = size;
   const g = c.getContext('2d');
   const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, radius + blur);
+  const core = Math.max(0.05, radius / (radius + blur));
   grad.addColorStop(0, `rgba(255,255,255,${alpha})`);
-  grad.addColorStop(Math.max(0.05, radius / (radius + blur)), `rgba(255,255,255,${alpha * 0.85})`);
-  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  grad.addColorStop(core * 0.8, `rgba(255,255,255,${alpha * 0.95})`);
+  // on a pale wall a white flake needs a cool rim, or it vanishes
+  if (rgb) grad.addColorStop(Math.min(0.95, core * 1.1), `rgba(${rgb},${alpha * 0.55})`);
+  grad.addColorStop(1, `rgba(${rgb || '255,255,255'},0)`);
   g.fillStyle = grad;
   g.fillRect(0, 0, size, size);
   return c;
@@ -31,7 +34,7 @@ export function createSnow(canvas, opts = {}) {
   const g = canvas.getContext('2d');
   const count = Math.min(90, opts.count ?? 70);
   const rnd = mulberry32(opts.seed || 5);
-  const sprites = BANDS.map((b) => sprite((b.r[0] + b.r[1]) / 2, b.blur * 2, b.alpha));
+  const sprites = BANDS.map((b) => sprite((b.r[0] + b.r[1]) / 2, b.blur * 2, b.alpha, opts.tint || null));
   let W = 1;
   let H = 1;
   let flakes = [];
@@ -107,3 +110,7 @@ export function createSnow(canvas, opts = {}) {
     destroy() { halt(); document.removeEventListener('visibilitychange', onVis); },
   };
 }
+
+/** Places with a pale wall or sky need flakes of a colour that shows: periwinkle snow on pearl, white snow in the dark. */
+export const HIGH_KEY = new Set(['attic', 'shop', 'hill']);
+export const snowTint = (place) => (HIGH_KEY.has(place) ? '104,118,206' : null);

@@ -3,7 +3,7 @@ import { titleLayout } from '../layout.js';
 import { placeSvg } from '../art/places.js';
 import { personSvg, setPose } from '../art/people.js';
 import { bigBoxSvg, figurineInner, globeSvg, wrenSvg } from '../art/props.js';
-import { createSnow } from '../art/snow.js';
+import { createSnow, snowTint } from '../art/snow.js';
 import { GRAIN } from '../art/kit.js';
 import { cue } from '../sound.js';
 import { el, pill, place, press, sq } from '../ui.js';
@@ -74,7 +74,7 @@ export function mount(ctx) {
   if (cabBtn) slab.append(cabBtn);
   root.dataset.has = hasStory ? 'story' : 'new';
 
-  const snow = createSnow(snowCanvas, { count: 70, seed: 9 });
+  const snow = createSnow(snowCanvas, { count: 70, seed: 9, tint: snowTint('attic') });
   let aTimer = 0;
 
   function layout() {
@@ -86,7 +86,7 @@ export function mount(ctx) {
     // the window, the moon, the bench
     const win = land ? { x: w * 0.355, y: h * 0.4, r: Math.min(h * 0.46, w * 0.34) } : { x: w * 0.5, y: h * 0.33, r: Math.min(w * 0.49, h * 0.28) };
     win.moonPos = land ? [1.5, 0.62, 0.23] : [1.52, 0.78, 0.2];
-    art.innerHTML = placeSvg('attic', w, h, { focus: win, floor: land ? 0.78 : 0.76, props: true, noShelves: true, lamp: land ? 0.5 : 0.9 });
+    art.innerHTML = placeSvg('attic', w, h, { focus: win, floor: land ? 0.78 : 0.76, props: true, noShelves: true, noCross: true, noGears: true, lamp: land ? 0.5 : 0.9 });
     snow.resize(w, h);
     const benchY = h * (land ? 0.78 : 0.76);
     // the title, lettered in frost on the pane
@@ -94,7 +94,7 @@ export function mount(ctx) {
     frost.classList.toggle('stack', phone);
     frost.querySelectorAll('.t1, .t2').forEach((e) => { e.innerHTML = phone ? 'Music<br>Box' : 'Music Box'; });
     const tSize = land ? 128 : phone ? Math.min(104, Math.round(w * 0.27)) : 104;
-    frost.style.cssText = phone ? `left:${Math.max(insets.left, 0) + 8}px;top:${insets.top + 92}px;font-size:${tSize}px` : land ? `left:${Math.max(insets.left + 12, w * 0.07)}px;top:${h * 0.07 + insets.top / 2}px;font-size:${tSize}px` : `left:${w * 0.1}px;top:${h * 0.07 + insets.top}px;font-size:${tSize}px`;
+    frost.style.cssText = phone ? `left:${Math.max(insets.left, 0) + 8}px;top:${insets.top + 92}px;font-size:${tSize}px` : land ? `left:${Math.max(insets.left + 12, w * 0.105)}px;top:${h * 0.115 + insets.top / 2}px;font-size:${tSize}px` : `left:${w * 0.1}px;top:${h * 0.07 + insets.top}px;font-size:${tSize}px`;
     // the big box on the bench
     const bw = land ? Math.min(500, w * 0.5) : Math.min(520, w * 0.78);
     const bh = bw * 290 / 460;

@@ -1,4 +1,4 @@
-import { createSnow } from '../art/snow.js';
+import { createSnow, snowTint } from '../art/snow.js';
 import { placeSvg } from '../art/places.js';
 import { GRAIN } from '../art/kit.js';
 import { el } from '../ui.js';
@@ -17,7 +17,7 @@ export function createStage(ctx, place, { snow = true, count = 70, dim = 0, cls 
   const shade = el('div', 'dimmer');
   shade.style.cssText = `position:absolute;inset:0;background:rgba(14,14,43,${dim});pointer-events:none`;
   root.append(art, mist, canvas, vig, grain, shade);
-  const snowEngine = createSnow(canvas, { count: place === 'pond' ? 30 : count, wind: place === 'hill' ? 'gusts' : 'none', seed: 11, still: !snow });
+  const snowEngine = createSnow(canvas, { count: place === 'pond' ? 30 : count, wind: place === 'hill' ? 'gusts' : 'none', seed: 11, still: !snow, tint: snowTint(place) });
   return {
     root,
     snow: snowEngine,

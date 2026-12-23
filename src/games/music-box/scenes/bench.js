@@ -7,7 +7,7 @@ import { benchLayout } from '../layout.js';
 import { createBoard } from '../board.js';
 import { createPlayer } from '../player.js';
 import { createRibbon } from '../ribbon.js';
-import { createSnow } from '../art/snow.js';
+import { createSnow, snowTint } from '../art/snow.js';
 import { placeSvg } from '../art/places.js';
 import { personSvg, setPose } from '../art/people.js';
 import { crankSvg, figurineInner, globeSvg, wrenSvg } from '../art/props.js';
@@ -619,7 +619,7 @@ export function mountBench(ctx, params) {
     },
   });
 
-  const snow = createSnow(snowCanvas, { count: placeName === 'pond' ? 30 : 70, wind: placeName === 'hill' ? 'gusts' : 'none', seed: 3 });
+  const snow = createSnow(snowCanvas, { count: placeName === 'pond' ? 30 : 70, wind: placeName === 'hill' ? 'gusts' : 'none', seed: 3, tint: snowTint(placeName) });
 
   // ----- editing -----
   const pushUndo = () => {

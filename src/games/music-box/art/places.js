@@ -81,7 +81,7 @@ function roundWindow(cx, cy, r, seed = 3, opts = {}) {
 <circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r)}" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="2"/>
 <circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r - 6)}" fill="none" stroke="url(#g-rose)" stroke-width="5"/>
 <g clip-path="url(#${c})"><g transform="translate(${r1(cx - inner)} ${r1(cy - inner)})">${villageSky(inner * 2, inner * 2, seed, { moon: opts.moon === false || opts.noMoon ? null : opts.moonPos ? [inner * opts.moonPos[0], inner * opts.moonPos[1], inner * opts.moonPos[2]] : [inner * 1.45, inner * 0.55, inner * 0.2], tower: 0.34, horizon: 0.72 })}</g>
-<path d="M${r1(cx - inner)} ${r1(cy)} H${r1(cx + inner)} M${r1(cx)} ${r1(cy - inner)} V${r1(cy + inner)}" stroke="${C.pearl}" stroke-width="4" opacity=".92"/>
+${opts.noCross ? '' : `<path d="M${r1(cx - inner)} ${r1(cy)} H${r1(cx + inner)} M${r1(cx)} ${r1(cy - inner)} V${r1(cy + inner)}" stroke="${C.pearl}" stroke-width="4" opacity=".92"/>`}
 <circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(inner)}" fill="url(#${c}g)"/></g>
 <circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(inner)}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>
 <path d="M${r1(cx - inner * 0.8)} ${r1(cy - inner * 0.35)} A${r1(inner * 0.88)} ${r1(inner * 0.88)} 0 0 1 ${r1(cx - inner * 0.3)} ${r1(cy - inner * 0.8)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
@@ -96,7 +96,7 @@ function dustMotes(w, h, seed = 8, count = 14) {
 }
 
 function boxSilhouette(x, y, bw, bh, tone = 0) {
-  return `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(bw)}" height="${r1(bh)}" rx="6" fill="${tone ? C.mist : C.frost}" opacity=".9"/><rect x="${r1(x)}" y="${r1(y + bh * 0.28)}" width="${r1(bw)}" height="3" fill="url(#g-rose)"/><path d="M${r1(x + 4)} ${r1(y + 4)} h${r1(bw * 0.5)}" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/><rect x="${r1(x + bw * 0.3)}" y="${r1(y - 7)}" width="${r1(bw * 0.4)}" height="8" rx="3" fill="${C.pearl}"/>`;
+  return `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(bw)}" height="${r1(bh)}" rx="6" fill="${tone ? '#D5CAF0' : '#FFFFFF'}" stroke="${C.silver}" stroke-width="1.4"/><rect x="${r1(x)}" y="${r1(y + bh * 0.28)}" width="${r1(bw)}" height="3" fill="url(#g-rose)"/><path d="M${r1(x + 4)} ${r1(y + 4)} h${r1(bw * 0.5)}" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/><rect x="${r1(x + bw * 0.3)}" y="${r1(y - 7)}" width="${r1(bw * 0.4)}" height="8" rx="3" fill="${C.pearl}"/>`;
 }
 
 /**
@@ -110,25 +110,28 @@ export function attic(w, h, opts = {}) {
   const wg = uid('aw');
   const rnd = mulberry32(11);
   let s = svgOpen(w, h, 'place-attic');
-  s += `<defs><linearGradient id="${wg}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34306A"/><stop offset=".55" stop-color="${C.dusk}"/><stop offset="1" stop-color="#5B559A"/></linearGradient>
+  s += `<defs><linearGradient id="${wg}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9B2E6"/><stop offset=".5" stop-color="#CACFF0"/><stop offset="1" stop-color="#E6E4F6"/></linearGradient>
 <linearGradient id="${wg}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.frost}" stop-opacity=".95"/><stop offset="1" stop-color="${C.ice}" stop-opacity=".8"/></linearGradient>
 <linearGradient id="${wg}b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${C.moon}" stop-opacity=".16"/><stop offset="1" stop-color="${C.moon}" stop-opacity="0"/></linearGradient>
-<linearGradient id="g-bench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.dusk}" stop-opacity=".55"/><stop offset="1" stop-color="${C.midnight}" stop-opacity=".9"/></linearGradient>
+<linearGradient id="g-bench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.peri}" stop-opacity=".5"/><stop offset="1" stop-color="${C.corn}" stop-opacity=".78"/></linearGradient>
 <radialGradient id="${wg}l" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.lamp}" stop-opacity=".55"/><stop offset=".5" stop-color="${C.halo}" stop-opacity=".2"/><stop offset="1" stop-color="${C.halo}" stop-opacity="0"/></radialGradient></defs>`;
   s += `<rect width="${r1(w)}" height="${r1(h)}" fill="url(#${wg})"/>`;
   // painted panelling: tall boards with a pale edge, a chair rail and a lighter wainscot
   const bw = Math.max(54, w / 16);
   for (let x = 0, i = 0; x < w; x += bw, i += 1) {
-    s += `<rect x="${r1(x)}" y="0" width="${r1(bw)}" height="${r1(floorY)}" fill="${i % 2 ? '#fff' : C.midnight}" opacity="${i % 2 ? 0.035 : 0.06}"/><path d="M${r1(x)} 0 V${r1(floorY)}" stroke="${C.midnight}" stroke-opacity=".28" stroke-width="2"/><path d="M${r1(x + 2)} 0 V${r1(floorY)}" stroke="#fff" stroke-opacity=".06" stroke-width="2"/>`;
+    s += `<rect x="${r1(x)}" y="0" width="${r1(bw)}" height="${r1(floorY)}" fill="${i % 2 ? '#fff' : C.corn}" opacity="${i % 2 ? 0.16 : 0.07}"/><path d="M${r1(x)} 0 V${r1(floorY)}" stroke="${C.corn}" stroke-opacity=".22" stroke-width="2"/><path d="M${r1(x + 2)} 0 V${r1(floorY)}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>`;
   }
   const rail = floorY - h * 0.2;
-  s += `<rect y="${r1(rail)}" width="${r1(w)}" height="${r1(floorY - rail)}" fill="${C.lav}" opacity=".16"/><rect y="${r1(rail - 5)}" width="${r1(w)}" height="8" fill="${C.pearl}" opacity=".5"/><rect y="${r1(rail + 3)}" width="${r1(w)}" height="3" fill="${C.midnight}" opacity=".25"/>`;
+  s += `<rect y="${r1(rail)}" width="${r1(w)}" height="${r1(floorY - rail)}" fill="${C.lav}" opacity=".38"/><rect y="${r1(rail - 5)}" width="${r1(w)}" height="9" fill="${C.pearl}" opacity=".95"/><rect y="${r1(rail - 5)}" width="${r1(w)}" height="2.4" fill="#fff"/><rect y="${r1(rail + 4)}" width="${r1(w)}" height="3" fill="${C.corn}" opacity=".3"/>`;
+  // wainscot panels with a thin rose-gold keyline
+  for (let x = bw * 0.5; x < w; x += bw * 2) s += `<rect x="${r1(x)}" y="${r1(rail + 18)}" width="${r1(bw * 1.2)}" height="${r1(floorY - rail - 32)}" rx="6" fill="#fff" opacity=".18" stroke="${C.rose}" stroke-opacity=".55" stroke-width="1.5"/>`;
   // moonlight falling from the window across the wall and floor
-  s += `<path d="M${r1(f.x - f.r * 0.8)} ${r1(f.y + f.r * 0.6)} L${r1(f.x - f.r * 2.4)} ${r1(floorY)} H${r1(f.x + f.r * 1.1)} L${r1(f.x + f.r * 0.8)} ${r1(f.y + f.r * 0.6)} Z" fill="${C.frost}" opacity=".08"/>`;
-  s += roundWindow(f.x, f.y, f.r, 3, { moonPos: f.moonPos, noMoon: f.noMoon });
+  s += `<path d="M${r1(f.x - f.r * 0.8)} ${r1(f.y + f.r * 0.6)} L${r1(f.x - f.r * 2.4)} ${r1(floorY)} H${r1(f.x + f.r * 1.1)} L${r1(f.x + f.r * 0.8)} ${r1(f.y + f.r * 0.6)} Z" fill="#fff" opacity=".34"/>`;
+  s += roundWindow(f.x, f.y, f.r, 3, { moonPos: f.moonPos, noMoon: f.noMoon, noCross: opts.noCross });
   s += `<rect x="${r1(f.x - f.r * 1.08)}" y="${r1(f.y + f.r * 0.98)}" width="${r1(f.r * 2.16)}" height="12" rx="5" fill="url(#g-porc)" stroke="${C.silver}"/>`;
   // hanging gears on chains (the workshop's ceiling)
-  const gs = land ? [[w * 0.07, 86, 74, 70, 18], [w * 0.2, 56, 52, 60, 12], [w * 0.9, 74, 62, 70, 12], [w * 0.97, 46, 42, 40, 8]] : [[w * 0.12, 70, 70, 20, 18], [w * 0.88, 56, 52, 20, 12]];
+  // hanging gears stay clear of the corner buttons (Home, Hear, Back at the left; the toggles at the right)
+  const gs = opts.noGears ? [] : land ? [[w * 0.33, 78, 70, 70, 18], [w * 0.7, 52, 46, 60, 12]] : [[w * 0.36, 66, 64, 20, 18], [w * 0.7, 52, 46, 20, 12]];
   for (const [gx, gy, size, chain, teeth] of gs) s += `<path d="M${r1(gx)} 0 V${r1(gy - size / 2)}" stroke="${C.steel}" stroke-width="2" stroke-dasharray="4 3"/><use href="#gear${teeth}" x="${r1(gx - size / 2)}" y="${r1(gy - size / 2)}" width="${r1(size)}" height="${r1(size)}" class="hang" style="transform-origin:${r1(gx)}px ${r1(gy)}px"/>`;
   // shelves of unfinished boxes
   if (!opts.noShelves) {
@@ -156,7 +159,7 @@ export function attic(w, h, opts = {}) {
   s += `<ellipse cx="${r1(lx)}" cy="${r1(ly - 40)}" rx="${r1(w * 0.2)}" ry="${r1(h * 0.3)}" fill="url(#${wg}l)"/>`;
   s += `<path d="M${r1(lx - 18)} ${r1(ly)} H${r1(lx + 18)} L${r1(lx + 14)} ${r1(ly - 6)} H${r1(lx - 14)} Z" fill="url(#g-rose)"/><path d="M${r1(lx)} ${r1(ly - 6)} L${r1(lx - 18)} ${r1(ly - 54)} L${r1(lx + 22)} ${r1(ly - 74)}" fill="none" stroke="url(#g-rose)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M${r1(lx + 10)} ${r1(ly - 84)} Q${r1(lx + 40)} ${r1(ly - 96)} ${r1(lx + 48)} ${r1(ly - 66)} Z" fill="${C.pearl}" stroke="${C.silver}"/><circle cx="${r1(lx + 40)}" cy="${r1(ly - 68)}" r="7" fill="${C.lamp}"/>`;
   // the bench: a slab of pale frosted glass on steel legs
-  s += `<rect y="${r1(floorY)}" width="${r1(w)}" height="${r1(h - floorY)}" fill="${C.indigo}"/><rect y="${r1(floorY)}" width="${r1(w)}" height="14" fill="url(#${wg}f)"/><rect y="${r1(floorY)}" width="${r1(w)}" height="3" fill="#fff" opacity=".9"/><rect y="${r1(floorY + 14)}" width="${r1(w)}" height="${r1(h - floorY - 14)}" fill="${C.midnight}" opacity=".5"/><path d="M0 ${r1(floorY + 5)} H${r1(w)}" stroke="${C.ice}" stroke-opacity=".6"/>`;
+  s += `<rect y="${r1(floorY)}" width="${r1(w)}" height="${r1(h - floorY)}" fill="#8791D6"/><rect y="${r1(floorY)}" width="${r1(w)}" height="14" fill="url(#${wg}f)"/><rect y="${r1(floorY)}" width="${r1(w)}" height="3" fill="#fff" opacity=".95"/><rect y="${r1(floorY + 14)}" width="${r1(w)}" height="${r1(h - floorY - 14)}" fill="${C.corn}" opacity=".35"/><path d="M0 ${r1(floorY + 5)} H${r1(w)}" stroke="#fff" stroke-opacity=".7"/><rect y="${r1(floorY + 18)}" width="${r1(w)}" height="3" fill="${C.rose}" opacity=".7"/>`;
   if (opts.props) s += benchProps(w, h, floorY);
   s += `<g>${dustMotes(w, h)}</g>`;
   s += '</svg>';
