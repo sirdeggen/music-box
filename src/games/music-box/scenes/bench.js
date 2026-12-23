@@ -86,6 +86,7 @@ export function mountBench(ctx, params) {
   let undo = [];
   let solvedNow = false;
   const cranked = crankPass();
+  let globeStill = 0;
   let placed = [];
   let handMode = false;
   let hintRung = 0;
@@ -901,6 +902,9 @@ export function mountBench(ctx, params) {
     if (!freeMode && P && !player.playing && next > prev) noteCranked(crossed);
     board.setBars(crankPos, follow() ? Array.from({ length: voices() - 1 }, (_, i) => crankPos - (i + 1) * follow()).map((p) => (p >= 0 ? p : null)) : []);
     turn(crankPos);
+    globeWrap.classList.add('spinning');
+    clearTimeout(globeStill);
+    globeStill = setTimeout(() => { if (!player.playing) globeWrap.classList.remove('spinning'); }, 700);
     lastPos = crankPos;
     drawMini(crankPos);
     crankWrap.setAttribute('aria-valuenow', String(Math.round(crankPos * 10) / 10));
@@ -1178,6 +1182,7 @@ export function mountBench(ctx, params) {
       player.destroy();
       board.destroy();
       clearTimeout(idleTimer);
+      clearTimeout(globeStill);
       spinStop?.();
       stopSounds();
       root.remove();

@@ -47,7 +47,7 @@ export function globeSvg(d = 170, figurine = '', scene = 'dusk') {
   <g class="gsnow">${flakes}</g>
   <ellipse cx="70" cy="118" rx="30" ry="7.5" fill="url(#g-rose)" stroke="${C.roseS}" stroke-opacity=".5"/>
   <g class="turn" style="transform-origin:70px 118px"><ellipse cx="70" cy="117" rx="26" ry="5.5" fill="${C.roseL}" opacity=".7"/><path d="M44 117 H96 M70 112 V122 M52 113 L88 121 M52 121 L88 113" stroke="${C.roseD}" stroke-width=".9" opacity=".6"/></g>
-  <g class="gfig" style="transform-origin:70px 116px" transform="translate(40 52)"><svg x="0" y="0" width="60" height="70" viewBox="0 0 60 70" overflow="visible">${figurine}</svg></g>
+  <g class="gfig" style="transform-origin:70px 116px" transform="translate(40 52)"><g class="gspin"><svg x="0" y="0" width="60" height="70" viewBox="0 0 60 70" overflow="visible">${figurine}</svg></g></g>
  </g>
  <circle cx="70" cy="66" r="56" fill="url(#${g}h)"/><circle cx="70" cy="66" r="56" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/>
  <path d="M34 40 Q40 22 58 16" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>

@@ -109,12 +109,13 @@ export function mount(ctx, params) {
     place(nextBtn, { x: (w - 170) / 2, y: bottom - bw - 6, w: 170 });
     place(lamp, { x: insets.left + 12, y: land ? top + 100 : top + 188 });
     // the long brass cylinder drawing across the lower screen, with four slots on it
-    const sw = land ? Math.min(156, (w - insets.left - insets.right - 48 - 36) / 4) : 190;
-    const shh = 148;
+    const phone = w < 600;
+    const sw = land ? Math.min(156, (w - insets.left - insets.right - 48 - 36) / 4) : Math.min(190, Math.floor((w - insets.left - insets.right - 44 - 12 - 8) / 2));
+    const shh = phone ? 138 : 148;
     const cols = land ? 4 : 2;
     const gridW = cols * sw + (cols - 1) * 12;
     const gx = (w - gridW) / 2;
-    const gy = land ? h * 0.44 : h * 0.4;
+    const gy = land ? h * 0.44 : phone ? insets.top + 282 : h * 0.4;
     slotsEl.style.cssText = `position:absolute;left:${gx}px;top:${gy}px;width:${gridW}px;display:grid;grid-template-columns:repeat(${cols},${sw}px);gap:12px;justify-content:center`;
     slotsEl.style.setProperty('--sh', `${shh}px`);
     const rows = land ? 1 : 2;
@@ -125,11 +126,13 @@ export function mount(ctx, params) {
     trayEl.style.cssText = `position:absolute;left:${(w - Math.min(w - 24, 4 * 132 + 36)) / 2}px;top:${Math.min(ty + 26, bottom - bw - 12 - 136)}px;width:${Math.min(w - 24, 4 * 132 + 36)}px;height:132px;display:flex;gap:12px;justify-content:center;align-items:center;padding:6px 12px;border-radius:24px`;
     // Audrey and Orlo stand at the two ends of the cylinder, both whole
     figs.innerHTML = '';
+    if (!phone) {
     const ah = land ? Math.min(h * 0.36, 280) : Math.min(h * 0.2, 210);
     const feet = land ? gy + shh + 74 : gy + 14;
     const fx = land ? [Math.max(insets.left + ah * 0.3 + 4, gx - 22 - ah * 0.29), Math.min(w - insets.right - ah * 0.3 - 4, gx + gridW + 22 + ah * 0.29)] : [insets.left + ah * 0.32 + 6, w - insets.right - ah * 0.32 - 6];
     figs.append(figureBox(personSvg('audrey', { pose: 'listening' }), { x: fx[0], bottom: h - feet, h: ah, cls: 'audreyfig' }));
     figs.append(figureBox(orloSvg(), { x: fx[1], bottom: h - feet, h: ah * 0.96, cls: 'orlofig' }));
+    }
     render();
   }
 

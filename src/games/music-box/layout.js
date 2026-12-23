@@ -94,7 +94,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
     // then Audrey and (when a friend is waiting) the friend, both whole and standing on the bench.
     const ringR = Math.min(176, (LEFT_COL - 8) * 0.75);
     L.ring = { x: left + LEFT_COL / 2 - 4, y: L.ribbon.y + 96, r: ringR };
-    const globeW = Math.max(96, Math.min(146, colBottom - (L.ring.y + ringR) - 10 - 220 * 0.97 - 6));
+    const globeW = Math.max(96, Math.min(160, ((colBottom - (L.ring.y + ringR) - 18 - 200) * 140) / 160));
     L.globe = { cx: left + LEFT_COL / 2 - 4, cy: L.ring.y + ringR + 8 + (globeW * 160 / 140) / 2, d: globeW };
     const figH = Math.max(150, Math.min(236, colBottom - (L.globe.cy + (globeW * 160 / 140) / 2) + 4 - 6));
     const feet = colBottom - 6;
