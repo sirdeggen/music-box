@@ -9,7 +9,7 @@ import { createPlayer } from '../player.js';
 import { createRibbon } from '../ribbon.js';
 import { createSnow, snowTint } from '../art/snow.js';
 import { placeSvg } from '../art/places.js';
-import { personSvg, setPose } from '../art/people.js';
+import { orloSvg, personSvg, setPose } from '../art/people.js';
 import { crankSvg, figurineInner, globeSvg, wrenSvg } from '../art/props.js';
 import { icon, glyph } from '../art/icons.js';
 import { GRAIN } from '../art/kit.js';
@@ -123,6 +123,10 @@ export function mountBench(ctx, params) {
   crankWrap.tabIndex = 0;
   crankWrap.innerHTML = crankSvg();
   const audrey = el('div', 'audrey');
+  const friendEl = el('div', 'friendfig');
+  const FRIEND_POSE = { mia: 'eager', hugh: 'idle', olivia: 'worried', luke: 'sorry', bella: 'muddled', tristan: 'hurt', orlo: 'idle' };
+  let audreyPose = 'idle';
+  let friendPose = FRIEND_POSE[P?.friend] || 'idle';
   audrey.innerHTML = personSvg('audrey', { pose: 'idle', crop: 'waist' });
   const globeWrap = el('div', 'globewrap');
   const fig = freeMode ? fs.figurine : globeFigurine(P);
@@ -134,7 +138,7 @@ export function mountBench(ctx, params) {
   const solvedLayer = el('div', 'solvedglow');
   const nextBtn = pill(ctx, { name: 'next', label: 'Next', test: 'next', primary: true, minW: 160, onPress: () => advance() });
   nextBtn.hidden = true;
-  root.append(audrey, globeWrap, ribbon.el, ribbon.speaker, home, back, lampsRow, crankWrap, controlsLayer, solvedLayer, nextBtn, wren, mini.el);
+  root.append(friendEl, audrey, globeWrap, ribbon.el, ribbon.speaker, home, back, lampsRow, crankWrap, controlsLayer, solvedLayer, nextBtn, wren, mini.el);
 
   const ctl = {};
   function makeControl(key) {
@@ -348,7 +352,7 @@ export function mountBench(ctx, params) {
     scarfEl = el('div', 'scarf2');
     scarfEl.dataset.test = 'scarf';
     const stripes = scarfStripes();
-    scarfEl.innerHTML = `<div class="hughbust">${personSvg('hugh', { pose: 'sad', crop: 'waist', noProp: true })}</div><div class="stripes">${stripes.map((_, i) => `<i class="stripe" data-stripe="${i + 1}"><b></b></i>`).join('')}</div>`;
+    scarfEl.innerHTML = `${L.friend ? '' : `<div class="hughbust">${personSvg('hugh', { pose: 'sad', crop: 'waist', noProp: true })}</div>`}<div class="stripes">${stripes.map((_, i) => `<i class="stripe" data-stripe="${i + 1}"><b></b></i>`).join('')}</div>`;
     lampsRow.append(scarfEl);
   }
   /** A pin with no dimple beside a filled dimple: it pulses and the ribbon says what it is. */
@@ -424,18 +428,39 @@ export function mountBench(ctx, params) {
     return !!sy.solved[id] || sy.chapter > chapter || (sy.chapter === chapter && sy.beat >= beat);
   };
 
+  /** Audrey (whole, or waist up on a phone) and the puzzle's friend, each in the pose they last had. */
+  function drawFigures() {
+    const bust = L.compact ? 'waist' : undefined;
+    audrey.innerHTML = personSvg('audrey', { pose: audreyPose, crop: bust });
+    place(audrey, L.audrey);
+    const fit = (host) => { const f = host.querySelector('svg.fig'); if (f) { f.setAttribute('preserveAspectRatio', 'xMidYMax meet'); f.style.width = '100%'; f.style.height = '100%'; } };
+    fit(audrey);
+    setPose(audrey.querySelector('svg.fig'), audreyPose);
+    friendEl.hidden = !L.friend;
+    if (L.friend) {
+      friendEl.innerHTML = P.friend === 'orlo' ? orloSvg() : personSvg(P.friend, { pose: friendPose });
+      place(friendEl, L.friend);
+      fit(friendEl);
+      if (P.friend !== 'orlo') setPose(friendEl.querySelector('svg.fig'), friendPose);
+    }
+  }
+  function setFriendPose(pose) {
+    friendPose = pose;
+    const f = friendEl.querySelector('svg.fig');
+    if (f && P.friend !== 'orlo') setPose(f, pose);
+  }
   function doLayout() {
     view = ctx.view;
     const keys = controlKeys();
     const lamps = freeMode ? 0 : P.id === '2.4' ? 1 : lampDefs().length;
-    L = benchLayout(view.w, view.h, view.insets, { n: nCols(), controls: keys, lamps, free: freeMode });
+    L = benchLayout(view.w, view.h, view.insets, { n: nCols(), controls: keys, lamps, free: freeMode, friend: !freeMode && !!P.friend });
     ctx.layout = L;
     root.dataset.orient = L.landscape ? 'land' : 'port';
     // art and snow
     // the moon is never behind the plate or the ribbon: it goes beside the plate when there is room, over the portrait band, or is left out
     const roomR = view.w - view.insets.right - (L.plate.x + L.plate.w);
     const moonOpt = L.landscape ? (roomR >= 170 ? { moon: { x: L.plate.x + L.plate.w + roomR / 2, y: view.h * 0.2, r: Math.min(80, roomR * 0.36) } } : { noMoon: true }) : { moon: { x: view.w * 0.5, y: L.band.y + L.band.h * 0.4, r: Math.min(64, L.band.h * 0.24) } };
-    art.innerHTML = placeSvg(placeName, view.w, view.h, L.landscape ? { focus: { x: view.insets.left + 118, y: L.ribbon.y + L.ribbon.h * 0.62, r: Math.min(152, view.h * 0.21), noMoon: true }, floor: 0.93, noShelves: true, ...moonOpt } : { focus: { x: view.w * 0.54, y: L.band.y + L.band.h * 0.5, r: Math.min(L.band.h * 0.42, 130), moonPos: [1.3, 0.62, 0.2] }, floor: 0.93, noShelves: true, ...moonOpt });
+    art.innerHTML = placeSvg(placeName, view.w, view.h, L.landscape ? { focus: { x: L.ring.x, y: L.ring.y, r: L.ring.r, noMoon: true }, floor: 0.93, noShelves: true, noGears: true, noSign: true, ...moonOpt } : { focus: { x: view.w * 0.54, y: L.band.y + L.band.h * 0.5, r: Math.min(L.band.h * 0.42, 130), moonPos: [1.3, 0.62, 0.2] }, floor: 0.93, noShelves: true, ...moonOpt });
     snow.resize(view.w, view.h);
     // fixed pieces
     place(home, L.home);
@@ -446,11 +471,7 @@ export function mountBench(ctx, params) {
     ribbon.el.style.height = L.landscape ? 'auto' : `${L.ribbon.h}px`;
     ribbon.el.classList.toggle('wide', !L.landscape);
     // Audrey and the crank
-    place(audrey, L.audrey);
-    const svg = audrey.querySelector('svg.fig');
-    svg.setAttribute('preserveAspectRatio', 'xMidYMax meet');
-    svg.style.width = '100%';
-    svg.style.height = '100%';
+    drawFigures();
     const cr = L.crank;
     crankWrap.style.cssText = `${cr.hidden ? 'display:none;' : ''}left:${cr.cx - cr.r}px;top:${cr.cy - cr.r}px;width:${cr.r * 2}px;height:${cr.r * 2}px`;
     const gd = L.globe.d;
@@ -591,6 +612,7 @@ export function mountBench(ctx, params) {
       refreshControls();
       setPoseA('idle');
       globeWrap.classList.remove('spinning');
+      if (!solvedNow) setFriendPose(FRIEND_POSE[P?.friend] || 'idle');
       if (completed) lapDone(dirty);
     },
   });
@@ -792,6 +814,7 @@ export function mountBench(ctx, params) {
     player.play();
     globeWrap.classList.add('spinning');
     setPoseA('cranking');
+    if (!solvedNow) setFriendPose('listening');
     refreshControls();
   }
   /**
@@ -895,7 +918,7 @@ export function mountBench(ctx, params) {
 
   // ----- Audrey, Wren, globe -----
   const audreyFig = () => audrey.querySelector('svg.fig');
-  function setPoseA(pose) { setPose(audreyFig(), pose); }
+  function setPoseA(pose) { audreyPose = pose; setPose(audreyFig(), pose); }
   function sway() {
     const fgl = globeWrap.querySelector('.gfig');
     if (!fgl) return;
@@ -1066,6 +1089,7 @@ export function mountBench(ctx, params) {
     { const g = globeWrap.getBoundingClientRect(); const rr = root.getBoundingClientRect();
       for (let k = 0; k < 9; k += 1) { const m = el('i', 'burst'); m.style.cssText = `left:${g.left - rr.left + g.width * (0.2 + Math.random() * 0.6)}px;top:${g.top - rr.top + g.height * 0.45}px;--dx:${(Math.random() - 0.5) * 70}px;--dy:${-60 - Math.random() * 80}px;animation-delay:${k * 90}ms`; root.append(m); setTimeout(() => m.remove(), 2600); } }
     setPoseA('glad');
+    setFriendPose('glad');
     wrenState('glad', 1200);
     ctx.store.update((s) => {
       s.story.solved[P.id] = { pins: st.pins.slice(), comb: st.comb, gear: st.gear, follow: st.follow, order: st.order.slice() };

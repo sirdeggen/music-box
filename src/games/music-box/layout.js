@@ -84,15 +84,29 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
     L.controlsRow = box(areaX, cy, rowW, BTN);
     L.ribbon = box(left + 12, i.top + 12 + BTN_SMALL + 10, LEFT_COL - 20, 192);
     const colBottom = height - i.bottom;
-    // The crank is part of the machine: it stands to the right of the buttons. Audrey keeps the whole left column.
+    // The crank is part of the machine: it stands to the right of the buttons when there is room.
     const lastX = Math.max(...L.controls.map((c) => c.x), L.play.x) + BTN;
     const cr = 52;
     const roomR = width - i.right - lastX;
     const beside = roomR >= cr * 2 + 40;
-    L.crank = beside ? { cx: lastX + roomR / 2, cy: cy + BTN / 2 + 4, r: cr } : { cx: left + 50, cy: colBottom - 52, r: 44 };
-    L.audrey = beside ? box(left, colBottom - 300, LEFT_COL + 64, 300) : box(left + 70, colBottom - 290, LEFT_COL + 4, 290);
-    const globeD = Math.max(110, Math.min(156, L.audrey.y - (L.ribbon.y + L.ribbon.h) - 8 + 60));
-    L.globe = { cx: left + LEFT_COL - globeD / 2 - 8, cy: L.ribbon.y + L.ribbon.h + 10 + globeD / 2, d: globeD };
+    L.crank = beside ? { cx: lastX + roomR / 2, cy: cy + BTN / 2 + 4, r: cr } : { cx: left + 48, cy: colBottom - 50, r: 40 };
+    // The left column, top to bottom: the instruction on a round window of its own, the snow globe on the sill,
+    // then Audrey and (when a friend is waiting) the friend, both whole and standing on the bench.
+    const ringR = Math.min(176, (LEFT_COL - 8) * 0.75);
+    L.ring = { x: left + LEFT_COL / 2 - 4, y: L.ribbon.y + 96, r: ringR };
+    const globeW = Math.max(96, Math.min(146, colBottom - (L.ring.y + ringR) - 10 - 220 * 0.97 - 6));
+    L.globe = { cx: left + LEFT_COL / 2 - 4, cy: L.ring.y + ringR + 8 + (globeW * 160 / 140) / 2, d: globeW };
+    const figH = Math.max(150, Math.min(236, colBottom - (L.globe.cy + (globeW * 160 / 140) / 2) + 4 - 6));
+    const feet = colBottom - 6;
+    const aW = (figH * 200) / 340;
+    const ax = beside ? left + 6 : left + 52;
+    L.audrey = box(ax, feet - figH, aW, figH);
+    if (spec.friend) {
+      const fh = figH * 0.94;
+      const fw = (fh * 200) / 340;
+      L.friend = box(left + LEFT_COL - fw + 14, feet - fh, fw, fh);
+    }
+    L.figH = figH;
     L.scene = box(0, 0, width, height);
     L.wren = box(L.globe.cx - 12, L.globe.cy - L.globe.d / 2 + L.globe.d * 0.07 - 56, 68, 62);
     L.W = cols;
@@ -105,7 +119,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   const areaW = width - i.right - areaX - 12 - (side ? side + 12 : 0);
   const cols = Math.min(n, columnsThatFit(areaW, cell));
   const plateW = COMB_W + cols * cell + FRAME * 2;
-  const bottomEdge = height - i.bottom - 10;
+  const bottomEdge = height - i.bottom - 18;
   const groupW = plateW + (side ? side + 12 : 0);
   const px = i.left + Math.max(12, (width - i.left - i.right - groupW) / 2);
   L.plate = box(px, bottomEdge - plateH, plateW, plateH);
@@ -136,13 +150,21 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   const bandH = Math.max(120, L.ribbon.y - 4 - bandTop);
   L.band = box(0, bandTop, width, bandH);
   L.scene = box(0, 0, width, height);
-  // On a phone Audrey peeks over the top of the ribbon; the ribbon hides her waist.
-  const aH = compact ? 100 : Math.min(260, bandH - 4);
-  L.audrey = box(i.left + (compact ? 10 : 4), L.ribbon.y + (compact ? 28 : -4) - aH, compact ? 116 : 220, aH);
+  // On a phone Audrey peeks over the top of the ribbon; the ribbon hides her waist. Wider screens stand her whole,
+  // with the puzzle's friend beside her, in the band above the ribbon.
+  const aH = compact ? 100 : Math.min(262, bandH - 6);
+  const aW = compact ? 116 : (aH * 200) / 340;
+  L.audrey = compact ? box(i.left + 10, L.ribbon.y + 28 - aH, aW, aH) : box(i.left + 10, L.ribbon.y - 2 - aH, aW, aH);
   const globeD = compact ? 90 : Math.min(170, Math.max(100, bandH - 100));
   L.globe = { cx: width - i.right - 12 - globeD / 2 - 10, cy: bandTop + 14 + globeD / 2 + (compact ? 0 : 6), d: globeD };
-  // Phones keep Play in the button row and no crank; wider screens put the crank in the right column below the buttons.
-  L.crank = compact ? { cx: -200, cy: -200, r: 40, hidden: true } : { cx: L.audrey.x + 290, cy: L.ribbon.y - 4 - 52, r: 46 };
+  if (spec.friend && !compact) {
+    const fh = aH * 0.94;
+    const fw = (fh * 200) / 340;
+    L.friend = box(L.audrey.x + aW * 0.78, L.ribbon.y - 2 - fh, fw, fh);
+  }
+  // Phones keep Play in the button row and no crank; wider screens put the crank in the band, between the figures and the globe.
+  const crankX = L.friend ? (L.friend.x + L.friend.w + (L.globe.cx - globeD / 2)) / 2 : L.audrey.x + aW + 70;
+  L.crank = compact ? { cx: -200, cy: -200, r: 40, hidden: true } : { cx: Math.min(crankX, L.globe.cx - globeD / 2 - 54), cy: L.ribbon.y - 4 - 52, r: 46 };
   L.play = L.playInRow || { key: 'play', x: width - i.right - 12 - BTN, y: Math.min(L.ribbon.y - 8 - BTN, L.globe.cy + globeD / 2 + 8), s: BTN };
   L.W = cols;
   L.tools = box(L.lamps.x, L.lamps.y, L.lamps.w, L.lamps.h);

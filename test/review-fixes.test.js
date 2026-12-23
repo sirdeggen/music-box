@@ -45,11 +45,11 @@ test('the crank never sits on Audrey, and no phone shows it', () => {
   for (const [w, h] of [[1024, 768], [768, 1024], [1366, 1024], [1133, 744]]) {
     const L = benchLayout(w, h, {}, { n: 8, controls: KEYS, lamps: 2 });
     const a = L.audrey; const c = L.crank;
-    const bustW = Math.min(a.w, a.h * 192 / 214);
+    const bustW = Math.min(a.w, a.h * 200 / 340);
     const ax = a.x + (a.w - bustW) / 2;
     const overlap = c.cx + c.r > ax && c.cx - c.r < ax + bustW && c.cy + c.r > a.y + a.h * 0.15 && c.cy - c.r < a.y + a.h;
     assert.ok(!overlap, `crank clear of Audrey at ${w}x${h}`);
-    assert.ok(a.h >= 230 || h > w, `Audrey is large at ${w}x${h}`);
+    assert.ok(a.h >= 200, `Audrey is large at ${w}x${h}`);
   }
   assert.ok(benchLayout(390, 844, {}, { n: 8, controls: KEYS, lamps: 1 }).crank.hidden);
 });

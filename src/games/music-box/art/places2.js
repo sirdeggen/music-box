@@ -58,15 +58,15 @@ export function shop(w, h, opts = {}) {
   const floorY = h * (opts.floor ?? 0.8);
   let s = open(w, h, 'place-shop');
   s += `<defs>${''}</defs>`;
-  s += sky(`${g}s`, w, h, [[0, C.midnight], [0.45, C.indigo], [0.78, C.corn], [1, C.ice]], 1);
-  s += stars(w, h, 22, 4, h * 0.3);
+  s += sky(`${g}s`, w, h, [[0, '#6B78CC'], [0.4, '#98A5E8'], [0.75, '#CDD3F5'], [1, '#F3E4EC']], 1);
+  s += stars(w, h, 9, 4, h * 0.22);
   // the street across the lane: houses with lamp windows
   const horizon = floorY - h * 0.2;
   let x = -20;
   while (x < w + 30) {
     const bw = 70 + rnd() * 90;
     const bh = h * (0.1 + rnd() * 0.14);
-    s += `<path d="M${r1(x)} ${r1(horizon)} V${r1(horizon - bh)} L${r1(x + bw / 2)} ${r1(horizon - bh - 24)} L${r1(x + bw)} ${r1(horizon - bh)} V${r1(horizon)}Z" fill="${shade(C.indigo, -0.1)}"/><path d="M${r1(x - 3)} ${r1(horizon - bh + 2)} L${r1(x + bw / 2)} ${r1(horizon - bh - 26)} L${r1(x + bw + 3)} ${r1(horizon - bh + 2)}" fill="none" stroke="${C.frost}" stroke-opacity=".55" stroke-width="5"/>`;
+    s += `<path d="M${r1(x)} ${r1(horizon)} V${r1(horizon - bh)} L${r1(x + bw / 2)} ${r1(horizon - bh - 24)} L${r1(x + bw)} ${r1(horizon - bh)} V${r1(horizon)}Z" fill="${shade(C.corn, 0.05)}"/><path d="M${r1(x - 3)} ${r1(horizon - bh + 2)} L${r1(x + bw / 2)} ${r1(horizon - bh - 26)} L${r1(x + bw + 3)} ${r1(horizon - bh + 2)}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="5"/>`;
     for (let k = 0; k < 2; k += 1) if (rnd() < 0.75) s += `<rect x="${r1(x + 10 + k * (bw / 2 - 6))}" y="${r1(horizon - bh * 0.6)}" width="14" height="18" rx="3" fill="${C.lamp}" opacity=".92"/><rect x="${r1(x + 6 + k * (bw / 2 - 6))}" y="${r1(horizon - bh * 0.6 - 6)}" width="22" height="30" rx="6" fill="url(#g-lamp)" opacity=".5"/>`;
     x += bw + 6;
   }
@@ -81,16 +81,18 @@ export function shop(w, h, opts = {}) {
   const fh = floorY - fy;
   const panes = land ? 3 : 2;
   const pw = fw / panes;
-  s += `<path d="M0 0 H${r1(w)} V${r1(h)} H0Z M${r1(fx)} ${r1(fy)} V${r1(fy + fh)} H${r1(fx + fw)} V${r1(fy)}Z" fill="${C.dusk}" fill-rule="evenodd"/>`;
+  s += `<path d="M0 0 H${r1(w)} V${r1(h)} H0Z M${r1(fx)} ${r1(fy)} V${r1(fy + fh)} H${r1(fx + fw)} V${r1(fy)}Z" fill="#C4C8EC" fill-rule="evenodd"/><path d="M0 0 H${r1(w)} V${r1(h)} H0Z M${r1(fx)} ${r1(fy)} V${r1(fy + fh)} H${r1(fx + fw)} V${r1(fy)}Z" fill="#fff" opacity=".22" fill-rule="evenodd"/>`;
   s += `<rect x="${r1(fx)}" y="${r1(fy)}" width="${r1(fw)}" height="${r1(fh)}" rx="12" fill="url(#g-glass)" opacity=".18"/>`;
   for (let i = 1; i < panes; i += 1) s += `<rect x="${r1(fx + pw * i - 8)}" y="${r1(fy)}" width="16" height="${r1(fh)}" fill="url(#g-porc)" stroke="${C.silver}"/><rect x="${r1(fx + pw * i - 8)}" y="${r1(fy)}" width="3" height="${r1(fh)}" fill="#fff" opacity=".8"/>`;
   s += `<rect x="${r1(fx - 6)}" y="${r1(fy - 6)}" width="${r1(fw + 12)}" height="${r1(fh + 12)}" rx="16" fill="none" stroke="url(#g-porc)" stroke-width="16"/><rect x="${r1(fx - 6)}" y="${r1(fy - 6)}" width="${r1(fw + 12)}" height="${r1(fh + 12)}" rx="16" fill="none" stroke="${C.silver}" stroke-width="1.5"/>`;
   s += `<g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round">${[[fx + 10, fy + 10, 0.8], [fx + fw - 10, fy + 10, 2.3], [fx + 10, fy + fh - 10, -0.8], [fx + fw - 10, fy + fh - 10, -2.3], [fx + pw + 12, fy + 10, 0.7], [fx + pw * 2 - 12, fy + 10, 2.4]].map(([a, b, hd]) => fern(a, b, Math.min(w, h) * 0.12, hd, rnd)).join('')}</g>`;
+  if (!opts.noSign) {
   // a clock sign hanging outside on the right
   const cx = w * (land ? 0.82 : 0.76);
   s += `<path d="M${r1(cx)} ${r1(fy + 40)} V${r1(fy + 90)}" stroke="${C.pewter}" stroke-width="3"/><circle cx="${r1(cx)}" cy="${r1(fy + 130)}" r="38" fill="${C.pearl}" stroke="url(#g-rose)" stroke-width="6"/><path d="M${r1(cx)} ${r1(fy + 130)} V${r1(fy + 106)} M${r1(cx)} ${r1(fy + 130)} L${r1(cx + 16)} ${r1(fy + 138)}" stroke="${C.indigo}" stroke-width="3" stroke-linecap="round"/><circle cx="${r1(cx)}" cy="${r1(fy + 130)}" r="3" fill="${C.roseD}"/>`;
+  }
   // the bench edge inside
-  s += `<rect y="${r1(floorY)}" width="${r1(w)}" height="${r1(h - floorY)}" fill="${C.indigo}"/><rect y="${r1(floorY)}" width="${r1(w)}" height="14" fill="${C.frost}" opacity=".9"/><rect y="${r1(floorY)}" width="${r1(w)}" height="3" fill="#fff"/><rect y="${r1(floorY + 14)}" width="${r1(w)}" height="${r1(h - floorY - 14)}" fill="${C.midnight}" opacity=".6"/>`;
+  s += `<rect y="${r1(floorY)}" width="${r1(w)}" height="${r1(h - floorY)}" fill="#8791D6"/><rect y="${r1(floorY)}" width="${r1(w)}" height="14" fill="${C.frost}" opacity=".95"/><rect y="${r1(floorY)}" width="${r1(w)}" height="3" fill="#fff"/><rect y="${r1(floorY + 14)}" width="${r1(w)}" height="${r1(h - floorY - 14)}" fill="${C.corn}" opacity=".35"/><rect y="${r1(floorY + 18)}" width="${r1(w)}" height="3" fill="${C.rose}" opacity=".7"/>`;
   s += `<ellipse cx="${r1(w * 0.18)}" cy="${r1(horizon + 24)}" rx="${r1(w * 0.14)}" ry="${r1(h * 0.14)}" fill="url(#g-lamp)" opacity=".4"/>${motes(w, h, 12, C.frost, 8)}`;
   return `${s}</svg>`;
 }
@@ -100,15 +102,15 @@ export function hill(w, h, opts = {}) {
   const rnd = mulberry32(41);
   const land = w > h;
   let s = open(w, h, 'place-hill');
-  s += sky(`${g}s`, w, h, [[0, C.midnight], [0.5, C.dusk], [0.85, C.lav], [1, C.champ]], 1);
-  s += stars(w, h, 40, 7, h * 0.5);
+  s += sky(`${g}s`, w, h, [[0, '#7480D2'], [0.45, '#A9A6E6'], [0.8, '#D9C8F0'], [1, '#F6E3E6']], 1);
+  s += stars(w, h, 14, 7, h * 0.4);
   const mx = opts.moon?.x ?? w * (land ? 0.8 : 0.7);
   const my = opts.moon?.y ?? h * (land ? 0.34 : 0.26);
   if (!opts.noMoon) s += moon(mx, my, opts.moon?.r ?? Math.min(110, Math.min(w, h) * 0.14));
   // far hills, the village lights
-  s += `<path d="M0 ${r1(h * 0.62)} Q${r1(w * 0.25)} ${r1(h * 0.5)} ${r1(w * 0.5)} ${r1(h * 0.6)} T${r1(w)} ${r1(h * 0.56)} V${r1(h)} H0Z" fill="${shade(C.dusk, -0.3)}"/>`;
+  s += `<path d="M0 ${r1(h * 0.62)} Q${r1(w * 0.25)} ${r1(h * 0.5)} ${r1(w * 0.5)} ${r1(h * 0.6)} T${r1(w)} ${r1(h * 0.56)} V${r1(h)} H0Z" fill="#8F8CD2"/>`;
   for (let i = 0; i < 22; i += 1) s += `<circle cx="${r1(w * (0.1 + rnd() * 0.8))}" cy="${r1(h * (0.6 + rnd() * 0.05))}" r="1.8" fill="${C.lamp}" opacity=".85"/>`;
-  s += `<path d="M0 ${r1(h * 0.7)} Q${r1(w * 0.3)} ${r1(h * 0.58)} ${r1(w * 0.58)} ${r1(h * 0.7)} T${r1(w)} ${r1(h * 0.66)} V${r1(h)} H0Z" fill="${C.indigo}"/><path d="M0 ${r1(h * 0.7)} Q${r1(w * 0.3)} ${r1(h * 0.58)} ${r1(w * 0.58)} ${r1(h * 0.7)} T${r1(w)} ${r1(h * 0.66)}" fill="none" stroke="${C.frost}" stroke-opacity=".55" stroke-width="3"/>`;
+  s += `<path d="M0 ${r1(h * 0.7)} Q${r1(w * 0.3)} ${r1(h * 0.58)} ${r1(w * 0.58)} ${r1(h * 0.7)} T${r1(w)} ${r1(h * 0.66)} V${r1(h)} H0Z" fill="#7E7AC6"/><path d="M0 ${r1(h * 0.7)} Q${r1(w * 0.3)} ${r1(h * 0.58)} ${r1(w * 0.58)} ${r1(h * 0.7)} T${r1(w)} ${r1(h * 0.66)}" fill="none" stroke="${C.frost}" stroke-opacity=".55" stroke-width="3"/>`;
   // posts and strings of lanterns
   const posts = [[w * 0.06, h * 0.68], [w * 0.4, h * 0.66], [w * 0.76, h * 0.7]];
   for (const [px, py] of posts) s += `<path d="M${r1(px)} ${r1(py)} V${r1(py - h * 0.28)}" stroke="${C.pewter}" stroke-width="6" stroke-linecap="round"/><path d="M${r1(px - 7)} ${r1(py)} H${r1(px + 7)}" stroke="${C.frost}" stroke-opacity=".6" stroke-width="5"/>`;
@@ -126,9 +128,9 @@ export function hill(w, h, opts = {}) {
       s += `<g class="sway" style="--o:${r1(-rnd() * 4)}s">${lantern(lx, ly + 16, 11 + (k % 3), 0.9)}</g>`;
     }
   }
-  s += pine(w * 0.92, h * 0.74, h * 0.34, shade(C.indigo, -0.2)) + pine(w * 0.97, h * 0.7, h * 0.24, shade(C.indigo, -0.1));
+  s += pine(w * 0.92, h * 0.74, h * 0.34, '#4E4C9C') + pine(w * 0.97, h * 0.7, h * 0.24, '#5E5CAC');
   // the near crest
-  s += `<path d="M0 ${r1(h * 0.88)} Q${r1(w * 0.25)} ${r1(h * 0.78)} ${r1(w * 0.55)} ${r1(h * 0.9)} T${r1(w)} ${r1(h * 0.86)} V${r1(h)} H0Z" fill="${shade(C.indigo, -0.35)}"/><path d="M0 ${r1(h * 0.88)} Q${r1(w * 0.25)} ${r1(h * 0.78)} ${r1(w * 0.55)} ${r1(h * 0.9)} T${r1(w)} ${r1(h * 0.86)}" fill="none" stroke="${C.mist}" stroke-opacity=".7" stroke-width="4"/>`;
+  s += `<path d="M0 ${r1(h * 0.88)} Q${r1(w * 0.25)} ${r1(h * 0.78)} ${r1(w * 0.55)} ${r1(h * 0.9)} T${r1(w)} ${r1(h * 0.86)} V${r1(h)} H0Z" fill="#6560B4"/><path d="M0 ${r1(h * 0.88)} Q${r1(w * 0.25)} ${r1(h * 0.78)} ${r1(w * 0.55)} ${r1(h * 0.9)} T${r1(w)} ${r1(h * 0.86)}" fill="none" stroke="${C.mist}" stroke-opacity=".7" stroke-width="4"/>`;
   // dry grass, bent in the wind
   for (let i = 0; i < 26; i += 1) { const gx = rnd() * w; const gy = h * (0.9 + rnd() * 0.06); s += `<path d="M${r1(gx)} ${r1(gy)} q${r1(8 + rnd() * 10)} ${r1(-14 - rnd() * 10)} ${r1(16 + rnd() * 10)} ${r1(-20)}" stroke="${C.silver}" stroke-opacity=".5" fill="none" stroke-width="2" stroke-linecap="round"/>`; }
   s += `${motes(w, h, 14, C.frost, 10)}`;

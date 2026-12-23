@@ -497,3 +497,7 @@
 .lamp { position: relative; background: linear-gradient(160deg, rgba(251, 250, 255, .94), rgba(226, 235, 250, .9)); border: 1.5px solid #3F55B8; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .ribbon::after, .slab::after { content: ''; position: absolute; inset: 5px; border-radius: inherit; border: 2px dotted rgba(63, 85, 184, .5); pointer-events: none; }
 .ribbon, .slab { box-shadow: 0 10px 30px rgba(38, 37, 79, .25), inset 0 1px 0 #fff, inset 0 -8px 14px rgba(142, 156, 230, .14), 0 0 0 1px rgba(217, 168, 106, .75); }
+
+/* the puzzle's friend stands beside Audrey, a little behind her, in the same light */
+.friendfig { position: absolute; pointer-events: none; z-index: 1; filter: drop-shadow(0 6px 8px rgba(38, 37, 79, .22)); }
+.friendfig[hidden] { display: none; }
