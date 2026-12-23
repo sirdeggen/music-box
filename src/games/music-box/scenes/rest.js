@@ -94,19 +94,22 @@ export function mount(ctx, params) {
     const seats0 = Math.max(1, boxes.length);
     stage.draw(w, h, land && seats0 < 4 ? { floor: 0.9, crowd: false, noShelves: false, noCoat: true, focus: { x: w * 0.9, y: h * 0.26, r: Math.min(105, w * 0.1) } } : { floor: 0.9, crowd: false, noShelves: false, focus: { x: w * 0.5, y: h * 0.3, r: Math.min(w, h) * 0.2 } });
     const btnH = 84;
-    const rowH = isRest ? btnH + 14 : 0;
+    // a phone on its side has no height for a row of buttons under the cabinet: they stand in a column at the right instead
+    const side = isRest && land && h < 500;
+    const colW = 224;
+    const rowH = isRest && !side ? btnH + 14 : 0;
     const ribbonH = 76;
     const top = insets.top + 12;
     const phone = w < 560;
     // Audrey stands outside the cabinet: in the left strip when the screen is wide, in a band below it when it is tall
     const ahA = land ? Math.min(h * 0.4, 320) : phone ? h * 0.2 : h * 0.26;
     const sideW = land ? Math.round(ahA * 0.6 + 36) : 0;
-    const cwMax = land ? Math.min(w - insets.left - insets.right - 24 - sideW, w * 0.8) : Math.min(w - insets.left - insets.right - 24, w * 0.94);
+    const cwMax = land ? Math.min(w - insets.left - insets.right - 24 - sideW - (side ? colW : 0), w * 0.8) : Math.min(w - insets.left - insets.right - 24, w * 0.94);
     // a cabinet holds what she has made, so it is only as wide as that: one box stands large in a small cabinet
     const seats = Math.max(1, Math.min(boxes.length, 4));
     const sizeW = land ? 280 : 240;
     const cw = save.boxes.length > 3 || boxes.length > (land ? 4 : 3) ? cwMax : Math.min(cwMax, seats * (sizeW + 28) + 84);
-    const cx = land ? w - insets.right - 12 - (cwMax - cw) / 2 - cw : (w - cw) / 2;
+    const cx = land ? w - insets.right - 12 - (side ? colW : 0) - (cwMax - cw) / 2 - cw : (w - cw) / 2;
     const band = land ? 0 : Math.round(ahA * 0.78);
     const ch2 = h - top - insets.bottom - rowH - ribbonH - 28 - band;
     const cabHMax = ch2 - 70;
@@ -167,14 +170,19 @@ export function mount(ctx, params) {
       cab.append(drawerEl);
     }
     // the row of three equal buttons
-    if (isRest) {
+    if (side) {
+      const items = [...row.children];
+      const n = items.length;
+      row.style.cssText = `left:${w - insets.right - 12 - colW}px;top:${top + 80}px;width:${colW}px;height:${n * 64 + (n - 1) * 8}px;flex-direction:column;gap:8px`;
+      items.forEach((b) => { b.style.position = 'relative'; b.style.width = `${colW}px`; b.style.minWidth = '0'; b.style.height = '64px'; b.style.padding = '0 12px'; });
+    } else if (isRest) {
       const items = [...row.children];
       const bw = Math.min(250, (w - insets.left - insets.right - 24 - (items.length - 1) * 14) / items.length);
       row.style.cssText = `left:${(w - (bw * items.length + 14 * (items.length - 1))) / 2}px;top:${h - insets.bottom - 14 - btnH}px;width:${bw * items.length + 14 * (items.length - 1)}px;height:${btnH}px`;
       items.forEach((b) => { b.style.position = 'relative'; b.style.width = `${bw}px`; b.style.minWidth = '0'; b.style.height = '84px'; b.style.padding = '0 12px'; });
     }
     place(lookBack, { x: (w - 160) / 2, y: h - insets.bottom - 14 - 72, w: 160 });
-    const ry = isRest ? h - insets.bottom - 14 - btnH - 10 - ribbonH : h - insets.bottom - 14 - ribbonH;
+    const ry = isRest && !side ? h - insets.bottom - 14 - btnH - 10 - ribbonH : h - insets.bottom - 14 - ribbonH;
     placeBottom(ribbon.el, { x: insets.left + 96, bottom: h - (ry + ribbonH), w: w - insets.left - insets.right - 108, minH: ribbonH });
     ribbon.el.classList.add('slim');
     place(ribbon.speaker, { x: insets.left + 12, y: ry + 2 });

@@ -136,6 +136,11 @@ test('story shelf: every box has a place inside the cabinet, at phone, tablet an
   }
   // the phone case which used to overflow: seven boxes in a 334 px wide frame, 540 px tall
   const p = storyShelfPlan({ innerW: 334, cabHMax: 540, count: 7, sizeW: 240 });
-  assert.equal(p.rows, 3);
-  assert.ok(p.sw >= 52 && 40 + 3 * shelfH(p.sw) + 84 <= 540 + 12, 'three small rows are the most that frame can hold');
+  assert.ok(p.sw >= 52 && 40 + p.rows * shelfH(p.sw) + 84 <= 540 + 12, 'the rows chosen fit that frame');
+  // when no box size is comfortable, the plan with the largest boxes wins: two rows of 70 px beat three of 52 px
+  assert.equal(p.rows, 2);
+  assert.ok(p.sw >= 66);
+  // a phone on its side: six boxes in one row
+  const side = storyShelfPlan({ innerW: 560, cabHMax: 230, count: 6, sizeW: 280, minW: 70 });
+  assert.equal(side.rows, 1);
 });

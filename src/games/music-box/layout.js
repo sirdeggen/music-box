@@ -254,14 +254,17 @@ export function titleLayout(width, height, insets = {}) {
  */
 export function storyShelfPlan({ innerW, cabHMax, count, sizeW, nMine = 0, minW = 72, gap = 18, plinth = 36 }) {
   let plan = null;
+  let best = null;
   for (let rows = 1; rows <= 3; rows += 1) {
     const perRow = Math.ceil(Math.max(count, 1) / rows);
     const shH = (cabHMax - 40 - 84) / (rows + nMine) - 34 - plinth;
     const raw = Math.min(sizeW, Math.floor((innerW - (perRow - 1) * gap) / perRow), (shH * 110) / 150);
     plan = { rows, perRow, sw: Math.max(52, Math.floor(raw)), fits: raw >= minW };
-    if (raw >= minW) break;
+    if (raw >= minW) return plan;
+    if (!best || raw > best.raw) best = { raw, plan };
   }
-  return plan;
+  // nothing is big enough: take the rows which give the largest boxes (the shelves then scroll inside the frame)
+  return best.plan;
 }
 
 /**
