@@ -1,6 +1,6 @@
 /** The three opening panels, full bleed at the size of the screen (docs 6.4). */
 import { C, mulberry32, shade, f1 } from './kit.js';
-import { villageSky } from './places.js';
+import { attic, villageSky } from './places.js';
 
 const r1 = f1;
 const open = (w, h, cls) => `<svg class="place ${cls}" viewBox="0 0 ${r1(w)} ${r1(h)}" width="${r1(w)}" height="${r1(h)}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`;
@@ -65,48 +65,38 @@ export function panel1(w, h) {
   return `${s}${motes}</svg>`;
 }
 
-/** P2: the bench close up: the iron key on grey felt, the folded note, Orlo's coat on its peg, Audrey's hands. */
+/** P2: the workshop bench: the iron key on a pale cloth in a pool of lamplight, the folded note beside it, Orlo's coat on its peg, the shelves of unfinished boxes. Audrey stands at its edge (the DOM draws her). */
 export function panel2(w, h) {
   const land = w > h;
-  let s = open(w, h, 'panel p2');
-  s += `<defs><linearGradient id="p2w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34306A"/><stop offset="1" stop-color="${C.dusk}"/></linearGradient><linearGradient id="p2f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9097B3"/><stop offset="1" stop-color="#6F7698"/></linearGradient></defs>`;
-  s += `<rect width="${r1(w)}" height="${r1(h)}" fill="url(#p2w)"/>`;
-  for (let x = 0; x < w; x += 70) s += `<path d="M${x} 0 V${r1(h * 0.55)}" stroke="${C.midnight}" stroke-opacity=".3" stroke-width="2"/>`;
-  // Orlo's coat on its peg, backlit by the window
-  const cx = w * (land ? 0.8 : 0.72);
-  s += `<path d="M${r1(cx)} ${r1(h * 0.04)} v28 M${r1(cx - 26)} ${r1(h * 0.07)} h52" stroke="url(#g-rose)" stroke-width="9" stroke-linecap="round"/><path d="M${r1(cx - 70)} ${r1(h * 0.1)} Q${r1(cx)} ${r1(h * 0.05)} ${r1(cx + 70)} ${r1(h * 0.1)} L${r1(cx + 100)} ${r1(h * 0.62)} Q${r1(cx)} ${r1(h * 0.66)} ${r1(cx - 100)} ${r1(h * 0.62)}Z" fill="${C.indigo}"/><path d="M${r1(cx - 70)} ${r1(h * 0.1)} Q${r1(cx - 20)} ${r1(h * 0.07)} ${r1(cx)} ${r1(h * 0.09)} L${r1(cx - 40)} ${r1(h * 0.64)} L${r1(cx - 100)} ${r1(h * 0.62)}Z" fill="#fff" opacity=".1"/><path d="M${r1(cx - 30)} ${r1(h * 0.09)} Q${r1(cx)} ${r1(h * 0.16)} ${r1(cx + 34)} ${r1(h * 0.09)} L${r1(cx + 26)} ${r1(h * 0.42)} H${r1(cx + 4)}Z" fill="${C.lav}"/>`;
-  // a window glow from the left
-  s += `<ellipse cx="${r1(w * 0.12)}" cy="${r1(h * 0.3)}" rx="${r1(w * 0.3)}" ry="${r1(h * 0.5)}" fill="${C.frost}" opacity=".12"/>`;
-  // the bench: grey felt, the key, the note
-  const by = h * 0.58;
-  s += `<rect y="${r1(by)}" width="${r1(w)}" height="${r1(h - by)}" fill="${C.indigo}"/><rect y="${r1(by)}" width="${r1(w)}" height="10" fill="${C.frost}"/><rect y="${r1(by)}" width="${r1(w)}" height="3" fill="#fff"/>`;
-  const fw = w * (land ? 0.6 : 0.86);
-  const fx = (w - fw) / 2 - (land ? w * 0.04 : 0);
-  s += `<path d="M${r1(fx)} ${r1(by + 40)} H${r1(fx + fw)} L${r1(fx + fw + 24)} ${r1(h - 20)} H${r1(fx - 24)}Z" fill="url(#p2f)"/><path d="M${r1(fx)} ${r1(by + 40)} H${r1(fx + fw)}" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>`;
-  s += `<ellipse cx="${r1(fx + fw * 0.7)}" cy="${r1(by + (h - by) * 0.55)}" rx="${r1(fw * 0.3)}" ry="${r1((h - by) * 0.2)}" fill="${C.lamp}" opacity=".12"/>`;
-  // the key
-  const kx = fx + fw * 0.28;
-  const ky = by + (h - by) * 0.52;
-  s += `<g transform="rotate(-12 ${r1(kx)} ${r1(ky)})"><circle cx="${r1(kx)}" cy="${r1(ky)}" r="30" fill="none" stroke="${C.steel}" stroke-width="12"/><circle cx="${r1(kx)}" cy="${r1(ky)}" r="30" fill="none" stroke="${C.pearl}" stroke-width="3" opacity=".6" transform="translate(-3 -3)"/><path d="M${r1(kx + 30)} ${r1(ky)} H${r1(kx + 190)} M${r1(kx + 150)} ${r1(ky)} v34 M${r1(kx + 180)} ${r1(ky)} v26" stroke="${C.steel}" stroke-width="12" stroke-linecap="round"/><path d="M${r1(kx + 36)} ${r1(ky - 4)} H${r1(kx + 180)}" stroke="${C.pearl}" stroke-width="3" opacity=".7"/></g><ellipse cx="${r1(kx + 90)}" cy="${r1(ky + 44)}" rx="110" ry="8" fill="${C.midnight}" opacity=".3"/>`;
-  // the folded note, with six lines of handwriting
-  const nx = fx + fw * 0.62;
-  const ny = by + (h - by) * 0.18;
-  const nw = fw * 0.3;
-  const nh = (h - by) * 0.62;
-  s += `<g transform="rotate(5 ${r1(nx + nw / 2)} ${r1(ny + nh / 2)})"><rect x="${r1(nx)}" y="${r1(ny)}" width="${r1(nw)}" height="${r1(nh)}" fill="${C.mist}" filter="url(#f-paper)"/><rect x="${r1(nx)}" y="${r1(ny)}" width="${r1(nw)}" height="${r1(nh)}" fill="none" stroke="${C.silver}"/>${Array.from({ length: 6 }, (_, i) => { const yy = ny + nh * (0.16 + i * 0.13); const ww = nw * (i === 5 ? 0.4 : 0.8); return `<path d="M${r1(nx + nw * 0.1)} ${r1(yy)} q${r1(ww * 0.12)} -9 ${r1(ww * 0.25)} 0 t${r1(ww * 0.25)} 0 t${r1(ww * 0.25)} 0 t${r1(ww * 0.25)} 0" stroke="${C.pewter}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`; }).join('')}<path d="M${r1(nx)} ${r1(ny + nh * 0.5)} H${r1(nx + nw)}" stroke="${C.silver}" stroke-opacity=".5"/></g>`;
-  // Audrey's hands taking the key (mittens)
-  const hx = kx + 40;
-  s += `<g transform="translate(${r1(hx)} ${r1(h * 0.78)})"><path d="M-30 ${r1(h * 0.3)} Q-40 40 -10 10 L30 -10 Q60 0 52 36 L40 ${r1(h * 0.3)}Z" fill="${C.peri}"/><path d="M-30 ${r1(h * 0.3)} Q-40 40 -10 10 L4 4 L10 ${r1(h * 0.3)}Z" fill="#fff" opacity=".2"/><ellipse cx="22" cy="-14" rx="36" ry="30" fill="${C.frost}"/><ellipse cx="-12" cy="-26" rx="11" ry="20" fill="${C.frost}" transform="rotate(-30 -12 -26)"/><path d="M0 -30 Q12 -42 34 -34" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/></g>`;
-  return `${s}</svg>`;
+  const floorY = h * 0.6;
+  let s = attic(w, h, { floor: 0.6, focus: { x: w * (land ? 0.36 : 0.5), y: h * 0.27, r: Math.min(h * 0.2, w * 0.2) }, lamp: land ? 0.9 : 0.88, props: false });
+  const kx0 = w * (land ? 0.42 : 0.3);
+  const by = floorY;
+  const room = h - by;
+  let e = '';
+  // a pale cloth and a pool of warm light on the bench top
+  e += `<ellipse cx="${r1(w * (land ? 0.58 : 0.55))}" cy="${r1(by + room * 0.36)}" rx="${r1(w * 0.34)}" ry="${r1(room * 0.2)}" fill="url(#g-lamp)" opacity=".55"/>`;
+  const cw = w * (land ? 0.42 : 0.74);
+  const cx = w * (land ? 0.36 : 0.13);
+  e += `<path d="M${r1(cx)} ${r1(by + 24)} H${r1(cx + cw)} L${r1(cx + cw + 20)} ${r1(by + room * 0.52)} H${r1(cx - 20)}Z" fill="${C.pearl}" stroke="${C.silver}" stroke-width="1.6"/><path d="M${r1(cx + 14)} ${r1(by + 34)} H${r1(cx + cw - 14)}" stroke="#fff" stroke-width="3" opacity=".8"/>`;
+  // the key, large, above the line where the ribbon will sit
+  const ky = by + room * 0.27;
+  const kx = cx + cw * 0.26;
+  e += `<g transform="rotate(-10 ${r1(kx)} ${r1(ky)})"><ellipse cx="${r1(kx + 40)}" cy="${r1(ky + 26)}" rx="${r1(70)}" ry="7" fill="${C.corn}" opacity=".25"/><circle cx="${r1(kx)}" cy="${r1(ky)}" r="26" fill="none" stroke="${C.steel}" stroke-width="11"/><circle cx="${r1(kx)}" cy="${r1(ky)}" r="26" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-dasharray="40 130" stroke-linecap="round"/><path d="M${r1(kx + 26)} ${r1(ky)} H${r1(kx + 122)} M${r1(kx + 100)} ${r1(ky)} v22 M${r1(kx + 118)} ${r1(ky)} v16" stroke="${C.steel}" stroke-width="10" stroke-linecap="round"/></g>`;
+  // the folded note, with its lines of handwriting
+  const nx = cx + cw * 0.6;
+  const ny = by + room * 0.06;
+  const nw = cw * 0.3;
+  const nh = room * 0.38;
+  e += `<g transform="rotate(5 ${r1(nx + nw / 2)} ${r1(ny + nh / 2)})"><rect x="${r1(nx + 4)}" y="${r1(ny + 6)}" width="${r1(nw)}" height="${r1(nh)}" rx="3" fill="${C.corn}" opacity=".18"/><rect x="${r1(nx)}" y="${r1(ny)}" width="${r1(nw)}" height="${r1(nh)}" rx="3" fill="#FFFDF8" stroke="${C.silver}" stroke-width="1.4" filter="url(#f-paper)"/><path d="M${r1(nx)} ${r1(ny + nh * 0.34)} H${r1(nx + nw)}" stroke="${C.silver}" stroke-width="1.4"/>${[0.18, 0.5, 0.62, 0.74, 0.86].map((f, i) => `<path d="M${r1(nx + nw * 0.12)} ${r1(ny + nh * f)} q${r1(nw * 0.16)} -5 ${r1(nw * 0.3)} 0 t${r1(nw * (i % 2 ? 0.3 : 0.4))} 0" fill="none" stroke="${C.corn}" stroke-width="2" stroke-linecap="round"/>`).join('')}</g>`;
+  // a few loose pins and a small gear by the cloth
+  for (let i = 0; i < 7; i += 1) e += `<circle cx="${r1(cx + cw * 0.86 + (i % 4) * 11)}" cy="${r1(by + room * 0.42 + Math.floor(i / 4) * 9)}" r="4.4" fill="url(#g-pin)"/>`;
+  e += `<use href="#gear8" x="${r1(cx + cw * 0.04)}" y="${r1(by + room * 0.36)}" width="46" height="46"/>`;
+  return s.replace('</svg>', `${e}</svg>`);
 }
 
 /** P3: the open box on the bench; Wren wakes on the lid (the DOM places Wren and Audrey). */
 export function panel3(w, h) {
-  let s = open(w, h, 'panel p3');
-  s += `<defs><linearGradient id="p3w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E2A66"/><stop offset=".7" stop-color="${C.dusk}"/><stop offset="1" stop-color="#6A63AE"/></linearGradient></defs><rect width="${r1(w)}" height="${r1(h)}" fill="url(#p3w)"/>`;
-  s += `<g>${villageSky(w * 0.5, h * 0.5, 14, { horizon: 0.8, tower: 0.4, moon: [w * 0.38, h * 0.12, Math.min(48, h * 0.06)] })}</g>`.replace('<g>', `<g transform="translate(${r1(w * 0.25)} ${r1(h * 0.06)})">`);
-  const by = h * 0.72;
-  s += `<rect y="${r1(by)}" width="${r1(w)}" height="${r1(h - by)}" fill="${C.indigo}"/><rect y="${r1(by)}" width="${r1(w)}" height="12" fill="${C.frost}"/><rect y="${r1(by)}" width="${r1(w)}" height="3" fill="#fff"/><rect y="${r1(by + 12)}" width="${r1(w)}" height="${r1(h - by - 12)}" fill="${C.midnight}" opacity=".5"/>`;
-  s += `<ellipse cx="${r1(w * 0.5)}" cy="${r1(by - 30)}" rx="${r1(w * 0.4)}" ry="${r1(h * 0.3)}" fill="url(#g-lamp)" opacity=".18"/>`;
-  return `${s}</svg>`;
+  const land = w > h;
+  return attic(w, h, { floor: 0.72, focus: { x: w * 0.5, y: h * 0.27, r: Math.min(h * 0.2, w * 0.26) }, lamp: 0.9, props: false, noGears: false });
 }

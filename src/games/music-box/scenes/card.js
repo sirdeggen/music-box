@@ -7,6 +7,9 @@ import { el, pill, place, sq } from '../ui.js';
 import { createStage, figureBox } from './stage.js';
 import { personSvg } from '../art/people.js';
 
+/** Who is about to knock on the door in each chapter (drawn beside Audrey on its card). */
+const ARRIVES = { 2: 'mia', 3: 'olivia', 4: 'bella', 5: null };
+
 /** A chapter card: a pearl plaque, crazed like old porcelain, breathed onto the glass from left to right. */
 export function mount(ctx, params) {
   const ch = params.chapter;
@@ -40,8 +43,13 @@ export function mount(ctx, params) {
     const bh = phone ? 72 : 84;
     place(nextBtn, { x: phone ? (w - 200) / 2 : w - insets.right - 28 - 200, y: bottom - bh - (phone ? 4 : 8), w: 200 });
     figs.innerHTML = '';
-    const ah = h * (land ? 0.5 : phone ? 0.3 : 0.38);
-    figs.append(figureBox(personSvg('audrey', { pose: 'listening' }), { x: w * (land ? 0.2 : phone ? 0.2 : 0.24), bottom: phone ? bh + 40 : 34 + insets.bottom, h: ah, cls: 'audreyfig' }));
+    // the figures stand in the lower half, below the last line of the plaque, whatever the title's length
+    const pb = plaque.offsetHeight ? top + plaque.offsetHeight + 14 : top + (phone ? 300 : land ? 330 : 360);
+    const feet = bottom - (phone ? bh + 6 : 22);
+    const ah = Math.max(150, Math.min(h * (land ? 0.5 : phone ? 0.3 : 0.38), feet - pb));
+    figs.append(figureBox(personSvg('audrey', { pose: 'listening' }), { x: w * (land ? 0.2 : phone ? 0.22 : 0.26), bottom: h - feet, h: ah, cls: 'audreyfig' }));
+    const who = ARRIVES[ch];
+    if (who && !phone) figs.append(figureBox(personSvg(who, { pose: who === 'luke' || who === 'tristan' ? 'idle' : 'listening' }), { x: w * (land ? 0.42 : 0.58), bottom: h - feet, h: ah * 0.94, cls: 'friendfig2' }));
     place(home, { x: insets.left + 12, y: insets.top + 12 });
     place(back, { x: insets.left + 12 + 84, y: insets.top + 12 });
   }
@@ -51,6 +59,7 @@ export function mount(ctx, params) {
     el: root,
     boot() {
       stage.snow.start();
+      layout();
       cue(ctx.audio, 'card');
       t1 = setTimeout(() => { nextBtn.hidden = false; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 100 : 1200);
       // the first spoken line of the chapter is ready before it is wanted

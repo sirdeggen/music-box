@@ -71,7 +71,8 @@ export function mount(ctx, params) {
     boxes = storyBoxes(ctx.store.save);
     const { w, h, insets } = ctx.view;
     const land = w > h;
-    stage.draw(w, h, { floor: 0.9, noShelves: false, focus: { x: w * 0.5, y: h * 0.3, r: Math.min(w, h) * 0.2 } });
+    const seats0 = Math.max(1, boxes.length);
+    stage.draw(w, h, land && seats0 < 4 ? { floor: 0.9, noShelves: false, noCoat: true, focus: { x: w * 0.9, y: h * 0.26, r: Math.min(105, w * 0.1) } } : { floor: 0.9, noShelves: false, focus: { x: w * 0.5, y: h * 0.3, r: Math.min(w, h) * 0.2 } });
     const btnH = 84;
     const rowH = isRest ? btnH + 14 : 0;
     const ribbonH = 76;
@@ -80,24 +81,32 @@ export function mount(ctx, params) {
     // Audrey stands outside the cabinet: in the left strip when the screen is wide, in a band below it when it is tall
     const ahA = land ? Math.min(h * 0.4, 320) : phone ? h * 0.2 : h * 0.26;
     const sideW = land ? Math.round(ahA * 0.6 + 36) : 0;
-    const cw = land ? Math.min(w - insets.left - insets.right - 24 - sideW, w * 0.8) : Math.min(w - insets.left - insets.right - 24, w * 0.94);
-    const cx = land ? w - insets.right - 12 - cw : (w - cw) / 2;
+    const cwMax = land ? Math.min(w - insets.left - insets.right - 24 - sideW, w * 0.8) : Math.min(w - insets.left - insets.right - 24, w * 0.94);
+    // a cabinet holds what she has made, so it is only as wide as that: one box stands large in a small cabinet
+    const seats = Math.max(1, Math.min(boxes.length, 4));
+    const sizeW = land ? 280 : 240;
+    const cw = save.boxes.length > 3 || boxes.length > (land ? 4 : 3) ? cwMax : Math.min(cwMax, seats * (sizeW + 28) + 84);
+    const cx = land ? w - insets.right - 12 - (cwMax - cw) / 2 - cw : (w - cw) / 2;
     const band = land ? 0 : Math.round(ahA * 0.78);
     const ch2 = h - top - insets.bottom - rowH - ribbonH - 28 - band;
-    cab.style.cssText = `left:${cx}px;top:${top + 80}px;width:${cw}px;height:${ch2 - 70}px`;
-    cab.innerHTML = '';
-    const cabH = ch2 - 70;
+    const cabHMax = ch2 - 70;
     const innerW = cw - 56;
     const perRow = land ? 6 : 4;
     const nMine = Math.ceil(save.boxes.length / perRow);
     const PLINTH = 36;
     const storyRows = !land && !phone && boxes.length > 4 ? 2 : 1;
-    const shH = (cabH - 22 - 84 - (storyRows + nMine) * 14 - 20) / (storyRows + nMine) - 6 - PLINTH;
-    const ns = Math.ceil(Math.max(boxes.length, 3) / storyRows);
-    const sw = phone ? Math.floor((innerW - 3 * 10) / 4) : Math.max(72, Math.min(240, Math.floor((innerW - (ns - 1) * 14) / ns), (shH * 110) / 150));
+    const shH = (cabHMax - 22 - 84 - (storyRows + nMine) * 14 - 20) / (storyRows + nMine) - 6 - PLINTH;
+    const ns = Math.ceil(Math.max(boxes.length, 1) / storyRows);
+    const sw = phone ? Math.floor((innerW - (seats - 1) * 10) / seats) : Math.max(72, Math.min(sizeW, Math.floor((innerW - (ns - 1) * 18) / ns), (shH * 110) / 150));
     const mw = phone ? sw : Math.max(72, Math.min(170, (innerW - (perRow - 1) * 12) / perRow, (shH * 110) / 150));
+    // the cabinet is as tall as its shelves (and Orlo's drawer, when it has one), centred in the room it has
+    const shelfH = (width) => (width * 150) / 110 + PLINTH + 34;
+    const needed = 40 + storyRows * shelfH(sw) + nMine * shelfH(mw) + (tiles.length ? 84 : 20);
+    const cabH = Math.round(Math.min(cabHMax, Math.max(needed, 300)));
+    cab.style.cssText = `left:${cx}px;top:${top + 80 + Math.round((cabHMax - cabH) / 2)}px;width:${cw}px;height:${cabH}px`;
+    cab.innerHTML = '';
     const frame = el('div', 'cabframe');
-    frame.innerHTML = `<svg class="cabsvg" viewBox="0 0 ${cw} ${cabH}" width="${cw}" height="${cabH}" aria-hidden="true"><defs><linearGradient id="cabglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.peri}" stop-opacity=".42"/><stop offset=".6" stop-color="${C.dusk}" stop-opacity=".25"/><stop offset="1" stop-color="${C.lav}" stop-opacity=".22"/></linearGradient><radialGradient id="cabwin" cx=".5" cy=".2" r=".6"><stop offset="0" stop-color="${C.frost}" stop-opacity=".5"/><stop offset="1" stop-color="${C.frost}" stop-opacity="0"/></radialGradient></defs><rect x="1" y="1" width="${cw - 2}" height="${cabH - 2}" rx="30" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="1.6"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="${C.midnight}" opacity=".62"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabglow)"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabwin)"/>${crackleSvg(cw, cabH, 11, 0.16)}<path d="M26 22 H${cw - 26}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></svg>`;
+    frame.innerHTML = `<svg class="cabsvg" viewBox="0 0 ${cw} ${cabH}" width="${cw}" height="${cabH}" aria-hidden="true"><defs><linearGradient id="cabin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F0FA"/><stop offset=".55" stop-color="#D5D9F3"/><stop offset="1" stop-color="#B7BEEA"/></linearGradient><linearGradient id="cabglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.lamp}" stop-opacity=".5"/><stop offset=".5" stop-color="${C.lamp}" stop-opacity=".1"/><stop offset="1" stop-color="${C.lav}" stop-opacity=".12"/></linearGradient><radialGradient id="cabwin" cx=".5" cy=".2" r=".6"><stop offset="0" stop-color="${C.frost}" stop-opacity=".5"/><stop offset="1" stop-color="${C.frost}" stop-opacity="0"/></radialGradient></defs><rect x="1" y="1" width="${cw - 2}" height="${cabH - 2}" rx="30" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="1.6"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabin)"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabglow)"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabwin)"/>${crackleSvg(cw, cabH, 11, 0.16)}<path d="M26 22 H${cw - 26}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></svg>`;
     cab.append(frame, el('div', 'doorL'), el('div', 'doorR'));
     const shelves = el('div', 'shelves');
     // the workshop shelf: only boxes she has given
@@ -106,7 +115,7 @@ export function mount(ctx, params) {
     boxes.forEach((b) => sh1.append(boxButton({ ...b, id: b.id, story: true }, sw)));
     sh1.style.minHeight = `${sw * (150 / 110)}px`;
     if (storyRows === 2) sh1.style.flexWrap = 'wrap';
-    sh1.style.maxWidth = `${(sw + 14) * ns}px`;
+    sh1.style.maxWidth = `${(sw + 18) * ns}px`;
     sh1.style.margin = '0 auto';
     shelves.append(sh1, railEl());
     if (save.boxes.length) {

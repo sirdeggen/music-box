@@ -4,13 +4,13 @@ import { test as ruleTest } from '../rules.js';
 import { LINES } from '../lines.js';
 import { askLines, solvedLines } from '../story.js';
 import { createRibbon } from '../ribbon.js';
-import { personSvg } from '../art/people.js';
+import { orloSvg, personSvg } from '../art/people.js';
 import { wrenSvg } from '../art/props.js';
 import { C } from '../art/kit.js';
 import { cue } from '../sound.js';
 import { playTune, colsOfPins } from '../tune.js';
 import { el, lampEl, pill, place, setLamp, sq } from '../ui.js';
-import { createStage } from './stage.js';
+import { createStage, figureBox } from './stage.js';
 
 const P = PUZZLES.find((p) => p.id === '5.1');
 const GIVERS = { a: 'mia', b: 'hugh', c: 'olivia', d: 'bella' };
@@ -39,7 +39,8 @@ export function mount(ctx, params) {
   const trayEl = el('div', 'traytiles');
   const wren = el('div', 'wrenwrap');
   wren.innerHTML = wrenSvg();
-  root.append(cyl, slotsEl, trayEl, lamp, ribbon.el, ribbon.speaker, home, humBtn, playBtn, undoBtn, helpBtn, nextBtn, wren);
+  const figs = el('div', 'figs');
+  root.append(figs, cyl, slotsEl, trayEl, lamp, ribbon.el, ribbon.speaker, home, humBtn, playBtn, undoBtn, helpBtn, nextBtn, wren);
   const work = save.work && save.work.puzzle === '5.1' && !replay ? save.work : null;
   let order = work ? work.order.slice(0, 4) : ['', '', '', ''];
   while (order.length < 4) order.push('');
@@ -108,20 +109,27 @@ export function mount(ctx, params) {
     place(nextBtn, { x: (w - 170) / 2, y: bottom - bw - 6, w: 170 });
     place(lamp, { x: insets.left + 12, y: land ? top + 100 : top + 188 });
     // the long brass cylinder drawing across the lower screen, with four slots on it
-    const sw = land ? Math.min(184, (w - insets.left - insets.right - 48 - 36) / 4) : 190;
-    const shh = land ? 150 : 150;
+    const sw = land ? Math.min(156, (w - insets.left - insets.right - 48 - 36) / 4) : 190;
+    const shh = 148;
     const cols = land ? 4 : 2;
     const gridW = cols * sw + (cols - 1) * 12;
     const gx = (w - gridW) / 2;
-    const gy = land ? h * 0.38 : h * 0.4;
+    const gy = land ? h * 0.44 : h * 0.4;
     slotsEl.style.cssText = `position:absolute;left:${gx}px;top:${gy}px;width:${gridW}px;display:grid;grid-template-columns:repeat(${cols},${sw}px);gap:12px;justify-content:center`;
     slotsEl.style.setProperty('--sh', `${shh}px`);
     const rows = land ? 1 : 2;
     cyl.style.cssText = `position:absolute;left:${gx - 22}px;top:${gy - 18}px;width:${gridW + 44}px;height:${rows * shh + (rows - 1) * 12 + 36}px`;
-    cyl.innerHTML = `<svg viewBox="0 0 ${gridW + 44} ${rows * shh + (rows - 1) * 12 + 36}" width="${gridW + 44}" height="${rows * shh + (rows - 1) * 12 + 36}" aria-hidden="true" preserveAspectRatio="none"><defs><linearGradient id="cyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D3C9"/><stop offset=".3" stop-color="#E3A59B"/><stop offset=".6" stop-color="#B8706A"/><stop offset=".85" stop-color="#E3A59B"/><stop offset="1" stop-color="#8A4C4A"/></linearGradient></defs><rect x="0" y="4" width="${gridW + 44}" height="${rows * shh + (rows - 1) * 12 + 28}" rx="26" fill="url(#cyg)"/><rect x="10" y="12" width="${gridW + 24}" height="${rows * shh + (rows - 1) * 12 + 12}" rx="18" fill="${C.midnight}" opacity=".35"/>${Array.from({ length: Math.floor((gridW + 24) / 22) }, (_, i) => `<circle cx="${22 + i * 22}" cy="9" r="2.6" fill="${C.roseL}"/>`).join('')}</svg>`;
+    cyl.innerHTML = `<svg viewBox="0 0 ${gridW + 44} ${rows * shh + (rows - 1) * 12 + 36}" width="${gridW + 44}" height="${rows * shh + (rows - 1) * 12 + 36}" aria-hidden="true" preserveAspectRatio="none"><defs><linearGradient id="cyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D3C9"/><stop offset=".3" stop-color="#E3A59B"/><stop offset=".6" stop-color="#B8706A"/><stop offset=".85" stop-color="#E3A59B"/><stop offset="1" stop-color="#8A4C4A"/></linearGradient></defs><rect x="0" y="4" width="${gridW + 44}" height="${rows * shh + (rows - 1) * 12 + 28}" rx="26" fill="url(#cyg)"/><rect x="10" y="12" width="${gridW + 24}" height="${rows * shh + (rows - 1) * 12 + 12}" rx="18" fill="#F4F1F8" opacity=".5"/>${Array.from({ length: Math.floor((gridW + 24) / 22) }, (_, i) => `<circle cx="${22 + i * 22}" cy="9" r="2.6" fill="${C.roseL}"/>`).join('')}</svg>`;
     // the tray of tiles below the slots, or at the right
     const ty = gy + rows * shh + (rows - 1) * 12 + 36;
     trayEl.style.cssText = `position:absolute;left:${(w - Math.min(w - 24, 4 * 132 + 36)) / 2}px;top:${Math.min(ty + 26, bottom - bw - 12 - 136)}px;width:${Math.min(w - 24, 4 * 132 + 36)}px;height:132px;display:flex;gap:12px;justify-content:center;align-items:center;padding:6px 12px;border-radius:24px`;
+    // Audrey and Orlo stand at the two ends of the cylinder, both whole
+    figs.innerHTML = '';
+    const ah = land ? Math.min(h * 0.36, 280) : Math.min(h * 0.2, 210);
+    const feet = land ? gy + shh + 74 : gy + 14;
+    const fx = land ? [Math.max(insets.left + ah * 0.3 + 4, gx - 22 - ah * 0.29), Math.min(w - insets.right - ah * 0.3 - 4, gx + gridW + 22 + ah * 0.29)] : [insets.left + ah * 0.32 + 6, w - insets.right - ah * 0.32 - 6];
+    figs.append(figureBox(personSvg('audrey', { pose: 'listening' }), { x: fx[0], bottom: h - feet, h: ah, cls: 'audreyfig' }));
+    figs.append(figureBox(orloSvg(), { x: fx[1], bottom: h - feet, h: ah * 0.96, cls: 'orlofig' }));
     render();
   }
 

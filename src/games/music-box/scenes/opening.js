@@ -50,6 +50,11 @@ export function mount(ctx) {
     }
     place(skip, { x: w - insets.right - 12 - 72, y: insets.top + 12 });
     place(home, { x: insets.left + 12, y: insets.top + 12 });
+    if (p === 1) {
+      // Audrey stands at the end of the bench, her hand out towards the key
+      const ah = h * (w > h ? 0.5 : 0.36);
+      extras.append(figureBox(personSvg('audrey', { pose: 'pointing' }), { x: w * (w > h ? 0.15 : 0.84), bottom: h - (ry + 36), h: ah }));
+    }
     if (p === 2) {
       const bw = Math.min(w * 0.7, 640);
       const bh = (bw * 290) / 460;

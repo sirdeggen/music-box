@@ -327,7 +327,7 @@
 .giftbox, .giftglobe { position: absolute; }
 .giftbox svg { width: 100%; height: 100%; overflow: visible; }
 .giftbox.slideaway, .giftglobe.slideaway { transition: transform 1.2s cubic-bezier(.5, 0, .3, 1), opacity 1.2s; transform: translate(-30vw, -30vh) rotate(-12deg) scale(.4); opacity: 0; }
-.gifttray { border-radius: 24px; display: flex; gap: 14px; padding: 10px 14px; background: linear-gradient(180deg, rgba(233, 234, 246, .85), rgba(201, 207, 224, .75)); box-shadow: 0 10px 22px rgba(21, 21, 58, .35), inset 0 2px 0 #fff; }
+.gifttray { border-radius: 24px; display: flex; gap: 14px; padding: 10px 14px; background: linear-gradient(180deg, #F8F6FC, #D9DDF3); border: 2px solid #E3A59B; box-shadow: 0 10px 22px rgba(21, 21, 58, .35), inset 0 2px 0 #fff, 0 0 0 1px rgba(255, 255, 255, .8); }
 .figtarget { position: relative; width: 124px; height: 150px; border-radius: 20px; display: grid; place-items: center; background: rgba(255, 255, 255, .45); border: 2px solid rgba(255, 255, 255, .85); transition: transform .15s, box-shadow .2s; }
 .figtarget svg { width: 84px; height: 98px; overflow: visible; }
 .figtarget.on { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--peri), 0 0 22px rgba(255, 226, 176, .85); background: rgba(255, 249, 232, .7); }
@@ -382,9 +382,9 @@
 /* tiles */
 .brasscyl { pointer-events: none; }
 .slots { z-index: 2; }
-.gslot { position: relative; height: var(--sh, 150px); border-radius: 16px; background: rgba(21, 21, 58, .38); border: 2px dashed rgba(251, 250, 255, .55); display: grid; place-items: center; transition: background .2s, box-shadow .2s; }
-.gslot > b { position: absolute; left: 10px; top: 6px; color: #F7D3C9; font-size: 17px; }
-.gslot.filled { border-style: solid; background: rgba(21, 21, 58, .2); }
+.gslot { position: relative; height: var(--sh, 150px); border-radius: 16px; background: rgba(255, 255, 255, .34); border: 2px dashed rgba(138, 76, 74, .55); display: grid; place-items: center; transition: background .2s, box-shadow .2s; }
+.gslot > b { position: absolute; left: 10px; top: 6px; color: #8A4C4A; font-size: 17px; }
+.gslot.filled { border-style: solid; background: rgba(255, 255, 255, .18); }
 .gslot.hover { box-shadow: 0 0 0 3px var(--peri), 0 0 18px rgba(142, 156, 230, .9); }
 .gslot.look { animation: look 1s ease-in-out 3; }
 .gtile { position: relative; width: 120px; height: 120px; flex: none; border-radius: 16px; display: block; background: linear-gradient(160deg, rgba(255, 255, 255, .88), rgba(220, 230, 247, .62)); border: 2px solid #fff; box-shadow: 0 8px 16px rgba(21, 21, 58, .35), inset 0 2px 0 #fff; transition: transform .15s; }
@@ -396,7 +396,8 @@
 .gtile.lifted { opacity: .35; }
 .gtile .slotbead { position: absolute; left: 8px; bottom: 8px; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF6DF, #FFE2B0); font-style: normal; font-weight: 700; display: grid; place-items: center; font-size: 17px; }
 .ghosttile { position: fixed; z-index: 90; pointer-events: none; transform: scale(1.1) rotate(-4deg); filter: drop-shadow(0 12px 8px rgba(21, 21, 58, .4)); }
-.traytiles { background: linear-gradient(180deg, #4A3A70, #2C2150); border: 2px solid #E3A59B; box-shadow: inset 0 4px 14px rgba(0, 0, 20, .55), 0 6px 14px rgba(21, 21, 58, .4), 0 0 0 1px rgba(255, 226, 200, .35); }
+.traytiles { background: linear-gradient(180deg, #F7F4FB, #D9DDF3); border: 2px solid #E3A59B; border-radius: 22px; box-shadow: inset 0 3px 10px rgba(92, 99, 133, .25), 0 6px 14px rgba(21, 21, 58, .35), 0 0 0 1px rgba(255, 255, 255, .8); }
+.tilesscene .figs { position: absolute; inset: 0; pointer-events: none; }
 .slots.sweeping::after { content: ''; position: absolute; left: 0; top: -10px; bottom: -10px; width: 6px; border-radius: 3px; background: linear-gradient(90deg, #8C93AD, #F4F1F8, #8C93AD); box-shadow: 0 0 10px #fff; animation: sweepx var(--dur, 4s) linear forwards; }
 @keyframes sweepx { from { left: 0; } to { left: 100%; } }
 .bigcrank { z-index: 7; }
@@ -480,7 +481,7 @@
 /* the cabinet: a lamp on each shelf, a rose-gold plinth under each box, thin hinged doors at the sides */
 .cabinet .shelf { isolation: isolate; }
 .cabinet .shelf::before { content: ''; position: absolute; left: 4%; right: 4%; top: -30%; bottom: -10%; z-index: -1; background: radial-gradient(ellipse at 50% 70%, rgba(255, 214, 160, .34), rgba(255, 214, 160, 0) 70%); pointer-events: none; }
-.bx .plinth { display: block; margin: 4px auto 0; min-width: 88%; max-width: 124%; padding: 3px 8px; border-radius: 8px; font-size: 15px; line-height: 16px; font-weight: 700; color: #3C2230; text-align: center; background: linear-gradient(180deg, #F7D3C9, #E3A59B 55%, #C98279); box-shadow: 0 2px 4px rgba(21, 21, 58, .4), inset 0 1px 0 rgba(255, 255, 255, .6); box-sizing: border-box; position: relative; left: 50%; transform: translateX(-50%); width: max-content; }
+.bx .plinth { display: flex; align-items: center; justify-content: center; margin: 4px auto 0; min-width: 88%; max-width: 100%; min-height: 40px; box-sizing: border-box; padding: 3px 8px; border-radius: 8px; font-size: 15px; line-height: 16px; font-weight: 700; color: #3C2230; text-align: center; background: linear-gradient(180deg, #F7D3C9, #E3A59B 55%, #C98279); box-shadow: 0 2px 4px rgba(21, 21, 58, .4), inset 0 1px 0 rgba(255, 255, 255, .6); box-sizing: border-box; position: relative; left: 50%; transform: translateX(-50%); width: max-content; }
 .cabinet .doorL, .cabinet .doorR { width: 3.5%; }
 .cabinet .doorL { left: -2%; } .cabinet .doorR { right: -2%; }
 .cabinet .shelves.single { justify-content: center; gap: 6px; }
@@ -501,3 +502,5 @@
 /* the puzzle's friend stands beside Audrey, a little behind her, in the same light */
 .friendfig { position: absolute; pointer-events: none; z-index: 1; filter: drop-shadow(0 6px 8px rgba(38, 37, 79, .22)); }
 .friendfig[hidden] { display: none; }
+
+.cabinet .shelf { gap: 18px; }
