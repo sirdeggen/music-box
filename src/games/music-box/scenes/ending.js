@@ -6,7 +6,7 @@ import { cue } from '../sound.js';
 import { playTune, colsOfPins } from '../tune.js';
 import { angleDelta, moveByAngle, pointerAngle } from '../sweep.js';
 import { el, pill, place, placeBottom, sq } from '../ui.js';
-import { phoneStrip } from '../layout.js';
+import { endingLayout, visibleFriends } from './ending-layout.js';
 import { createStage, figureBox } from './stage.js';
 
 const LINES_SEQ = ['5.fin1', '5.fin2', '5.fin3', '5.fin4', '5.fin5', '5.fin6', '5.fin7', '5.fin8'];
@@ -29,8 +29,8 @@ export function mount(ctx) {
   crankWrap.tabIndex = 0;
   crankWrap.innerHTML = crankSvg();
   crankWrap.hidden = true;
-  cam.append(stage.root.querySelector('.art'));
-  root.append(cam, figs, ribbon.el, ribbon.speaker, nextBtn, home, crankWrap);
+  cam.append(stage.root.querySelector('.art'), figs);
+  root.append(cam, ribbon.el, ribbon.speaker, nextBtn, home, crankWrap);
   let i = 0;
   let turned = 0;
   let played = false;
@@ -45,9 +45,8 @@ export function mount(ctx) {
     // the art element was moved into the camera layer: put the fresh svg there
     const art = root.querySelector('.art');
     if (art.parentNode !== cam) cam.prepend(art);
-    const ps = phoneStrip(w, h, insets, 130);
-    const ribbonH = ps ? ps.ribbonH : land ? 120 : 140;
-    const ry = ps ? ps.ry : h - insets.bottom - 12 - ribbonH;
+    const L = endingLayout(w, h, insets, i);
+    const { ps, ry, ground, ribbonH } = L;
     if (ps) {
       placeBottom(ribbon.el, ps.ribbon);
       place(ribbon.speaker, ps.hear);
@@ -59,27 +58,16 @@ export function mount(ctx) {
     }
     place(home, { x: insets.left + 12, y: insets.top + 12 });
     crankWrap.style.cssText = `left:${land ? w * 0.08 : w * 0.04}px;top:${ry - 150}px;width:140px;height:140px`;
+    cam.style.transformOrigin = `50% ${h - ground}px`;
     figs.innerHTML = '';
-    const ground = h - (ry + 24);
-    const small = Math.min(h * 0.2, 150);
-    const hA = h * (land ? 0.3 : 0.22);
-    const mk = (who, pose, x, hh, extra = {}) => { const f = figureBox(personSvg(who, { pose, ...extra }), { x, bottom: ground, h: hh }); figs.append(f); return f; };
-    figs.append(figureBox(personSvg('audrey', { pose: i >= 3 ? 'cranking' : i >= 1 ? 'giving' : 'listening' }), { x: w * (land ? 0.34 : 0.24), bottom: ground, h: hA, cls: 'audreyfig' }));
-    orlo = figureBox(orloSvg({ pose: i === 0 ? 'walking' : 'standing' }), { x: w * (land ? 0.5 : 0.5) + (i === 0 ? w * 0.2 : 0), bottom: ground, h: hA * 1.05, cls: 'orlofig' });
+    figs.append(figureBox(personSvg('audrey', { pose: i >= 3 ? 'cranking' : i >= 1 ? 'giving' : 'listening' }), { x: L.audrey.x, bottom: ground, h: L.audrey.h, cls: 'audreyfig' }));
+    orlo = figureBox(orloSvg({ pose: i === 0 ? 'walking' : 'standing' }), { x: L.orlo.x, bottom: ground, h: L.orlo.h, cls: 'orlofig' });
     figs.append(orlo);
-    if (i >= 4) {
-      const xs = land ? [0.08, 0.14, 0.66, 0.74, 0.82, 0.9, 0.96] : [0.06, 0.12, 0.72, 0.8, 0.88, 0.95, 0.98];
-      mk('mia', 'glad', w * xs[0], small);
-      mk('hugh', 'lifting', w * xs[1], small);
-      mk('olivia', 'thinking', w * xs[2], small);
-      mk('luke', 'idle', w * xs[3], small);
-      mk('tristan', 'idle', w * xs[4], small);
-      mk('bella', 'glad', w * xs[5], small);
-      mk('mommy', 'idle', w * xs[6], small * 0.9);
+    for (const f of visibleFriends(L, i)) {
+      const b = figureBox(personSvg(f.who, { pose: f.pose }), { x: f.x, bottom: ground + f.lift, h: f.h, cls: `friendfig${f.from === i ? ' arrive' : ''}` });
+      b.dataset.who = f.who;
+      figs.append(b);
     }
-    const bx = el('div', 'orlobox');
-    const bw = 64;
-    bx.innerHTML = `<svg viewBox="0 0 60 70" width="${bw}" height="${bw * 70 / 60}" aria-hidden="true"><use href="#pin" width="0" height="0"/></svg>`;
     crankWrap.hidden = i !== 3 || played;
     nextBtn.hidden = i === 3 && !played;
   }
