@@ -1,18 +1,19 @@
-/** Tap sizes for an iPad, portrait and landscape, including the home-indicator inset. */
-
+/**
+ * Pure geometry for every screen. All sizes are CSS pixels; nothing here touches the page.
+ * The bench is drawn where this says: the plate keeps 8 rows of at least 64 px, controls keep their size,
+ * and the place illustration shows through whatever is left.
+ */
 import { SLOP } from '../../kit/touch.js';
-import { ROWS, STEPS, VISUAL_ROWS } from './logic.js';
 
-export const MIN_TAP = 84;
-export const MIN_CELL = 56;
-export const LIP = 28;
-export const CRANK_H = 132;
-export const PAD = 8;
-export const STACK_GAP = 6;
-export const CELL_GAP = 2;
-export const SLOT_CHROME = 6;
-export const RAIL = 156;
-export const LEGEND = 44;
+export const CELL = 64;
+export const ROWS = 8;
+export const FRAME = 8;
+export const COMB_W = 56;
+export const BTN = 84;
+export const BTN_SMALL = 72;
+export const GAP = 10;
+export const LEFT_COL = 236;
+export const MIN_TAP = 64;
 
 export const IPAD_VIEWS = [
   [1024, 768, { top: 0, right: 0, bottom: 0, left: 0 }],
@@ -25,75 +26,163 @@ export const IPAD_VIEWS = [
   [1024, 1366, { top: 24, right: 0, bottom: 20, left: 0 }],
 ];
 
+const ins = (i = {}) => ({ top: i.top || 0, right: i.right || 0, bottom: i.bottom || 0, left: i.left || 0 });
+const box = (x, y, w, h) => ({ x, y, w, h });
+
+/** A pitch of 72 on very wide plate areas (docs 3.1). */
+export const cellFor = (areaWidth) => (areaWidth >= 1300 ? 72 : CELL);
+
+/** How many columns of this plate fit in `room` px. */
+export const columnsThatFit = (room, cell = CELL) => Math.max(4, Math.floor((room - COMB_W - FRAME * 2) / cell));
+
 /**
- * The paper fills the box. Landscape keeps the crank and the tools in a side rail
- * so eleven rows can stay a comfortable tap. Portrait sets the tools on top and the crank below.
+ * The bench: puzzle or free play.
+ * spec: { n, controls: [keys], lamps: count, tools: count, free }
+ * controls are the keys left of Play, in order (dish, undo, help, hum, comb, gear, follower ...).
  */
-export function rollBox(width, height, insets = {}) {
+export function benchLayout(width, height, insets = {}, spec = {}) {
+  const i = ins(insets);
+  const n = spec.n || 8;
+  const keys = spec.controls || ['dish', 'undo', 'help'];
+  const lampCount = spec.lamps ?? 1;
   const landscape = width > height;
-  const top = insets.top || 0;
-  const bottom = insets.bottom || 0;
-  const left = insets.left || 0;
-  const right = insets.right || 0;
-  const stack = landscape ? 0 : (MIN_TAP + CRANK_H + STACK_GAP * 2);
-  const innerH = height - top - bottom - PAD * 2 - LIP - SLOT_CHROME - stack;
-  const innerW = width - left - right - PAD * 2 - (landscape ? RAIL : 0) - LEGEND;
-  const cell = (innerH - CELL_GAP * (ROWS - 1)) / ROWS;
-  return {
-    cell,
-    gap: CELL_GAP,
-    innerH,
-    innerW,
-    landscape,
-    lip: LIP,
-    bar: MIN_TAP,
-    crank: CRANK_H,
-    rail: RAIL,
-    rows: ROWS,
+  const compact = width < 600;
+  const cell = compact ? 52 : landscape ? cellFor(width - LEFT_COL) : CELL;
+  const plateH = ROWS * cell + FRAME * 2;
+  const L = { landscape, compact, cell, n };
+  L.home = box(i.left + 12, i.top + 12, BTN_SMALL, BTN_SMALL);
+  L.hear = box(i.left + 12 + BTN_SMALL + 12, i.top + 12, BTN_SMALL, BTN_SMALL);
+  if (landscape) {
+    const left = i.left;
+    const areaX = left + LEFT_COL;
+    const areaW = width - i.right - areaX - 8;
+    const cols = Math.min(n, columnsThatFit(areaW, cell));
+    const plateW = COMB_W + cols * cell + FRAME * 2;
+    const topEdge = i.top + 6;
+    const lampsH = MIN_TAP;
+    const stack = lampsH + 6 + plateH + 6 + BTN;
+    const avail = height - i.top - i.bottom - 12;
+    const extra = Math.max(0, avail - stack);
+    const y0 = topEdge + extra / 2;
+    // The plate and its controls sit together, centred in the area right of the left column.
+    const px = areaX + Math.max(0, (areaW - plateW) / 2);
+    L.lamps = box(px, y0, plateW, lampsH);
+    L.plate = box(px, y0 + lampsH + 6, plateW, plateH);
+    const cy = L.plate.y + plateH + 6;
+    const items = [...keys, 'play'];
+    const total = items.length * BTN + (items.length - 1) * GAP;
+    const rowW = Math.max(plateW, Math.min(areaW, total));
+    let cx = areaX + Math.max(0, (areaW - Math.min(total, areaW)) / 2);
+    const gap = total > areaW ? (areaW - items.length * BTN) / (items.length - 1) : GAP;
+    L.controls = [];
+    for (const key of items) {
+      const c = { key, x: cx, y: cy, s: BTN };
+      if (key === 'play') L.play = c; else L.controls.push(c);
+      cx += BTN + gap;
+    }
+    L.controlsRow = box(areaX, cy, rowW, BTN);
+    L.ribbon = box(left + 12, i.top + 12 + BTN_SMALL + 10, LEFT_COL - 20, 192);
+    const colBottom = height - i.bottom;
+    L.crank = { cx: left + 78, cy: colBottom - 70, r: 60 };
+    L.audrey = box(left + 4, colBottom - 290, LEFT_COL - 8, 290);
+    const globeD = Math.max(120, Math.min(170, L.audrey.y - (L.ribbon.y + L.ribbon.h) - 8 + 40));
+    L.globe = { cx: left + LEFT_COL - globeD / 2 - 8, cy: L.ribbon.y + L.ribbon.h + 10 + globeD / 2, d: globeD };
+    L.scene = box(0, 0, width, height);
+    L.W = cols;
+    L.tools = box(px, y0, plateW, lampsH);
+    return finish(L, cell);
+  }
+  // Portrait and phones: a scene band on top, then ribbon, lamps, plate, and the controls beside or above the plate.
+  const side = compact ? 0 : BTN;
+  const areaX = i.left + 12;
+  const areaW = width - i.right - areaX - 12 - (side ? side + 12 : 0);
+  const cols = Math.min(n, columnsThatFit(areaW, cell));
+  const plateW = COMB_W + cols * cell + FRAME * 2;
+  const bottomEdge = height - i.bottom - 10;
+  const groupW = plateW + (side ? side + 12 : 0);
+  const px = i.left + Math.max(12, (width - i.left - i.right - groupW) / 2);
+  L.plate = box(px, bottomEdge - plateH, plateW, plateH);
+  let yCursor = L.plate.y;
+  const sz = compact ? 56 : BTN_SMALL;
+  const items = [...keys];
+  if (side) {
+    L.controls = [];
+    let cy = L.plate.y;
+    const step = Math.min(sz + 4, (plateH - sz) / Math.max(1, items.length - 1));
+    for (const key of items) { L.controls.push({ key, x: px + plateW + 12, y: cy, s: sz }); cy += step; }
+  } else {
+    const perRow = Math.max(1, Math.floor((width - i.left - i.right - 16) / (sz + 6)));
+    const rows = Math.ceil((items.length + 1) / perRow);
+    const rowsH = rows * (sz + 6);
+    L.controls = [];
+    items.forEach((key, k) => L.controls.push({ key, x: i.left + 8 + (k % perRow) * (sz + 6), y: yCursor - rowsH + Math.floor(k / perRow) * (sz + 6), s: sz }));
+    yCursor -= rowsH + 4;
+  }
+  const lampsH = compact ? MIN_TAP : MIN_TAP;
+  const lampRows = compact && lampCount > 2 ? 2 : 1;
+  L.lamps = box(i.left + 12, yCursor - 8 - lampsH * lampRows - (lampRows - 1) * 6, width - i.left - i.right - 24, lampsH * lampRows + (lampRows - 1) * 6);
+  const ribbonH = compact ? 96 : 72;
+  L.ribbon = box(i.left + 12, L.lamps.y - 4 - ribbonH, width - i.left - i.right - 24, ribbonH);
+  const bandTop = i.top;
+  const bandH = Math.max(120, L.ribbon.y - 4 - bandTop);
+  L.band = box(0, bandTop, width, bandH);
+  L.scene = box(0, 0, width, height);
+  const aH = Math.min(compact ? 120 : 260, bandH - 4);
+  L.audrey = box(i.left + 4, L.ribbon.y - 4 - aH, compact ? 120 : 220, aH);
+  const globeD = compact ? 90 : Math.min(150, Math.max(100, bandH - 100));
+  L.globe = { cx: width - i.right - 12 - globeD / 2 - 10, cy: bandTop + 14 + globeD / 2 + (compact ? 0 : 6), d: globeD };
+  L.crank = { cx: i.left + (compact ? 60 : 78), cy: L.ribbon.y - 4 - (compact ? 40 : 66), r: compact ? 40 : 60 };
+  L.play = { key: 'play', x: width - i.right - 12 - BTN, y: Math.min(L.ribbon.y - 8 - BTN, L.globe.cy + globeD / 2 + 8), s: BTN };
+  L.W = cols;
+  L.tools = box(L.lamps.x, L.lamps.y, L.lamps.w, L.lamps.h);
+  return finish(L, cell);
+}
+
+function finish(L, cell) {
+  const p = L.plate;
+  L.cells = { x: p.x + FRAME + COMB_W, y: p.y + FRAME, cell, cols: L.W, rows: ROWS };
+  return L;
+}
+
+/** The cell under a point in the plate's own cell coordinates (origin at the first cell's corner). Gaps and SLOP px past the edge still count. */
+export function cellFromLocal(x, y, cell, cols, rows = ROWS, slop = SLOP) {
+  const pick = (v, count) => {
+    if (!Number.isFinite(v)) return null;
+    if (v < -slop || v > count * cell + slop) return null;
+    return Math.max(0, Math.min(count - 1, Math.floor(v / cell)));
   };
+  const col = pick(x, cols);
+  const vis = pick(y, rows);
+  if (col == null || vis == null) return null;
+  return { col, row: rows - 1 - vis };
 }
 
-/** Picture choices (the comb, the drawer, the stamps) stay one big tap each. */
-export function choiceBox(width, height, insets = {}, count = 4) {
+/** Plate-local top of a row (row 0 is at the bottom). */
+export const rowTop = (row, cell, rows = ROWS) => (rows - 1 - row) * cell;
+
+/** Centred stack for the title, cards and the cabinet. */
+export function centered(width, height, w, h, insets = {}) {
+  const i = ins(insets);
+  const cw = width - i.left - i.right;
+  const ch = height - i.top - i.bottom;
+  return box(i.left + (cw - w) / 2, i.top + (ch - h) / 2, w, h);
+}
+
+/** The title screen's regions. */
+export function titleLayout(width, height, insets = {}) {
+  const i = ins(insets);
   const landscape = width > height;
-  const top = insets.top || 0;
-  const bottom = insets.bottom || 0;
-  const left = insets.left || 0;
-  const right = insets.right || 0;
-  const gap = 12;
-  const innerW = width - left - right - PAD * 2;
-  const innerH = height - top - bottom - PAD * 2 - MIN_TAP - 8;
-  const cols = landscape ? count : 2;
-  const rows = Math.ceil(count / cols);
-  const cardW = (innerW - gap * (cols - 1)) / cols;
-  const cardH = (innerH - gap * (rows - 1)) / rows;
-  return { card: Math.min(cardW, cardH), cardW, cardH, cols, rows };
-}
-
-function nearestIndex(pos, cell, gap, count, slop) {
-  const size = Number(cell);
-  const stride = size + gap;
-  const pad = Number.isFinite(slop) ? Math.max(0, slop) : 0;
-  if (!(size > 0) || !(stride > 0) || count <= 0 || !Number.isFinite(pos)) return null;
-  const min = -pad;
-  const max = (count - 1) * stride + size + pad;
-  if (pos < min || pos > max) return null;
-  let index = Math.round((pos - size / 2) / stride);
-  if (index < 0) index = 0;
-  if (index >= count) index = count - 1;
-  const center = index * stride + size / 2;
-  if (Math.abs(pos - center) > size / 2 + pad) return null;
-  return index;
-}
-
-/**
- * The hole under a point in the paper's own coordinates.
- * Gaps between holes still count, and `slop` pixels past the paper still count.
- * Returns null when the finger is nowhere near a hole.
- */
-export function cellFromLocal(x, y, cell, gap = CELL_GAP, slop = SLOP) {
-  const step = nearestIndex(x, cell, gap, STEPS, slop);
-  const index = nearestIndex(y, cell, gap, VISUAL_ROWS.length, slop);
-  if (step == null || index == null) return null;
-  return { step, row: VISUAL_ROWS[index] };
+  const L = { landscape, home: box(i.left + 12, i.top + 12, BTN_SMALL, BTN_SMALL) };
+  L.top = [0, 1, 2].map((k) => box(width - i.right - 12 - (k + 1) * BTN_SMALL - k * 12, i.top + 12, BTN_SMALL, BTN_SMALL));
+  if (landscape) {
+    const sw = 276;
+    const sh = 330;
+    L.slab = box(width - i.right - 24 - sw, height - i.bottom - 24 - sh, sw, sh);
+  } else {
+    const sw = Math.min(width - i.left - i.right - 24, 700);
+    const sh = 118;
+    L.slab = box((width - sw) / 2, height - i.bottom - 20 - sh, sw, sh);
+  }
+  L.scale = landscape ? Math.min(width / 1024, height / 768) : Math.min(width / 768, height / 1024);
+  return L;
 }

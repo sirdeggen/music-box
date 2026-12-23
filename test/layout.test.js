@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { BTN, CELL, IPAD_VIEWS, benchLayout, cellFromLocal, titleLayout } from '../src/games/music-box/layout.js';
+import { LINES } from '../src/games/music-box/lines.js';
+
+const inside = (r, w, h, i) => r.x >= (i.left || 0) - 0.5 && r.y >= (i.top || 0) - 0.5 && r.x + r.w <= w - (i.right || 0) + 0.5 && r.y + r.h <= h - (i.bottom || 0) + 0.5;
+const overlap = (a, b) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
+const asBox = (c) => ({ x: c.x, y: c.y, w: c.s, h: c.s });
+const KEYS = ['dish', 'undo', 'help', 'comb', 'gear-18', 'gear-12', 'gear-8'];
+
+for (const [w, h, ins] of IPAD_VIEWS) {
+  test(`bench ${w}x${h} (top ${ins.top}): geometry`, () => {
+    for (const n of [4, 8, 9, 12, 16]) {
+      const L = benchLayout(w, h, ins, { n, controls: KEYS, lamps: 5 });
+      assert.ok(L.cell >= CELL, 'cells are at least 64');
+      assert.equal(L.plate.h, 8 * L.cell + 16, 'the plate keeps 8 rows');
+      assert.ok(inside(L.plate, w, h, ins), 'plate inside safe area');
+      assert.ok(inside(L.ribbon, w, h, ins), 'ribbon inside');
+      assert.ok(inside(L.lamps, w, h, ins), 'lamps inside');
+      for (const c of [...L.controls, L.play]) { assert.ok(inside(asBox(c), w, h, ins), `${c.key} inside`); assert.ok(c.s >= 72); }
+      assert.equal(L.play.s, BTN);
+      const boxes = { home: L.home, hear: L.hear, ribbon: L.ribbon, lamps: L.lamps, plate: L.plate };
+      for (const [a, ra] of Object.entries(boxes)) for (const [b, rb] of Object.entries(boxes)) if (a < b) assert.ok(!overlap(ra, rb), `${a} and ${b} overlap`);
+      const items = [...L.controls, L.play].map(asBox);
+      items.forEach((a, ai) => { assert.ok(!overlap(a, L.plate), 'control on plate'); items.forEach((b, bi) => { if (bi > ai) assert.ok(!overlap(a, b), 'controls overlap'); }); });
+      assert.ok(L.W >= 4 && L.W <= n || n < 4);
+      assert.equal(L.cells.cols, L.W);
+    }
+    const eight = benchLayout(w, h, ins, { n: 8, controls: KEYS, lamps: 3 });
+    if (w === 1024 && h === 768) assert.equal(eight.W, 8);
+    const wide = benchLayout(w, h, ins, { n: 32, controls: KEYS, lamps: 1 });
+    if (w === 1024 && h === 768) assert.equal(wide.W, 11, 'W is 11 in 1024 landscape');
+    if (w === 768 && h === 1024) assert.equal(wide.W, 9, 'W is 9 in 768 portrait');
+  });
+}
+
+test('the ribbon is sized for the longest line', () => {
+  const longest = Math.max(...Object.values(LINES).map((l) => l.text.length));
+  const L = benchLayout(1024, 768, { top: 24, bottom: 21 }, { n: 8, controls: KEYS });
+  // 24 px Quicksand 600 is about 11.6 px a character; 196 px of text width gives about 16 characters a line, 6 lines.
+  assert.ok(Math.ceil(longest / 15) <= Math.floor((L.ribbon.h - 24) / 30) + 0, `${longest} chars in ${L.ribbon.h}px`);
+  const P = benchLayout(768, 1024, { top: 47, bottom: 34 }, { n: 8, controls: KEYS });
+  assert.ok(P.ribbon.w >= 730 && P.ribbon.h >= 72);
+});
+
+test('cell hit rule: the gap and 18 px past the edge still count', () => {
+  assert.deepEqual(cellFromLocal(10, 10, 64, 8), { col: 0, row: 7 });
+  assert.deepEqual(cellFromLocal(-10, 520, 64, 8), { col: 0, row: 0 });
+  assert.equal(cellFromLocal(-30, 10, 64, 8), null);
+  assert.deepEqual(cellFromLocal(8 * 64 + 10, 3 * 64 + 5, 64, 8), { col: 7, row: 4 });
+  assert.equal(cellFromLocal(8 * 64 + 25, 3, 64, 8), null);
+  assert.equal(cellFromLocal(NaN, 3, 64, 8), null);
+});
+
+test('title layout keeps the buttons clear of the corners', () => {
+  const L = titleLayout(1024, 768, { top: 24, bottom: 21 });
+  assert.ok(L.slab.x > 600 && L.slab.y > 300);
+  assert.equal(L.top.length, 3);
+  const P = titleLayout(768, 1024, { top: 47, bottom: 34 });
+  assert.ok(P.slab.w <= 700 && P.slab.y > 700);
+});
+
+test('the phone still lays out', () => {
+  const L = benchLayout(390, 844, {}, { n: 8, controls: KEYS.slice(0, 4), lamps: 3 });
+  assert.ok(L.W >= 4);
+  assert.ok(L.plate.x >= 0 && L.plate.x + L.plate.w <= 390);
+  assert.ok(L.plate.y + L.plate.h <= 844);
+});
