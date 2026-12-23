@@ -197,7 +197,7 @@ Card: **Lanterns on the Hill** / *Moonrise, on the hill. The wind is blowing. La
 | 3.2.fact | narrator | The last note, called home, tells the ear the tune is finished. |
 | 3.gift.oli | narrator | Olivia wants her tune for the dance. What goes on her box? |
 | 3.gift.oli.fit | olivia | A dancer! Now I can see the steps. |
-| 3.gift.oli.near | olivia | A drum! I can count along. I still want to see the dance. |
+| 3.gift.oli.near | olivia | A drum! I can count along. But I want to see it. |
 | 3.gift.oli.off | olivia | A star. Pretty! I wish it knew the steps, too. |
 | 3.oli.thanks | olivia | Thank you. Mr. Orlo hummed this to me, long ago. |
 | 3.oli.tile | narrator | Olivia hums a few notes. Audrey saves them. |
@@ -318,3 +318,118 @@ The **I and l** caution: Quicksand's capital I and lowercase l look alike. A cap
 **Something to do away from the screen.** Draw dots on lined paper: higher dot, higher note. Hum it back together. Then try Frère Jacques as a round: one of you starts, the other joins when the first reaches the second line.
 
 **Credits.** Tunes: Hot Cross Buns, Frère Jacques and Au Clair de la Lune are traditional and in the public domain. Fonts: Great Vibes and Quicksand, SIL Open Font Licence. Voices: `VOICE_CREDIT` from `src/sound.js` (The voices are made by a computer (Supertonic 3).). Made with love for Audrey.
+
+## 3. Core interaction, feedback, control of error, hints
+
+### 3.1 The material and the contract it obeys
+
+The workbench is a real, small machine seen from the front: a **plate** (the brass cylinder unrolled flat so every pin can be seen: columns are beats from left to right, rows are notes from low at the bottom to high at the top), a vertical **comb** of eight steel teeth at the plate's left edge, a **crank** with a brass handle, a **gear train** and a **snow globe** that turns with the melody. A cylinder goes round, so the plate is **cyclic**: after the last column comes the first. (The mini cylinder in the box mechanism, section 6.5, shows the same pins turning, so she sees the real thing too.)
+
+Geometry (CSS px, all final; `layout.js` returns them from `(width, height, insets)`):
+
+| Constant | Value |
+|---|---|
+| `CELL` (column pitch and row pitch) | 64 (72 when the plate area is 1300 px wide or more) |
+| Rows | 8 in every story puzzle (`ROWS = 8`; free play shows an 8-row window of 12, section 5.3) |
+| Comb strip | 56 wide at the plate's left edge |
+| Plate frame | 8 px around the cells (plate height 8 x 64 + 16 = 528) |
+| `W` (columns visible) | `floor((plateWidth - 56 - 16) / CELL)`, never less than 4 (11 at 1024 landscape, 10 at 768 portrait) |
+| Largest puzzle | 10 columns, except 5.3 which has 12. When `N > W` the plate pans (section 3.6) |
+| Hit rule | `cellFromLocal(x, y, CELL, 0, SLOP = 18)`: the nearest cell wins; the gap and 18 px past the edge still count |
+| Controls | Home 72; Play 84; Undo, Help, Hum, comb switch, gear buttons, dish 84; crank wheel 120 (handle 56); tags 64 high |
+
+Screen layout (landscape 1024 x 768 with safe insets top 24, bottom 21; the same arrangement scales to other sizes as section 6.4 says):
+
+```
+x:   0         236                                                      1024
+y 28 +----------+------------------------------------------------------+
+     |Home|Hear |  LAMPS: up to five frosted glass lamps, 64 tall        |  y 28..92
+ 100 +----------+------------------------------------------------------+
+     | ribbon   |  PLATE: comb strip 56 | 11 columns x 8 rows (64)       |  y 96..624
+     | text,    |         | 8 px frame                                    |
+     | 24 px,   |                                                         |
+ 300 | 6 lines  |                                                         |
+     +----------+                                                         |
+     | globe    |                                                         |
+     | (170)    |                                                         |
+     | Audrey   |                                                         |
+     | + crank  +------------------------------------------------------+
+     |          |  CONTROLS: Undo  Help  Hum | comb | gears |  Play      |  y 636..720
+     +----------+------------------------------------------------------+
+```
+The **ribbon** is a frosted-glass panel 220 px wide and 192 px tall in the left column (text 24 px Quicksand 600, line height 30, at most 6 lines, 196 px of text width, about 15 characters a line); the **Hear** button (the speaker, 72 px) sits beside Home above it and repeats the current line; tapping the ribbon text repeats it too. Audrey (waist up, about 270 px tall) stands at the bottom of the left column with her hand on the crank wheel; the globe is above her. The ribbon is sized for the **longest line of the game** (65 characters, `1.1.fact`-class lines; the longest is checked by `layout.test.js` with real font metrics via the Playwright text check in section 9): if a line needs more than 6 lines at a viewport, the ribbon grows downward into the globe's space (the globe shrinks by the difference, minimum 120 px). No line is ever cut, ellipsized or scrolled.
+
+**The contract.** Everything she touches obeys these rules: it responds on pointer down within one frame, it is at least 64 px, it can be undone, it never takes anything away, drag and tap-tap both work, and a second finger can turn the crank while the first rests on Play.
+
+### 3.2 Placing pins (drag and tap-tap)
+
+1. **Tap an empty hole**: a pin seats there (a short spring, 220 ms, 2 px overshoot) and its tooth plucks once so she hears what she placed. *Mono boards* (all story puzzles: one pin per beat): if the column already holds a pin, that pin slides to the new row (160 ms, the old hole stays dimpled). *Poly boards* (free play): the tap adds a second pin in that column, up to three.
+2. **Tap a pin**: it lifts out (rises 6 px and fades into the dish, 140 ms) and plays its note once. Undo puts it back.
+3. **Drag a pin** to another hole (starts after 8 px of movement, `trackDrag` slop 8): it follows the finger with a lifted shadow; the hole under it glows; release seats it. Release off the plate or in the gaps of the panel **returns it to where it came from**; release on the **dish** removes it. Nothing is ever lost by a bad drop.
+4. **Drag from the dish** (the pin dish at the plate's bottom-left corner, 84 px): a pin comes into the hand; release seats it. **Tap-tap**: tap the dish (it glows, "pin in hand"), then tap holes one after another; each tap seats a pin and the hand keeps one until she taps the dish again.
+5. **Inked pins** (locked, `preset` + `locked`): a dark-ink ring around the pin and no lift. Tapping one plays its note and, the first time in a session, shows `sys.inked`. They are Orlo's own pins: part of the puzzle, never hidden.
+6. **Dimples** (targets): the hole glows pearl and pulses slowly (opacity 0.35 to 0.7, 2.4 s). A pin seated in it makes the dimple fill with warm light and a small sparkle. A pin seated elsewhere is simply a pin; the dimple keeps glowing.
+7. **Undo** (84 px, icon plus word): up to 30 steps per puzzle; each undo animates the reverse (pin returns). There is no Redo and no "clear all": in story puzzles there is no need, and free play has **Fresh cylinder** (section 5.3) which asks once and keeps the old cylinder as `lastDraft`.
+
+### 3.3 The comb sweep, the crank and Play
+
+The **comb sweeps across the unrolled plate** (the same thing as the cylinder turning under the comb): a silver reading bar with eight teeth moves left to right over the columns; at each column centre every tooth whose row holds a pin **plucks** (rotation -9 degrees then settling, 260 ms, as in the old `pluckRows`), the pin lights, a ring of light spreads from it (320 ms), and the tooth's note sounds. The globe's turntable turns by `position / N * 360` degrees and the figurine inside sways.
+
+- **Crank**: a drag around the wheel's centre. Clockwise moves the comb forward `STEPS_PER_TURN = 8` columns per full turn (kept maths: `pointerAngle`, `angleDelta`, `moveByAngle`); backwards rewinds and plays the notes in reverse; a free crank keeps a heavy spin that fades (`dragSpin`). The comb follows the finger with `followPosition`. Notes sound as column centres are crossed (`stepsCrossed`), through `strikeAt` on the audio clock. The crank handle also turns the gear train picture.
+- **Play** (the spring motor; 84 px; the main action): the comb sweeps at the gear's tempo (`slow` 750 ms, `walk` 500 ms, `quick` 333 ms per column; the ratio is the true gear ratio 12 : 18, 12 : 12, 12 : 8). Columns are booked ahead on the audio clock with `armWindow` and `LOOKAHEAD_SEC = 0.18` (kept). One press plays **one lap** and stops (two laps when a follower comb is set). Pressing it while it plays stops it (the same button, label **Stop**). Pins can be edited while it plays; the scheduler reads the current plate.
+- **Follower comb** (rounds, from 4.1): a second silver reading bar with bells timbre that plays the **same pins `d` columns later**. It enters the plate from the left after `d` beats (it waits in the wings) and, because the cylinder is cyclic, it plays the tail of the roll at the start of lap two. A round puzzle is heard over two laps: lap one (the follower enters), lap two (both voices all the way through). With 3 voices the second follower is the same bar a second time at `2d`.
+- **Hum** (84 px; puzzles 1.4 and 5.1, and any puzzle with a `hum`): plays the target phrase on the bells timbre; the comb does not move. Always available again, never counted.
+- **Heard flag**: `heard` is true once a full pass has played **after the last change** to pins, comb, gear or follower. A puzzle is solved only when all lamps are lit and `heard` is true, so she always hears her own tune before it counts (`sys.play.first` is shown the first time the lamps are all lit and she has not played).
+
+### 3.4 What the machine shows (control of error), by puzzle type
+
+No red, no cross, no buzzer, no "wrong". The material says what is true.
+
+| Type | What shows it | How it reads without colour |
+|---|---|---|
+| **Copy** (1.1 to 1.3, 3.1) | Dimples pulse until a pin fills them; one **Dimples** lamp with progress beads | filled dimples have a spark glyph, empty ones a ring |
+| **By ear** (1.4) | No dimples. **Hum** plays the target, **Play** plays hers; the lamp **Hum** fills one bead per matching column | beads count up; the globe figurine sways only when all match |
+| **Rule puzzles** | **Lamps**: frosted-glass tags, each a bead plus 1 or 2 words (section 4.1). Unlit: grey-pearl bead with an empty ring. Lit: bead fills with warm light (#FFE2B0), a small star appears inside, and its aria label says "done". Lamps with counts show beads (up to 6) under the word | star glyph and the word "done" for assistive tech; shape changes, not just colour |
+| **Hidden feeling** (2.4) | Hugh's **scarf**, five stripes. A stripe glows periwinkle with a sparkle when its rules hold (groups below); Hugh lifts his head one step per lit stripe | stripes also gain a stitch pattern when lit |
+| **Rounds** (4.1 to 4.3, 5.2) | **Silver threads** join every pair of pins that sound together. Snug pair: the thread is **taut and straight**, a small star sits on it. Rubbing pair: the thread is **slack, wavy and trembling** with two tiny frayed ends. Slack threads quiver at 3 Hz, 2 px, while the comb is not playing | straight versus wavy, star versus fray |
+| **Mirror** (3.3, 5.3) | A thin pearl **glass pane** stands between the two phrases. The **Mirror** lamp counts matching intervals. In hint rung 2 the expected mirror pins appear as ghost outlines | beads count |
+| **Order** (5.1) | Tiles click into slots; the **Hum** lamp counts tiles in the right place | beads |
+
+Hugh's scarf groups for 2.4 (each stripe lights when all its rules hold): 1 `moon`; 2 `slow`; 3 `smooth`; 4 `notes5` + `distinct3` + `noRepeat` ("a real tune"); 5 `endsHome`.
+
+### 3.5 The hint ladder (always free)
+
+The **Help** lantern (84 px) steps through three rungs; each press speaks the rung's line; a fourth press repeats rung 3. The rung resets after 60 s without Help or when the puzzle changes. Rung lines come from the puzzle table in section 4.2 and always follow these patterns.
+
+1. **Look here.** Wren flies to the place and chirps; that place glows for 3 s: the unlit lamp (or the first dark scarf stripe, with its rule shown for the moment as icon plus word), the first unfilled dimple, the comb switch, the gear tray, the follower rail, or the first pair of slack threads.
+2. **A partial step.** A **ghost pin** (an outlined, pulsing pin) appears at the next cell of a solution that is compatible with what she already has, or the gear, comb or follower button gets a pulsing ring. Tapping the ghost seats it; ignoring it costs nothing.
+3. **Show me.** Wren seats every missing piece of that solution, one every 450 ms (pins, gear, comb, dial), narrating nothing more. She still presses **Play** herself, because only her own pass counts.
+
+How the "compatible solution" is found (`hints.js`): run the rule engine's search (appendix B's `solve` logic, depth-first over unlocked columns with the round rule pruning pairs early, limited to 200 000 nodes) with all her current pins treated as fixed. If it finds one, use it. If not, drop her pins one at a time, newest first, until it does; if still none, use the **stored solution**. Every puzzle has a stored solution, so rung 3 can never fail.
+
+**Wiggle.** After 25 s with no input inside a puzzle, Wren tilts her head and flutters her wings once (1.2 s, a tiny tick sound). It happens at most twice per puzzle (second time after another 45 s) and never in free play, the cabinet or story beats. It never speaks and never repeats on a timer.
+
+### 3.6 Panning, resizing, small screens
+
+If `N > W` the plate shows `W` columns and a **pan rail** (64 px, a brass axle under the plate with a pearl bead) slides the view: drag the bead, or drag a pin toward the left or right 40 px of the plate (edge scroll at 220 px/s), or turn the crank (the view follows the comb). The comb never leaves the view while playing. `viewStart` is saved. On 390 x 844 `W` is 4; every puzzle then pans, and the lamps wrap to two rows. Buttons that would fall outside the plate area are never rendered: only visible columns are DOM buttons (virtualized), so no button is ever off-screen.
+
+### 3.7 Puzzle types that are not a plate
+
+- **Gear puzzle (2.1)**: the plate shows Orlo's inked tune; the gear tray (three gears: 18, 12, 8 teeth) is the whole task. Dropping or tapping a gear swaps it onto the output shaft (animation 600 ms: the gear rolls to the shaft and meshes with the 12-tooth driver). The gear train picture turns in step with the tempo. **Play** shows the speed.
+- **Comb puzzle (2.3)**: the plate shows Orlo's inked Frère Jacques phrase; two big comb buttons; the **Both combs** lamp fills when she has *played* a full pass on each comb.
+- **Follower dial (4.1)**: the preset is Hot Cross Buns (inked). The follower comb sits on its brass rail; she drags it or taps a notch (notches 1 to 7). Threads show snug and slack; Play does two laps.
+- **Tile puzzle (5.1)**: four glass tiles, each a mini plate (4 columns x 8 rows, 24 px cells) with the portrait of the friend who gave it (Mia, Hugh, Olivia, Bella), lie in a tray. Four slots lie on a long brass cylinder drawing across the lower screen. Tap a tile (it plays itself and lifts), then tap a slot; or drag it. Tapping a placed tile returns it to the tray; dropping onto an occupied slot swaps. **Hum** plays Orlo's tune in the bells timbre. Solved when the order matches and a full pass of the four slots was heard. Tile data is in the puzzle data (appendix A).
+
+### 3.8 Feedback summary (sound and light, every interaction)
+
+| Action | Light | Sound (cue names, section 7) |
+|---|---|---|
+| Pin seats | spring, dimple fills with warm light | `pinSeat` plus the tooth's note (preview) |
+| Pin lifts | rises and fades into the dish | `pinLift` plus its note |
+| Pin drag over a hole | the hole glows pearl | none |
+| Comb plucks a tooth | tooth bends and rings, pin glows, ring of light | the note |
+| Lamp lights | bead fills, star appears | `lamp` (two soft glass tones) |
+| Comb switch | the three flat teeth lengthen with small lead weights | `combSwap` |
+| Gear swap | gear rolls and meshes | `gearMesh` |
+| Solved | glow wells in the globe, friend glad, ribbon line | `solve` (a gentle rising triad) |
+| Wren helps | Wren flies and chirps | `chirp` |
