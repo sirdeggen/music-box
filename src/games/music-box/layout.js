@@ -247,6 +247,24 @@ export function titleLayout(width, height, insets = {}) {
 }
 
 /**
+ * How the boxes she has made stand on the cabinet's top shelf: in how many rows, and how wide each box is. A row holds as many
+ * boxes (a box plus the 18 px gap) as fit; if they do not fit one row at a width of at least `minW`, the shelf takes more rows,
+ * up to three, so that the boxes never run out of the frame (on a phone seven boxes used to wrap onto a second row nobody had counted).
+ * @returns {{ rows:number, perRow:number, sw:number }}
+ */
+export function storyShelfPlan({ innerW, cabHMax, count, sizeW, nMine = 0, minW = 72, gap = 18, plinth = 36 }) {
+  let plan = null;
+  for (let rows = 1; rows <= 3; rows += 1) {
+    const perRow = Math.ceil(Math.max(count, 1) / rows);
+    const shH = (cabHMax - 40 - 84) / (rows + nMine) - 34 - plinth;
+    const raw = Math.min(sizeW, Math.floor((innerW - (perRow - 1) * gap) / perRow), (shH * 110) / 150);
+    plan = { rows, perRow, sw: Math.max(52, Math.floor(raw)), fits: raw >= minW };
+    if (raw >= minW) break;
+  }
+  return plan;
+}
+
+/**
  * The chapter card's lettering: the size of the title, where the plaque starts and how much room the words take, so that the
  * title, the place line and Next never share a place on a short window (a phone on its side used to letter 124 px words over Next).
  * `lines` is the title's line count at that size, estimated from its length (Great Vibes is about 0.36 em a letter).

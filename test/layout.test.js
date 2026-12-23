@@ -119,3 +119,23 @@ test('390x844: tags wrap to the rows they have and never reach the buttons or co
     assert.ok(L.ribbon.y >= ins.top + 12 + 72, `the ribbon (${L.ribbon.y}) is below Home, Hear and Back`);
   }
 });
+
+// ---- the cabinet's top shelf: the boxes always fit inside the frame ----
+import { storyShelfPlan } from '../src/games/music-box/layout.js';
+test('story shelf: every box has a place inside the cabinet, at phone, tablet and desktop widths', () => {
+  const PLINTH = 36;
+  const shelfH = (w) => (w * 150) / 110 + PLINTH + 34;
+  for (const [innerW, cabHMax, sizeW] of [[334, 540, 240], [334, 430, 240], [472, 720, 240], [700, 420, 240], [850, 500, 280], [560, 250, 280], [1000, 600, 280]]) {
+    for (let count = 1; count <= 7; count += 1) {
+      const plan = storyShelfPlan({ innerW, cabHMax, count, sizeW });
+      assert.ok(plan.rows >= 1 && plan.rows <= 3);
+      assert.ok(plan.rows * plan.perRow >= count, `${count} boxes need ${plan.rows} x ${plan.perRow}`);
+      assert.ok(plan.perRow * plan.sw + (plan.perRow - 1) * 18 <= innerW + 0.5, `${count} boxes in a row of ${plan.perRow} fit ${innerW} px (box ${plan.sw})`);
+      if (plan.fits) assert.ok(40 + plan.rows * shelfH(plan.sw) + 84 <= cabHMax + 1, `${innerW}x${cabHMax}, ${count} boxes: the rows fit the frame height`);
+    }
+  }
+  // the phone case which used to overflow: seven boxes in a 334 px wide frame, 540 px tall
+  const p = storyShelfPlan({ innerW: 334, cabHMax: 540, count: 7, sizeW: 240 });
+  assert.equal(p.rows, 3);
+  assert.ok(p.sw >= 52 && 40 + 3 * shelfH(p.sw) + 84 <= 540 + 12, 'three small rows are the most that frame can hold');
+});

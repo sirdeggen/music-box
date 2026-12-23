@@ -4,6 +4,7 @@ import { PUZZLES, META } from '../puzzles.js';
 import { GIFTS, trayOf, FREE_FIGURINES, giftOf, warmthOf } from '../gifts.js';
 import { storyBoxes, PLACES } from '../story.js';
 import { crackleSvg, C } from '../art/kit.js';
+import { storyShelfPlan } from '../layout.js';
 import { figurineInner, figurineSvg, globeSvg, wrenSvg } from '../art/props.js';
 import { personSvg } from '../art/people.js';
 import { createRibbon } from '../ribbon.js';
@@ -113,11 +114,12 @@ export function mount(ctx, params) {
     const perRow = land ? 6 : 4;
     const nMine = Math.ceil(save.boxes.length / perRow);
     const PLINTH = 36;
-    const storyRows = !land && !phone && boxes.length > 4 ? 2 : 1;
-    const shH = (cabHMax - 22 - 84 - (storyRows + nMine) * 14 - 20) / (storyRows + nMine) - 6 - PLINTH;
-    const ns = Math.ceil(Math.max(boxes.length, 1) / storyRows);
-    const sw = phone ? Math.floor((innerW - (seats - 1) * 10) / seats) : Math.max(72, Math.min(sizeW, Math.floor((innerW - (ns - 1) * 18) / ns), (shH * 110) / 150));
-    const mw = phone ? sw : Math.max(72, Math.min(170, (innerW - (perRow - 1) * 12) / perRow, (shH * 110) / 150));
+    const plan = storyShelfPlan({ innerW, cabHMax, count: boxes.length, sizeW, nMine, minW: phone ? 70 : 72 });
+    const storyRows = plan.rows;
+    const ns = plan.perRow;
+    const sw = plan.sw;
+    const shH = (cabHMax - 40 - 84) / (storyRows + nMine) - 34 - PLINTH;
+        const mw = phone ? sw : Math.max(72, Math.min(170, (innerW - (perRow - 1) * 12) / perRow, (shH * 110) / 150));
     // the cabinet is as tall as its shelves (and Orlo's drawer, when it has one), centred in the room it has
     const shelfH = (width) => (width * 150) / 110 + PLINTH + 34;
     const needed = 40 + storyRows * shelfH(sw) + nMine * shelfH(mw) + (tiles.length ? 84 : 20);
@@ -133,7 +135,7 @@ export function mount(ctx, params) {
     sh1.dataset.test = 'shelf-story';
     boxes.forEach((b) => sh1.append(boxButton({ ...b, id: b.id, story: true }, sw)));
     sh1.style.minHeight = `${sw * (150 / 110)}px`;
-    if (storyRows === 2) sh1.style.flexWrap = 'wrap';
+    if (storyRows >= 2) sh1.style.flexWrap = 'wrap';
     sh1.style.maxWidth = `${(sw + 18) * ns}px`;
     sh1.style.margin = '0 auto';
     shelves.append(sh1, railEl());
@@ -149,6 +151,7 @@ export function mount(ctx, params) {
     }
     shelves.classList.toggle('single', !save.boxes.length);
     cab.append(shelves);
+    requestAnimationFrame(() => { shelves.classList.toggle('scrolls', shelves.scrollHeight > shelves.clientHeight + 2); });
     // Orlo's drawer (only once the first tile is given)
     drawerEl.innerHTML = '';
     if (tiles.length) {
