@@ -29,7 +29,7 @@ for (const [w, h, ins] of IPAD_VIEWS) {
     const eight = benchLayout(w, h, ins, { n: 8, controls: KEYS, lamps: 3 });
     if (w === 1024 && h === 768) assert.equal(eight.W, 8);
     const wide = benchLayout(w, h, ins, { n: 32, controls: KEYS, lamps: 1 });
-    if (w === 1024 && h === 768) assert.equal(wide.W, 11, 'W is 11 in 1024 landscape');
+    if (w === 1024 && h === 768) assert.equal(wide.W, 10, 'W is 10 in 1024 landscape: the plate keeps 24 px from the edge');
     if (w === 768 && h === 1024) assert.equal(wide.W, 9, 'W is 9 in 768 portrait');
   });
 }

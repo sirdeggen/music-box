@@ -394,7 +394,7 @@
 .gtile.lifted { opacity: .35; }
 .gtile .slotbead { position: absolute; left: 8px; bottom: 8px; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF6DF, #FFE2B0); font-style: normal; font-weight: 700; display: grid; place-items: center; font-size: 17px; }
 .ghosttile { position: fixed; z-index: 90; pointer-events: none; transform: scale(1.1) rotate(-4deg); filter: drop-shadow(0 12px 8px rgba(21, 21, 58, .4)); }
-.traytiles { background: linear-gradient(180deg, rgba(233, 234, 246, .7), rgba(201, 207, 224, .6)); box-shadow: inset 0 2px 8px rgba(21, 21, 58, .25); }
+.traytiles { background: linear-gradient(180deg, #4A3A70, #2C2150); border: 2px solid #E3A59B; box-shadow: inset 0 4px 14px rgba(0, 0, 20, .55), 0 6px 14px rgba(21, 21, 58, .4), 0 0 0 1px rgba(255, 226, 200, .35); }
 .slots.sweeping::after { content: ''; position: absolute; left: 0; top: -10px; bottom: -10px; width: 6px; border-radius: 3px; background: linear-gradient(90deg, #8C93AD, #F4F1F8, #8C93AD); box-shadow: 0 0 10px #fff; animation: sweepx var(--dur, 4s) linear forwards; }
 @keyframes sweepx { from { left: 0; } to { left: 100%; } }
 .bigcrank { z-index: 7; }

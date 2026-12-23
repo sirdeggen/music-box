@@ -268,7 +268,7 @@ Card: **Lantern Night** / *Midnight, in the village square. The snow has stopped
 | 5.2.done | narrator | Mended. A pair can sit snug on one comb and rub on another. |
 | 5.2.fact | narrator | D and A are snug. D and A flat rub. |
 | 5.arrive2 | narrator | Mr. Orlo is coming across the square. Audrey wants to give him something. |
-| 5.3.ask | narrator | Make a thank-you: A, A, B, then A again. |
+| 5.3.ask | narrator | Make a thank you: A, A, B, then A again. |
 | 5.3.ask2 | narrator | B is A upside down. The last note comes home. |
 | 5.3.done | narrator | A, A, B, A. A thank-you, in four phrases. |
 | 5.fin1 | narrator | The bells ring twelve. Someone in a long scarf crosses the square. |
@@ -345,7 +345,7 @@ x:   0         236                                                      1024
 y 28 +----------+------------------------------------------------------+
      |Home|Hear |  LAMPS: up to five frosted glass lamps, 64 tall        |  y 28..92
  100 +----------+------------------------------------------------------+
-     | ribbon   |  PLATE: comb strip 56 | 11 columns x 8 rows (64)       |  y 96..624
+     | ribbon   |  PLATE: comb strip 56 | 10 columns x 8 rows (64)       |  y 96..624
      | text,    |         | 8 px frame                                    |
      | 24 px,   |                                                         |
  300 | 6 lines  |                                                         |

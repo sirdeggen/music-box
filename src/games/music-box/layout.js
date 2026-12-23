@@ -56,7 +56,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   if (landscape) {
     const left = i.left;
     const areaX = left + LEFT_COL;
-    const areaW = width - i.right - areaX - 8;
+    const areaW = width - i.right - areaX - 24;
     const cols = Math.min(n, columnsThatFit(areaW, cell));
     const plateW = COMB_W + cols * cell + FRAME * 2;
     const topEdge = i.top + 6;

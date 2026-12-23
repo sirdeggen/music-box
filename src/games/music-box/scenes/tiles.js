@@ -32,7 +32,7 @@ export function mount(ctx, params) {
   const helpBtn = sq(ctx, { name: 'help', label: 'Help', test: 'help', size: 84, onPress: () => help() });
   const nextBtn = pill(ctx, { name: 'next', label: 'Next', test: 'next', primary: true, minW: 170, onPress: () => advance() });
   nextBtn.hidden = true;
-  const lamp = lampEl({ tag: 'hum', glyphName: 'ear', label: 'Hum', beads: 4, lit: 0 });
+  const lamp = lampEl({ tag: 'hum', glyphName: 'ear', label: 'Same tune', beads: 4, lit: 0 });
   lamp.style.position = 'absolute';
   const cyl = el('div', 'brasscyl');
   const slotsEl = el('div', 'slots');
@@ -86,7 +86,7 @@ export function mount(ctx, params) {
     trayEl.innerHTML = '';
     for (const id of trayIds()) trayEl.append(tileEl(id));
     const correct = order.filter((t, i) => t && t === P.solution.order[i]).length;
-    setLamp(lamp, { ok: P.rules.every((r) => ruleTest(r, { pins: [], order: order.filter(Boolean).length === 4 ? order : [], played: {} }).ok), beads: 4, lit: correct, label: 'Hum' });
+    setLamp(lamp, { ok: P.rules.every((r) => ruleTest(r, { pins: [], order: order.filter(Boolean).length === 4 ? order : [], played: {} }).ok), beads: 4, lit: heard ? correct : 0, label: 'Same tune' });
     humBtn.classList.toggle('look', false);
   }
   function layout() {
@@ -113,7 +113,7 @@ export function mount(ctx, params) {
     const cols = land ? 4 : 2;
     const gridW = cols * sw + (cols - 1) * 12;
     const gx = (w - gridW) / 2;
-    const gy = land ? h * 0.5 : h * 0.4;
+    const gy = land ? h * 0.38 : h * 0.4;
     slotsEl.style.cssText = `position:absolute;left:${gx}px;top:${gy}px;width:${gridW}px;display:grid;grid-template-columns:repeat(${cols},${sw}px);gap:12px;justify-content:center`;
     slotsEl.style.setProperty('--sh', `${shh}px`);
     const rows = land ? 1 : 2;
@@ -121,7 +121,7 @@ export function mount(ctx, params) {
     cyl.innerHTML = `<svg viewBox="0 0 ${gridW + 44} ${rows * shh + (rows - 1) * 12 + 36}" width="${gridW + 44}" height="${rows * shh + (rows - 1) * 12 + 36}" aria-hidden="true" preserveAspectRatio="none"><defs><linearGradient id="cyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D3C9"/><stop offset=".3" stop-color="#E3A59B"/><stop offset=".6" stop-color="#B8706A"/><stop offset=".85" stop-color="#E3A59B"/><stop offset="1" stop-color="#8A4C4A"/></linearGradient></defs><rect x="0" y="4" width="${gridW + 44}" height="${rows * shh + (rows - 1) * 12 + 28}" rx="26" fill="url(#cyg)"/><rect x="10" y="12" width="${gridW + 24}" height="${rows * shh + (rows - 1) * 12 + 12}" rx="18" fill="${C.midnight}" opacity=".35"/>${Array.from({ length: Math.floor((gridW + 24) / 22) }, (_, i) => `<circle cx="${22 + i * 22}" cy="9" r="2.6" fill="${C.roseL}"/>`).join('')}</svg>`;
     // the tray of tiles below the slots, or at the right
     const ty = gy + rows * shh + (rows - 1) * 12 + 36;
-    trayEl.style.cssText = `position:absolute;left:${(w - Math.min(w - 24, 4 * 132 + 36)) / 2}px;top:${Math.min(ty + 10, bottom - bw - 12 - 136)}px;width:${Math.min(w - 24, 4 * 132 + 36)}px;height:132px;display:flex;gap:12px;justify-content:center;align-items:center;padding:6px 12px;border-radius:24px`;
+    trayEl.style.cssText = `position:absolute;left:${(w - Math.min(w - 24, 4 * 132 + 36)) / 2}px;top:${Math.min(ty + 26, bottom - bw - 12 - 136)}px;width:${Math.min(w - 24, 4 * 132 + 36)}px;height:132px;display:flex;gap:12px;justify-content:center;align-items:center;padding:6px 12px;border-radius:24px`;
     render();
   }
 

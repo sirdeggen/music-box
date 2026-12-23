@@ -124,7 +124,7 @@ export const LINES = {
   "5.2.done": { who: "narrator", text: "Mended. A pair can sit snug on one comb and rub on another." },
   "5.2.fact": { who: "narrator", text: "D and A are snug. D and A flat rub." },
   "5.arrive2": { who: "narrator", text: "Mr. Orlo is coming across the square. Audrey wants to give him something." },
-  "5.3.ask": { who: "narrator", text: "Make a thank-you: A, A, B, then A again." },
+  "5.3.ask": { who: "narrator", text: "Make a thank you: A, A, B, then A again." },
   "5.3.ask2": { who: "narrator", text: "B is A upside down. The last note comes home." },
   "5.3.done": { who: "narrator", text: "A, A, B, A. A thank-you, in four phrases." },
   "5.fin1": { who: "narrator", text: "The bells ring twelve. Someone in a long scarf crosses the square." },
