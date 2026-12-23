@@ -229,6 +229,7 @@ export function createApp(root, api) {
   void freshSave; void newGame; void resolveLine;
 
   return {
+    dev(name) { if (name === 'free') ctx.freePlay(); else if (name === 'cabinet') go('cabinet', { mode: 'visit', place: 'attic' }); else go(name); },
     destroy() {
       alive = false;
       ro?.disconnect();
