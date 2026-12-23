@@ -433,3 +433,466 @@ If `N > W` the plate shows `W` columns and a **pan rail** (64 px, a brass axle u
 | Gear swap | gear rolls and meshes | `gearMesh` |
 | Solved | glow wells in the globe, friend glad, ribbon line | `solve` (a gentle rising triad) |
 | Wren helps | Wren flies and chirps | `chirp` |
+
+## 4. The puzzles
+
+### 4.1 The rules, the lamps and the shared model
+
+**Board model.** `pins`: an array of `N` values, each `null` (a rest) or a row `0..7`. Rows are C4 D4 E4 F4 G4 A4 B4 C5 on the **sun comb**; the **moon comb** lowers rows 2, 5 and 6 (E, A, B) by a semitone (E flat, A flat, B flat). Semitones above C4: sun `0,2,4,5,7,9,11,12`, moon `0,2,3,5,7,8,10,12`. Frequencies (Hz): C4 261.63, D4 293.66, E4 329.63, F4 349.23, G4 392.00, A4 440.00, B4 493.88, C5 523.25; E flat 311.13, A flat 415.30, B flat 466.16. Besides the pins a puzzle state holds `comb` (`sun`|`moon`), `gear` (`slow`|`walk`|`quick`: driven teeth 18, 12, 8; 750, 500, 333 ms per column), `follow` (0 off, else the follower's delay in columns), `heard` (`{ sun, moon }`) and `order` (tile ids, puzzle 5.1).
+
+**Snug.** Two notes **sit snug** when their distance in semitones, with octaves folded away, is 0, 3, 4, 7, 8 or 9 (unison and octave, minor and major third, fifth, minor and major sixth). Anything else (seconds, fourths, tritone, sevenths) **rubs**. The game says it exactly like that and never calls a fourth bad: it says "snug" and "rub" and the fact line says "Thirds, fifths and sixths sit snug. Neighbours rub."
+
+**A round** (rule `round`): voices enter `d` columns apart on a cyclic cylinder; with `v` voices, column `t` sounds with columns `t - d` ... `t - (v-1)d` (mod `N`). Every simultaneous pair of pins must be snug (a rest never rubs). This is checked on the steady state, which contains the entry pairs of lap one.
+
+**Rules** (each is a lamp; implemented in appendix A as `test(rule, state)`; `have`/`need` are the lamp's beads): `fill` (pins equal a target), `gear`, `comb`, `heardBoth`, `notes` (at least k pins), `leaps` (at least k intervals of 3 rows or more between consecutive pins), `smooth` (no interval over `max` rows), `endsHome` (the last pin is row 0), `filled` (a pin in every column), `distinct` (at least k different rows), `noRepeat` (no two equal pins in adjacent columns), `repeat` (a phrase equals another), `differs`, `invert` (a phrase is the other's mirror: each interval is the negative of the corresponding one; the start note is free), `question` (a phrase of at least 3 pins ends off home on a rising step), `answer` (at least 3 pins, ends on home on a falling step), `sameStart`, `phraseNotes`, `notEndHome`, `keeps` (at least k of the preset pins still in place), `round`, `followIs`, `order`.
+
+**Lamp vocabulary.** Every tag below is icon plus label, at most 13 characters (17 px Quicksand 700 fits in a 150 px lamp):
+
+| Tag | Glyph | Label |
+|---|---|---|
+| `dimples` | dimple | Dimples |
+| `hum` | ear | Hum |
+| `quick` | hare | Quick |
+| `slow` | turtle | Slow |
+| `moon` | moon | Moon comb |
+| `bothCombs` | combs | Both combs |
+| `notes6` | dots | Six notes |
+| `notes5` | dots | Five notes |
+| `jumps2` | leap | Two jumps |
+| `distinct3` | palette | 3 different |
+| `distinct4` | palette | 4 different |
+| `noRepeat` | nodup | No repeats |
+| `smooth` | steps | Smooth |
+| `smooth2` | steps | Small steps |
+| `smooth3` | steps | Gentle |
+| `home` | house | Ends home |
+| `pattern` | wave | Pattern |
+| `filled` | row | Every beat |
+| `again` | again | A again |
+| `newB` | spark | B is new |
+| `mirror` | mirror | Mirror |
+| `asks` | qmark | Asks |
+| `answers` | tick | Answers |
+| `sameStart` | flag | Same start |
+| `snug` | knot | Snug |
+| `snug3` | knot3 | All snug |
+| `keeps6` | pin | Keep most |
+| `return` | return | A returns |
+| `bridgeAway` | door | B leaves home |
+
+### 4.2 The list (18 puzzles, 5 chapters; difficulty 1 to 10)
+
+| Id | Title | Friend | N | One new idea | d | Controls | Lamps | Solutions |
+|---|---|---|---|---|---|---|---|---|
+| 1.1 | First Pin | Wren | 4 | A pin makes its tooth sing when it passes the comb. | 1 | plate | Dimples | 1 |
+| 1.2 | Up the Stairs | Wren | 4 | Higher on the plate is a higher note; left is first, right is later. | 1 | plate | Dimples | 1 |
+| 1.3 | A Breath | Wren | 8 | An empty beat is a rest: the comb is quiet. | 2 | plate | Dimples | 1 |
+| 1.4 | Hot Cross Buns | Wren | 8 | Listen first, then pin: the ear can read a tune. | 3 | hum | Hum | 1 |
+| 2.1 | Mia's Gear | mia | 8 | A small gear turning a big one is slow; a big gear turning a small one is quick. | 3 | gears | Quick | 1 |
+| 2.2 | Bounce | mia | 8 | Steps and leaps: a bouncy tune jumps. | 4 | gears | Quick, Six notes, Two jumps, 4 different, No repeats | 17,188,658 |
+| 2.3 | Two Combs | hugh | 8 | The moon comb lowers three teeth, and the same pins sound softer, like dusk. | 4 | combs gears | Both combs, Moon comb, Slow | 1 |
+| 2.4 | Hugh's Scarf | hugh | 8 | A feeling is made of several things at once: speed, comb, steps, and where it settles. | 5 | combs gears | 5 scarf stripes (hidden) | 30,192 |
+| 3.1 | Steps of the Dance | olivia | 8 | A pattern is a rule you can continue: up two, down one. | 4 | plate | Pattern | 1 |
+| 3.2 | Say It Twice | olivia | 9 | A tune can say the same thing twice, then say something new: A A B. | 5 | plate | Every beat, A again, B is new, 3 different, No repeats, Ends home | 14,364 |
+| 3.3 | Mirror | luke | 8 | Turn a phrase upside down: every step goes the opposite way (inversion). | 6 | mirror | Mirror | 5 |
+| 3.4 | Question and Answer | luke | 8 | A question leaves the tune open; the answer comes home. | 6 | plate | Asks, Answers, Same start | 189,728 |
+| 4.1 | Chase | bella | 8 | A round: the same tune follows itself a few beats later, and some delays sit snug. | 6 | follower | Snug | 3 |
+| 4.2 | Two Parts | tristan | 8 | Write a tune that can sing with itself: pairs four beats apart must sit snug. | 7 | follower-fixed | Every beat, Snug, 3 different, No repeats, Gentle | 44,498 |
+| 4.3 | Three Together | bella | 9 | Three voices: every column holds a chord of three tunes, and all three pairs must sit snug. | 8 | follower-fixed | Every beat, All snug, 4 different, No repeats, Small steps | 191 |
+| 5.1 | Orlo's Hum | orlo | 16 | A tune is built of phrases; the ear knows which one comes first and which is home. | 7 | tiles hum | Hum | 1 |
+| 5.2 | Mend the Round | bella | 9 | Whether two notes sit snug depends on the real notes: D and A are snug on the sun comb but rub on the moon comb. | 9 | combs follower-fixed | Moon comb, All snug, Keep most, No repeats, 4 different, Small steps | 1 |
+| 5.3 | Thank You | orlo | 12 | A thank-you in form: A, A, B, A, where B is A turned upside down, and the last A brings you home. | 10 | gears mirror | Every beat, A again, A returns, Mirror, Ends home, B leaves home, 4 different | 480 |
+
+The **Solutions** column is the exact number of states (pins plus any comb, gear or follower choice) that satisfy every rule, counted by exhaustive search (appendix B). Chapter 1 has one solution because it is copying; from 2.2 on there are many, and the discovery is the point. **Where there are few, that is by design**: 3.3 has five (the mirror can start on rows 3 to 7), 4.1 has three (delays 2, 4 and 6), 5.2 has exactly one and is the hardest to find, 5.1 has one (the order of Orlo's tune).
+
+**Hidden gems** (never described in the game; they are what a clever child finds): in **4.2** the plain scale up C D E F G A B C is a solution, because every pair four beats apart is a fifth (a scale sings with itself at the fifth); in **4.3** the trio columns come out as chords such as C E G and D F A; in **5.2** the fix replaces the last phrase by D C D; in **3.4** the question may rise by a step or a leap.
+
+### 4.3 Exact data and the stored solution of every puzzle
+
+Notation: column index, note name, row in brackets (for example `1:G(r4)`). `rest` is an empty column. **Inked** pins are `preset` pins marked `locked`; unlocked preset pins start in place but can be moved (only 5.2). Dimples are shown only where stated. Each plate drawing has note names at the left, rows 7 (top) to 0.
+
+#### 1.1 First Pin (chapter 1, d1)
+
+- **New idea:** A pin makes its tooth sing when it passes the comb.
+- **N:** 4. **Comb:** sun. **Gear:** walk. **Follower:** none.
+- **Dimples shown:** 0:rest 1:G(r4) 2:rest 3:rest
+- **Rules (lamps):** `dimples` = {"k":"fill","target":[null,4,null,null]}
+- **Stored solution:** 0:rest 1:G(r4) 2:rest 3:rest
+- **Hints:** 1 "Look at the glowing dimple."  2 "Tap the ghost pin to seat it."  3 "Watch. Wren seats the pin."
+
+```
+C   . . . .
+B   . . . .
+A   . . . .
+G   . o . .
+F   . . . .
+E   . . . .
+D   . . . .
+C   . . . .
+    0 1 2 3
+```
+
+#### 1.2 Up the Stairs (chapter 1, d1)
+
+- **New idea:** Higher on the plate is a higher note; left is first, right is later.
+- **N:** 4. **Comb:** sun. **Gear:** walk. **Follower:** none.
+- **Dimples shown:** 0:C(r0) 1:D(r1) 2:E(r2) 3:F(r3)
+- **Rules (lamps):** `dimples` = {"k":"fill","target":[0,1,2,3]}
+- **Stored solution:** 0:C(r0) 1:D(r1) 2:E(r2) 3:F(r3)
+- **Hints:** 1 "Start at the lowest dimple, on the left."  2 "Tap the ghost pin to seat it."  3 "Watch. Wren seats the pins."
+
+```
+C   . . . .
+B   . . . .
+A   . . . .
+G   . . . .
+F   . . . o
+E   . . o .
+D   . o . .
+C   o . . .
+    0 1 2 3
+```
+
+#### 1.3 A Breath (chapter 1, d2)
+
+- **New idea:** An empty beat is a rest: the comb is quiet.
+- **N:** 8. **Comb:** sun. **Gear:** walk. **Follower:** none.
+- **Dimples shown:** 0:C(r0) 1:E(r2) 2:G(r4) 3:rest 4:G(r4) 5:E(r2) 6:C(r0) 7:rest
+- **Rules (lamps):** `dimples` = {"k":"fill","target":[0,2,4,null,4,2,0,null]}
+- **Stored solution:** 0:C(r0) 1:E(r2) 2:G(r4) 3:rest 4:G(r4) 5:E(r2) 6:C(r0) 7:rest
+- **Hints:** 1 "Some columns stay empty. Look for the gaps."  2 "Tap the ghost pin to seat it."  3 "Watch. Wren seats the pins."
+
+```
+C   . . . . . . . .
+B   . . . . . . . .
+A   . . . . . . . .
+G   . . o . o . . .
+F   . . . . . . . .
+E   . o . . . o . .
+D   . . . . . . . .
+C   o . . . . . o .
+    0 1 2 3 4 5 6 7
+```
+
+#### 1.4 Hot Cross Buns (chapter 1, d3)
+
+- **New idea:** Listen first, then pin: the ear can read a tune.
+- **N:** 8. **Comb:** sun. **Gear:** walk. **Follower:** none.
+- **Hum target (no dimples):** 0:E(r2) 1:D(r1) 2:C(r0) 3:rest 4:E(r2) 5:D(r1) 6:C(r0) 7:rest
+- **Rules (lamps):** `hum` = {"k":"fill","target":[2,1,0,null,2,1,0,null]}
+- **Stored solution:** 0:E(r2) 1:D(r1) 2:C(r0) 3:rest 4:E(r2) 5:D(r1) 6:C(r0) 7:rest
+- **Hints:** 1 "Press Hum, and listen for the first note."  2 "Tap the ghost pin to seat it."  3 "Watch. Wren seats the pins."
+
+```
+C   . . . . . . . .
+B   . . . . . . . .
+A   . . . . . . . .
+G   . . . . . . . .
+F   . . . . . . . .
+E   o . . . o . . .
+D   . o . . . o . .
+C   . . o . . . o .
+    0 1 2 3 4 5 6 7
+```
+
+#### 2.1 Mia's Gear (chapter 2, d3, mia)
+
+- **New idea:** A small gear turning a big one is slow; a big gear turning a small one is quick.
+- **N:** 8. **Comb:** sun. **Gear:** choose. **Follower:** none.
+- **Preset pins (inked: all):** 0:E(r2) 1:D(r1) 2:C(r0) 3:D(r1) 4:E(r2) 5:E(r2) 6:E(r2) 7:rest
+- **Rules (lamps):** `quick` = {"k":"gear","is":"quick"}
+- **Stored solution:** 0:E(r2) 1:D(r1) 2:C(r0) 3:D(r1) 4:E(r2) 5:E(r2) 6:E(r2) 7:rest, gear quick
+- **Hints:** 1 "Try each gear, and listen."  2 "Count the teeth on each gear."  3 "Watch. Wren picks the gear."
+
+```
+C   . . . . . . . .
+B   . . . . . . . .
+A   . . . . . . . .
+G   . . . . . . . .
+F   . . . . . . . .
+E   o . . . o o o .
+D   . o . o . . . .
+C   . . o . . . . .
+    0 1 2 3 4 5 6 7
+```
+
+#### 2.2 Bounce (chapter 2, d4, mia)
+
+- **New idea:** Steps and leaps: a bouncy tune jumps.
+- **N:** 8. **Comb:** sun. **Gear:** choose. **Follower:** none.
+- **Rules (lamps):** `quick` = {"k":"gear","is":"quick"}; `notes6` = {"k":"notes","min":6}; `jumps2` = {"k":"leaps","min":2,"size":3}; `distinct4` = {"k":"distinct","min":4}; `noRepeat` = {"k":"noRepeat"}
+- **Stored solution:** 0:C(r0) 1:G(r4) 2:E(r2) 3:A(r5) 4:F(r3) 5:C(r7) 6:G(r4) 7:C(r0), gear quick
+- **Hints:** 1 "Look at the lamps. Which are still dark?"  2 "Tap the ghost pin to seat it."  3 "Watch. Wren builds a bouncy tune."
+
+```
+C   . . . . . o . .
+B   . . . . . . . .
+A   . . . o . . . .
+G   . o . . . . o .
+F   . . . . o . . .
+E   . . o . . . . .
+D   . . . . . . . .
+C   o . . . . . . o
+    0 1 2 3 4 5 6 7
+```
+
+#### 2.3 Two Combs (chapter 2, d4, hugh)
+
+- **New idea:** The moon comb lowers three teeth, and the same pins sound softer, like dusk.
+- **N:** 8. **Comb:** choose. **Gear:** choose. **Follower:** none.
+- **Preset pins (inked: all):** 0:C(r0) 1:D(r1) 2:Eb(r2) 3:C(r0) 4:C(r0) 5:D(r1) 6:Eb(r2) 7:C(r0)
+- **Rules (lamps):** `bothCombs` = {"k":"heardBoth"}; `moon` = {"k":"comb","is":"moon"}; `slow` = {"k":"gear","is":"slow"}
+- **Stored solution:** 0:C(r0) 1:D(r1) 2:Eb(r2) 3:C(r0) 4:C(r0) 5:D(r1) 6:Eb(r2) 7:C(r0), comb moon, gear slow
+- **Hints:** 1 "Listen on the sun comb, then the moon comb."  2 "Which comb sounds like dusk?"  3 "Watch. Wren chooses the moon comb and the slow gear."
+
+```
+C   . . . . . . . .
+Bb  . . . . . . . .
+Ab  . . . . . . . .
+G   . . . . . . . .
+F   . . . . . . . .
+Eb  . . o . . . o .
+D   . o . . . o . .
+C   o . . o o . . o
+    0 1 2 3 4 5 6 7
+```
+
+#### 2.4 Hugh's Scarf (chapter 2, d5, hugh)
+
+- **New idea:** A feeling is made of several things at once: speed, comb, steps, and where it settles.
+- **N:** 8. **Comb:** choose. **Gear:** choose. **Follower:** none.
+- **Rules (lamps):** `moon` = {"k":"comb","is":"moon"}; `slow` = {"k":"gear","is":"slow"}; `smooth` = {"k":"smooth","max":2}; `notes5` = {"k":"notes","min":5}; `distinct3` = {"k":"distinct","min":3}; `noRepeat` = {"k":"noRepeat"}; `home` = {"k":"endsHome"}
+- **Scarf stripes:** 1 moon; 2 slow; 3 smooth; 4 notes5+distinct3+noRepeat; 5 home
+- **Stored solution:** 0:G(r4) 1:F(r3) 2:Eb(r2) 3:F(r3) 4:Eb(r2) 5:D(r1) 6:rest 7:C(r0), comb moon, gear slow
+- **Hints:** 1 "Hugh said: slow, soft, and settling."  2 "Wren shows what a dark stripe wants."  3 "Watch. Wren makes a gentle tune."
+
+```
+C   . . . . . . . .
+Bb  . . . . . . . .
+Ab  . . . . . . . .
+G   o . . . . . . .
+F   . o . o . . . .
+Eb  . . o . o . . .
+D   . . . . . o . .
+C   . . . . . . . o
+    0 1 2 3 4 5 6 7
+```
+
+#### 3.1 Steps of the Dance (chapter 3, d4, olivia)
+
+- **New idea:** A pattern is a rule you can continue: up two, down one.
+- **N:** 8. **Comb:** sun. **Gear:** walk. **Follower:** none.
+- **Preset pins (inked: 0, 1, 2, 3):** 0:C(r0) 1:E(r2) 2:D(r1) 3:F(r3) 4:rest 5:rest 6:rest 7:rest
+- **Rules (lamps):** `pattern` = {"k":"fill","target":[0,2,1,3,2,4,3,5]}
+- **Stored solution:** 0:C(r0) 1:E(r2) 2:D(r1) 3:F(r3) 4:E(r2) 5:G(r4) 6:F(r3) 7:A(r5)
+- **Hints:** 1 "Say it aloud: up two, down one."  2 "Tap the ghost pin to seat it."  3 "Watch. Wren continues the steps."
+
+```
+C   . . . . . . . .
+B   . . . . . . . .
+A   . . . . . . . o
+G   . . . . . o . .
+F   . . . o . . o .
+E   . o . . o . . .
+D   . . o . . . . .
+C   o . . . . . . .
+    0 1 2 3 4 5 6 7
+```
+
+#### 3.2 Say It Twice (chapter 3, d5, olivia)
+
+- **New idea:** A tune can say the same thing twice, then say something new: A A B.
+- **N:** 9. **Comb:** sun. **Gear:** walk. **Follower:** none.
+- **Rules (lamps):** `filled` = {"k":"filled"}; `again` = {"k":"repeat","a":[0,3],"b":[3,6]}; `newB` = {"k":"differs","a":[0,3],"b":[6,9]}; `distinct3` = {"k":"distinct","min":3}; `noRepeat` = {"k":"noRepeat"}; `home` = {"k":"endsHome"}
+- **Stored solution:** 0:C(r0) 1:E(r2) 2:G(r4) 3:C(r0) 4:E(r2) 5:G(r4) 6:A(r5) 7:G(r4) 8:C(r0)
+- **Hints:** 1 "A comes first, and again. Then B is new."  2 "Tap the ghost pin to seat it."  3 "Watch. Wren makes an A A B tune."
+
+```
+C   . . . . . . . . .
+B   . . . . . . . . .
+A   . . . . . . o . .
+G   . . o . . o . o .
+F   . . . . . . . . .
+E   . o . . o . . . .
+D   . . . . . . . . .
+C   o . . o . . . . o
+    0 1 2 3 4 5 6 7 8
+```
+
+#### 3.3 Mirror (chapter 3, d6, luke)
+
+- **New idea:** Turn a phrase upside down: every step goes the opposite way (inversion).
+- **N:** 8. **Comb:** sun. **Gear:** walk. **Follower:** none.
+- **Preset pins (inked: 0, 1, 2, 3):** 0:E(r2) 1:G(r4) 2:F(r3) 3:A(r5) 4:rest 5:rest 6:rest 7:rest
+- **Rules (lamps):** `mirror` = {"k":"invert","a":[0,4],"b":[4,8]}
+- **Stored solution:** 0:E(r2) 1:G(r4) 2:F(r3) 3:A(r5) 4:A(r5) 5:F(r3) 6:G(r4) 7:E(r2)
+- **Hints:** 1 "Up becomes down. Down becomes up."  2 "Tap the ghost pin to seat it."  3 "Watch. Wren makes the mirror."
+
+```
+C   . . . . . . . .
+B   . . . . . . . .
+A   . . . o o . . .
+G   . o . . . . o .
+F   . . o . . o . .
+E   o . . . . . . o
+D   . . . . . . . .
+C   . . . . . . . .
+    0 1 2 3 4 5 6 7
+```
+
+#### 3.4 Question and Answer (chapter 3, d6, luke)
+
+- **New idea:** A question leaves the tune open; the answer comes home.
+- **N:** 8. **Comb:** sun. **Gear:** walk. **Follower:** none.
+- **Rules (lamps):** `asks` = {"k":"question","r":[0,4],"min":3}; `answers` = {"k":"answer","r":[4,8],"min":3}; `sameStart` = {"k":"sameStart","a":0,"b":4}
+- **Stored solution:** 0:E(r2) 1:G(r4) 2:F(r3) 3:A(r5) 4:E(r2) 5:F(r3) 6:D(r1) 7:C(r0)
+- **Hints:** 1 "The question ends high. The answer ends on home."  2 "Tap the ghost pin to seat it."  3 "Watch. Wren asks, and answers."
+
+```
+C   . . . . . . . .
+B   . . . . . . . .
+A   . . . o . . . .
+G   . o . . . . . .
+F   . . o . . o . .
+E   o . . . o . . .
+D   . . . . . . o .
+C   . . . . . . . o
+    0 1 2 3 4 5 6 7
+```
+
+#### 4.1 Chase (chapter 4, d6, bella)
+
+- **New idea:** A round: the same tune follows itself a few beats later, and some delays sit snug.
+- **N:** 8. **Comb:** sun. **Gear:** walk. **Follower:** dial 1 to 7.
+- **Preset pins (inked: all):** 0:E(r2) 1:D(r1) 2:C(r0) 3:rest 4:E(r2) 5:D(r1) 6:C(r0) 7:rest
+- **Rules (lamps):** `snug` = {"k":"round","voices":2}
+- **Stored solution:** 0:E(r2) 1:D(r1) 2:C(r0) 3:rest 4:E(r2) 5:D(r1) 6:C(r0) 7:rest, follower 4
+- **Hints:** 1 "Watch the threads. Taut means snug."  2 "Try notch four."  3 "Watch. Wren slides the comb."
+
+```
+C   . . . . . . . .
+B   . . . . . . . .
+A   . . . . . . . .
+G   . . . . . . . .
+F   . . . . . . . .
+E   o . . . o . . .
+D   . o . . . o . .
+C   . . o . . . o .
+    0 1 2 3 4 5 6 7
+```
+
+#### 4.2 Two Parts (chapter 4, d7, tristan)
+
+- **New idea:** Write a tune that can sing with itself: pairs four beats apart must sit snug.
+- **N:** 8. **Comb:** sun. **Gear:** walk. **Follower:** 4.
+- **Rules (lamps):** `filled` = {"k":"filled"}; `snug` = {"k":"round","voices":2,"d":4}; `distinct3` = {"k":"distinct","min":3}; `noRepeat` = {"k":"noRepeat"}; `smooth3` = {"k":"smooth","max":3}
+- **Stored solution:** 0:C(r0) 1:D(r1) 2:E(r2) 3:F(r3) 4:G(r4) 5:A(r5) 6:B(r6) 7:C(r7)
+- **Hints:** 1 "Watch the threads. Each pair is four beats apart."  2 "Tap the ghost pin to seat it."  3 "Watch. Wren makes a tune that sings together."
+
+```
+C   . . . . . . . o
+B   . . . . . . o .
+A   . . . . . o . .
+G   . . . . o . . .
+F   . . . o . . . .
+E   . . o . . . . .
+D   . o . . . . . .
+C   o . . . . . . .
+    0 1 2 3 4 5 6 7
+```
+
+#### 4.3 Three Together (chapter 4, d8, bella)
+
+- **New idea:** Three voices: every column holds a chord of three tunes, and all three pairs must sit snug.
+- **N:** 9. **Comb:** sun. **Gear:** walk. **Follower:** 3, 3 voices.
+- **Preset pins (inked: 0):** 0:C(r0) 1:rest 2:rest 3:rest 4:rest 5:rest 6:rest 7:rest 8:rest
+- **Rules (lamps):** `filled` = {"k":"filled"}; `snug3` = {"k":"round","voices":3,"d":3}; `distinct4` = {"k":"distinct","min":4}; `noRepeat` = {"k":"noRepeat"}; `smooth2` = {"k":"smooth","max":2}
+- **Stored solution:** 0:C(r0) 1:D(r1) 2:E(r2) 3:G(r4) 4:F(r3) 5:E(r2) 6:G(r4) 7:A(r5) 8:B(r6)
+- **Hints:** 1 "A column and its two friends make a trio."  2 "Tap the ghost pin to seat it."  3 "Watch. Wren builds the three voices."
+
+```
+C   . . . . . . . . .
+B   . . . . . . . . o
+A   . . . . . . . o .
+G   . . . o . . o . .
+F   . . . . o . . . .
+E   . . o . . o . . .
+D   . o . . . . . . .
+C   o . . . . . . . .
+    0 1 2 3 4 5 6 7 8
+```
+
+#### 5.1 Orlo's Hum (chapter 5, d7, orlo)
+
+- **New idea:** A tune is built of phrases; the ear knows which one comes first and which is home.
+- **N:** 16 (pans on screens under about 1190 px wide). **Comb:** sun. **Gear:** walk. **Follower:** none.
+- **Tiles** (4 columns each, the phrases of Au Clair de la Lune): `a` 0:C(r0) 1:C(r0) 2:C(r0) 3:D(r1); `b` 0:E(r2) 1:rest 2:D(r1) 3:rest; `c` 0:C(r0) 1:E(r2) 2:D(r1) 3:D(r1); `d` 0:C(r0) 1:rest 2:rest 3:rest. Giver portraits: a Mia, b Hugh, c Olivia, d Bella. **Stored solution:** order a b c d. The 16-column tune (Hum): 0:C(r0) 1:C(r0) 2:C(r0) 3:D(r1) 4:E(r2) 5:rest 6:D(r1) 7:rest 8:C(r0) 9:E(r2) 10:D(r1) 11:D(r1) 12:C(r0) 13:rest 14:rest 15:rest.
+
+#### 5.2 Mend the Round (chapter 5, d9, bella)
+
+- **New idea:** Whether two notes sit snug depends on the real notes: D and A are snug on the sun comb but rub on the moon comb.
+- **N:** 9. **Comb:** choose (starts on sun). **Gear:** walk. **Follower:** 3, 3 voices.
+- **Preset pins:** 0:D(r1) 1:E(r2) 2:F(r3) 3:D(r1) 4:E(r2) 5:F(r3) 6:A(r5) 7:C(r7) 8:A(r5)
+- **Rules (lamps):** `moon` = {"k":"comb","is":"moon"}; `snug3` = {"k":"round","voices":3,"d":3}; `keeps6` = {"k":"keeps","min":6,"preset":"[preset]"}; `noRepeat` = {"k":"noRepeat"}; `distinct4` = {"k":"distinct","min":4}; `smooth2` = {"k":"smooth","max":2}
+- **Stored solution:** 0:D(r1) 1:Eb(r2) 2:F(r3) 3:D(r1) 4:Eb(r2) 5:F(r3) 6:D(r1) 7:C(r0) 8:D(r1), comb moon
+- **Hints:** 1 "Flip the comb. Which threads go slack?"  2 "The slack threads join D and A flat."  3 "Watch. Wren mends the last phrase."
+
+```
+C   . . . . . . . . .
+Bb  . . . . . . . . .
+Ab  . . . . . . . . .
+G   . . . . . . . . .
+F   . . o . . o . . .
+Eb  . o . . o . . . .
+D   o . . o . . o . o
+C   . . . . . . . o .
+    0 1 2 3 4 5 6 7 8
+```
+
+#### 5.3 Thank You (chapter 5, d10, orlo)
+
+- **New idea:** A thank-you in form: A, A, B, A, where B is A turned upside down, and the last A brings you home.
+- **N:** 12 (pans on screens under about 1190 px wide). **Comb:** sun. **Gear:** choose. **Follower:** none.
+- **Rules (lamps):** `filled` = {"k":"filled"}; `again` = {"k":"repeat","a":[0,3],"b":[3,6]}; `return` = {"k":"repeat","a":[0,3],"b":[9,12]}; `mirror` = {"k":"invert","a":[0,3],"b":[6,9]}; `home` = {"k":"endsHome"}; `bridgeAway` = {"k":"notEndHome","r":[6,9]}; `distinct4` = {"k":"distinct","min":4}
+- **Stored solution:** 0:E(r2) 1:G(r4) 2:C(r0) 3:E(r2) 4:G(r4) 5:C(r0) 6:A(r5) 7:F(r3) 8:C(r7) 9:E(r2) 10:G(r4) 11:C(r0), gear walk
+- **Hints:** 1 "The last A ends the tune, so A ends on home."  2 "Tap the ghost pin to seat it."  3 "Watch. Wren makes the thank-you."
+
+```
+C   . . . . . . . . o . . .
+B   . . . . . . . . . . . .
+A   . . . . . . o . . . . .
+G   . o . . o . . . . . o .
+F   . . . . . . . o . . . .
+E   o . . o . . . . . o . .
+D   . . . . . . . . . . . .
+C   . . o . . o . . . . . o
+    0 1 2 3 4 5 6 7 8 91011
+```
+
+
+### 4.4 Why these puzzles are worth her time
+
+- **One idea each, a steady climb.** Chapter 1 is concrete copying (a dimple is a place; hearing and doing agree). Chapter 2 gives her the three controls a music box really has (speed, comb, the tune) one at a time and then lets her feel their combined meaning. Chapter 3 is form: pattern, repeat, mirror, question and answer. Chapter 4 is harmony, the first thing that is not a property of a single note. Chapter 5 asks her to combine form, mirroring and harmony and to notice that the comb changes what is snug.
+- **Discovery over answer-matching.** From 2.2 on, a puzzle is a set of conditions, not a picture of the answer. There is usually a boring solution (repeat one note) and a beautiful one; extra rules (`distinct`, `noRepeat`, `smooth`) rule out the boring ones so that what remains is a tune.
+- **Adults pause at 5.2 and 5.3.** 5.2 has exactly one fix and the cause is invisible until she flips the comb and the threads go slack; she has to find *which* pair changed meaning and *why*. 5.3 needs four constraints held together: A must end on home (because A returns last and the tune must end home), B must be the exact mirror of A and fit between rows 0 and 7, B must leave home, and the whole must use four different notes. There are 480 ways, and most first attempts fail one constraint, which the lamps point at.
+- **No dead ends.** Any state can be undone; any lamp that is dark can be asked about with Help; no state is unsolvable (the verifier proves a solution exists for every legal edit of the unlocked pins, because locked pins are part of the stored solution).
+
+### 4.5 Facts taught, and how each was checked
+
+| Fact (as in the game) | Check |
+|---|---|
+| A comb is a row of steel teeth; each tooth has its own note; short teeth ring high, long teeth ring low | True for music-box combs (pitch falls with tooth length); the comb art draws teeth in graded lengths (row 7 shortest) |
+| A music box cannot hold a note; it rings and fades | True: a plucked tooth only decays |
+| A small gear driven by a big gear spins fast; fewer teeth, more turns | True: a 12-tooth driver turns an 8-tooth gear 1.5 times for each of its own turns (ratio 12 : 8) and an 18-tooth gear two thirds of a turn; the game's tempos use exactly these ratios |
+| The moon comb lowers three teeth a little; lowered notes are flat; this is a minor key | True: C D E flat F G A flat B flat C is the C natural minor scale; E, A and B are the three lowered teeth |
+| A step moves to the next note; a leap jumps over notes | Standard terms; a step is 1 row, a leap is 3 or more rows in the game's rule `leaps` |
+| A pattern is a rule you can keep going (up two, down one) | Rows 0, 2, 1, 3, 2, 4, 3, 5 |
+| The last note, home, tells the ear the tune is finished | True of tonal tunes: the tonic (here C) is where tunes in C settle |
+| A mirror turns every step upside down: inversion | Standard term; interval sizes are kept and directions reversed |
+| A question leaves a tune open; the answer comes home | Standard phrase structure (antecedent and consequent), simplified |
+| A round is also called a canon; one tune chasing itself a few beats behind | True (a round is a circular canon) |
+| Thirds, fifths and sixths sit snug; neighbours rub | Consonance of thirds, fifths and sixths against seconds (neighbours); verified in code (appendix A `SNUG`) |
+| Notes sounding together make a chord | True |
+| D and A are snug; D and A flat rub | D to A is a perfect fifth (7 semitones, snug); D to A flat is a tritone (6 semitones, rubs) |
+| Au Clair de la Lune means by the light of the moon | True translation |
+| Hot Cross Buns, Frère Jacques, Au Clair de la Lune are very old tunes | All traditional and public domain |
