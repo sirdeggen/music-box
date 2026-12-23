@@ -1,5 +1,6 @@
 /** The shop front, the hill, the pond and the village square (docs 6.4). Same recipe as attic: sky, far, middle, near, atmosphere. */
 import { C, mulberry32, shade, f1 } from './kit.js';
+import { villager } from './villagers.js';
 
 let n = 100;
 const uid = (p) => `${p}${(n += 1)}`;
@@ -165,31 +166,6 @@ export function pond(w, h, opts = {}) {
   return `${s}</svg>`;
 }
 
-/** A neighbour seen from behind: a coat with shoulders, a hood, hat or bobble, a scarf and hair, with a lantern when lit. */
-const COATS = ['#D6A044', '#3F8F8A', '#8A5A9C', '#EDE0CB', '#D98FA8', '#4F7A55', '#B97B3A', '#6C7FC9'];
-const HATS = ['hood', 'pompom', 'beanie', 'bare', 'hood', 'beanie'];
-function villager(x, y, s, c, lit) {
-  const k = Math.abs(Math.round(x * 7 + y * 3)) % COATS.length;
-  const coat = COATS[k];
-  const hat = HATS[k % HATS.length];
-  const hair = ['#4A3224', '#E2BD5F', '#9C5230', '#211B19', '#A57C55'][k % 5];
-  const tall = s * (0.9 + (k % 3) * 0.1);
-  const sw = s * (0.2 + (k % 2) * 0.04);
-  const head = s * 0.13;
-  const top = y - tall * 0.62;
-  const rim = lit ? C.halo : '#fff';
-  let o = `<g><ellipse cx="${r1(x)}" cy="${r1(y + 2)}" rx="${r1(sw * 1.3)}" ry="${r1(s * 0.05)}" fill="${C.midnight}" opacity=".5"/>`;
-  o += `<path d="M${r1(x - sw)} ${r1(y)} Q${r1(x - sw * 1.25)} ${r1(y - tall * 0.42)} ${r1(x - sw * 0.7)} ${r1(top + head * 1.4)} Q${r1(x)} ${r1(top + head * 0.9)} ${r1(x + sw * 0.7)} ${r1(top + head * 1.4)} Q${r1(x + sw * 1.25)} ${r1(y - tall * 0.42)} ${r1(x + sw)} ${r1(y)}Z" fill="${coat}"/>`;
-  o += `<path d="M${r1(x - sw)} ${r1(y)} Q${r1(x - sw * 1.25)} ${r1(y - tall * 0.42)} ${r1(x - sw * 0.7)} ${r1(top + head * 1.4)} L${r1(x - sw * 0.3)} ${r1(top + head * 1.5)} Q${r1(x - sw * 0.7)} ${r1(y - tall * 0.4)} ${r1(x - sw * 0.5)} ${r1(y)}Z" fill="#fff" opacity=".18"/>`;
-  o += `<path d="M${r1(x + sw * 0.7)} ${r1(top + head * 1.5)} Q${r1(x + sw * 1.25)} ${r1(y - tall * 0.42)} ${r1(x + sw)} ${r1(y)}" fill="none" stroke="${rim}" stroke-opacity=".55" stroke-width="2.4"/>`;
-  o += `<path d="M${r1(x - sw * 0.75)} ${r1(top + head * 1.5)} Q${r1(x)} ${r1(top + head * 2.2)} ${r1(x + sw * 0.75)} ${r1(top + head * 1.5)} L${r1(x + sw * 0.6)} ${r1(top + head * 2.1)} Q${r1(x)} ${r1(top + head * 2.9)} ${r1(x - sw * 0.6)} ${r1(top + head * 2.1)}Z" fill="${shade(coat, 0.35)}"/>`;
-  o += `<circle cx="${r1(x)}" cy="${r1(top + head * 0.4)}" r="${r1(head)}" fill="${hat === 'hood' ? coat : hair}"/>`;
-  if (hat === 'hood') o += `<path d="M${r1(x - head * 1.2)} ${r1(top + head * 1.3)} Q${r1(x - head * 1.3)} ${r1(top - head * 0.9)} ${r1(x)} ${r1(top - head * 0.9)} Q${r1(x + head * 1.3)} ${r1(top - head * 0.9)} ${r1(x + head * 1.2)} ${r1(top + head * 1.3)}Z" fill="${shade(coat, -0.12)}"/>`;
-  else if (hat !== 'bare') o += `<path d="M${r1(x - head * 1.05)} ${r1(top + head * 0.25)} Q${r1(x - head)} ${r1(top - head * 1.1)} ${r1(x)} ${r1(top - head * 1.1)} Q${r1(x + head)} ${r1(top - head * 1.1)} ${r1(x + head * 1.05)} ${r1(top + head * 0.25)}Z" fill="${shade(COATS[(k + 3) % COATS.length], -0.05)}"/>${hat === 'pompom' ? `<circle cx="${r1(x)}" cy="${r1(top - head * 1.25)}" r="${r1(head * 0.4)}" fill="${C.moon}"/>` : ''}`;
-  if (lit) o += `<path d="M${r1(x + sw * 1.05)} ${r1(y - tall * 0.3)} L${r1(x + sw * 1.5)} ${r1(y - tall * 0.8)}" stroke="${C.pewter}" stroke-width="2"/><circle cx="${r1(x + sw * 1.5)}" cy="${r1(y - tall * 0.86)}" r="${r1(s * 0.2)}" fill="url(#g-lamp)"/><rect x="${r1(x + sw * 1.5 - s * 0.045)}" y="${r1(y - tall * 0.86 - s * 0.05)}" width="${r1(s * 0.09)}" height="${r1(s * 0.11)}" rx="3" fill="${C.lamp}" stroke="${C.roseD}"/>`;
-  return `${o}</g>`;
-}
-
 export function square(w, h, opts = {}) {
   const g = uid('sq');
   const rnd = mulberry32(61);
@@ -217,9 +193,9 @@ export function square(w, h, opts = {}) {
   // the square, snow-covered, and the ring of villagers
   s += `<path d="M0 ${r1(base + 20)} H${r1(w)} V${r1(h)} H0Z" fill="${C.indigo}"/><path d="M0 ${r1(base + 24)} Q${r1(w * 0.5)} ${r1(base + 8)} ${r1(w)} ${r1(base + 24)} V${r1(h)} H0Z" fill="${C.mist}" opacity=".35"/>`;
   s += `<ellipse cx="${r1(w * 0.5)}" cy="${r1(floorY + 40)}" rx="${r1(w * 0.55)}" ry="${r1(h * 0.1)}" fill="${C.lamp}" opacity=".08"/>`;
-  const crowd = [[0.34, 0.66], [0.42, 0.64], [0.5, 0.66], [0.58, 0.64], [0.66, 0.66], [0.74, 0.65], [0.86, 0.67], [0.12, 0.68]];
+  const crowd = [[0.34, 0.66], [0.42, 0.64], [0.5, 0.66], [0.58, 0.64], [0.66, 0.66], [0.74, 0.65], [0.86, 0.67], [land ? 0.035 : 0.04, 0.69]];
   const hs = h * 0.15;
-  crowd.forEach(([cx, cy], i) => { s += villager(w * cx, h * cy, hs * (0.85 + (i % 3) * 0.1), ['#6C7FC9', '#4F6FA0', '#7F8FDB', C.dusk, '#5C8FA3'][i % 5], true); });
+  if (opts.crowd !== false) crowd.forEach(([cx, cy], i) => { s += villager(w * cx, h * cy, hs * (0.85 + (i % 3) * 0.1), i, { lit: i % 3 !== 1 }); });
   // lanterns rising on thin threads, in three sizes
   for (let i = 0; i < 20; i += 1) {
     const lx = w * (0.05 + rnd() * 0.9);

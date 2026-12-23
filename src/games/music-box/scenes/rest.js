@@ -72,7 +72,7 @@ export function mount(ctx, params) {
     const { w, h, insets } = ctx.view;
     const land = w > h;
     const seats0 = Math.max(1, boxes.length);
-    stage.draw(w, h, land && seats0 < 4 ? { floor: 0.9, noShelves: false, noCoat: true, focus: { x: w * 0.9, y: h * 0.26, r: Math.min(105, w * 0.1) } } : { floor: 0.9, noShelves: false, focus: { x: w * 0.5, y: h * 0.3, r: Math.min(w, h) * 0.2 } });
+    stage.draw(w, h, land && seats0 < 4 ? { floor: 0.9, crowd: false, noShelves: false, noCoat: true, focus: { x: w * 0.9, y: h * 0.26, r: Math.min(105, w * 0.1) } } : { floor: 0.9, crowd: false, noShelves: false, focus: { x: w * 0.5, y: h * 0.3, r: Math.min(w, h) * 0.2 } });
     const btnH = 84;
     const rowH = isRest ? btnH + 14 : 0;
     const ribbonH = 76;
