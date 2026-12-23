@@ -1771,4 +1771,12 @@ Written while building and playing it. Each item is a place where the spec could
 17. **The follower's second voice** is the same follower comb read at 2d (section 3.3). With two laps the second lap starts every voice in the middle of the tune, which is what the round rule checks.
 18. **Reduced motion** keeps plucks, the sweep, the crank and the turntable and stops snow, mist, hanging gears, the glint, hop and the pull-back.
 
+19. **Wren perches on the snow globe** (on top of it, left of the ribbon in landscape, left of the globe in portrait), not beside Hear: Home, Hear and Back fill the top of the left column.
+20. **A lamp stays dark until there is something to judge.** Several rules are true of an empty plate (a repeated empty phrase, steps that are all small, no repeated neighbours). The rules engine is unchanged; the bench does not light a lamp or a scarf stripe for those on an empty plate, and the puzzle still cannot be solved by doing nothing.
+21. **Play a puzzle again** (from the cabinet or the ending's picker) opens the puzzle in replay: it starts from the inked pins, does not move the story forward or touch her saved work, replaces the stored solution when she solves it, and ends back at the cabinet.
+22. **Audrey on the bench is a waist-up bust** cut by the picture's own edge (the legs are not drawn past it), so the same rig serves the bench, the title (full figure) and the beats.
+23. **Help prefers the designed solution** whenever it agrees with the pins she has put down; the search is only used when it does not. The words of rung 2 ("Try notch four") and what Wren does always agree.
+24. **Phones (390 x 844)** are usable, not composed for beauty: cells are 52 px, controls wrap, Play joins the control rows, the cabinet's story shelf wraps to two rows.
+25. **Gate and script.** The gate needed no change. `scripts/play.mjs` waits for a button that appears a moment after its scene (the card's Next), reads the newest visible copy of a control while one scene fades into the next, and waits for the half-second debounce before reloading.
+
 What was left as designed: every puzzle, rule, lamp, hint, line and solution count (tests prove it); the save schema and its migration; the palette; the sound recipes.
