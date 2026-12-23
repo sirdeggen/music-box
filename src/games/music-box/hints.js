@@ -17,7 +17,10 @@ export function suggest(p, st, { placed = [], limit = 60000 } = {}) {
   const dropped = new Set();
   const order = [...placed].reverse();
   const own = (extra) => ({ comb: p.comb === 'choose' ? st.comb : undefined, gear: p.gear === 'choose' ? st.gear : undefined, follow: p.follow === 'choose' ? st.follow : undefined, ...extra });
+  // the designed solution is the nicest answer: use it whenever it agrees with the pins she has already put down
+  const agrees = (drop) => hold(p, st, drop).every((v, i) => v === undefined || v === stored.pins[i] || (v === null && (stored.pins[i] ?? null) === null));
   for (let tries = 0; tries <= order.length + 1 && tries < 6; tries += 1) {
+    if (agrees(dropped)) return stored;
     for (const keepSettings of [true, false]) {
       const fixed = { pins: hold(p, st, dropped) };
       if (keepSettings) {
