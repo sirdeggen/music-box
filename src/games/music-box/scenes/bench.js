@@ -156,7 +156,7 @@ export function mountBench(ctx, params) {
       const teeth = Number(key.slice(5));
       b = sq(ctx, { name: 'gear', label: String(teeth), aria: `Gear with ${teeth} teeth`, test: key, size: s, onPress: () => setGear(GEAR_OF[teeth]) });
       b.classList.add('gearbtn');
-      b.querySelector('svg.ic').outerHTML = `<svg class="gearart" viewBox="${teeth === 18 ? '-52 -52 104 104' : teeth === 12 ? '-40 -40 80 80' : '-30 -30 60 60'}" aria-hidden="true"><use href="#gear${teeth}"/></svg>`;
+      b.querySelector('svg.ic').outerHTML = `<svg class="gearart g${teeth}" viewBox="0 0 100 100" aria-hidden="true"><use href="#gear${teeth}" width="100" height="100"/></svg>`;
     } else if (key === 'gearcycle') {
       b = sq(ctx, { name: 'gear', label: '12', aria: 'Gear', test: 'gear', size: 72, onPress: () => cycleGear() });
       b.classList.add('gearbtn');
@@ -397,7 +397,7 @@ export function mountBench(ctx, params) {
     ctx.layout = L;
     root.dataset.orient = L.landscape ? 'land' : 'port';
     // art and snow
-    art.innerHTML = placeSvg(placeName, view.w, view.h, L.landscape ? { focus: { x: view.insets.left + 118, y: L.ribbon.y + L.ribbon.h * 0.62, r: Math.min(152, view.h * 0.21), moonPos: [1.3, 0.62, 0.2] }, floor: 0.93, noShelves: true } : { focus: { x: view.w * 0.54, y: L.band.y + L.band.h * 0.5, r: Math.min(L.band.h * 0.42, 130), moonPos: [1.3, 0.62, 0.2] }, floor: 0.93, noShelves: true });
+    art.innerHTML = placeSvg(placeName, view.w, view.h, L.landscape ? { focus: { x: view.insets.left + 118, y: L.ribbon.y + L.ribbon.h * 0.62, r: Math.min(152, view.h * 0.21), noMoon: true }, floor: 0.93, noShelves: true } : { focus: { x: view.w * 0.54, y: L.band.y + L.band.h * 0.5, r: Math.min(L.band.h * 0.42, 130), moonPos: [1.3, 0.62, 0.2] }, floor: 0.93, noShelves: true });
     snow.resize(view.w, view.h);
     // fixed pieces
     place(home, L.home);
@@ -552,7 +552,12 @@ export function mountBench(ctx, params) {
     comb,
     rowBase,
     getColumns: columns,
-    dimples: () => (!freeMode && P.dimples ? P.dimples.map((r) => (r === null || r === undefined ? [] : [r])) : null),
+    dimples: () => {
+      if (freeMode) return null;
+      // played in silence, a hummed target is shown as dimples so the game still works without sound
+      const target = P.dimples || (P.hum && !ctx.store.save.settings.sound ? P.rules[0].target : null);
+      return target ? target.map((r) => (r === null || r === undefined ? [] : [r])) : null;
+    },
     locked,
     dish: () => ctl.dish,
     actions: {
@@ -569,7 +574,7 @@ export function mountBench(ctx, params) {
 
   // ----- editing -----
   const pushUndo = () => {
-    undo.push(clone(freeMode ? { pins: fs.pins, n: fs.n } : { pins: st.pins, comb: st.comb, gear: st.gear, follow: st.follow }));
+    undo.push(clone(freeMode ? { pins: fs.pins, n: fs.n, comb: fs.comb, gear: fs.gear, follow: fs.follow, voices: fs.voices, rowOffset: fs.rowOffset } : { pins: st.pins, comb: st.comb, gear: st.gear, follow: st.follow }));
     if (undo.length > 30) undo.shift();
   };
   function changed({ fresh = [] } = {}) {
@@ -635,10 +640,12 @@ export function mountBench(ctx, params) {
   function doUndo() {
     const prev = undo.pop();
     if (!prev) return;
-    if (freeMode) { fs.pins = prev.pins; }
-    else { st.pins = prev.pins; st.comb = prev.comb; st.gear = prev.gear; st.follow = prev.follow; }
+    if (freeMode) {
+      const sizeChanged = prev.n !== fs.n;
+      Object.assign(fs, prev);
+      if (sizeChanged) doLayout(); else board.rebuild();
+    } else { st.pins = prev.pins; st.comb = prev.comb; st.gear = prev.gear; st.follow = prev.follow; board.rebuild(); }
     cue(ctx.audio, 'pinLift');
-    board.rebuild();
     changed();
     updateFollowerRail();
   }
@@ -699,7 +706,17 @@ export function mountBench(ctx, params) {
     }
     return out;
   }
+  /** The mirror's glass pane, and where a follower comb enters (a fixed one in 4.2, 4.3 and 5.2; the dial's in 4.1). */
+  function updateOverlays() {
+    if (freeMode) { const d = fs.follow; board.setPane(null); board.setMarks(d ? Array.from({ length: fs.voices - 1 }, (_, i) => ({ col: d * (i + 1), label: String(d * (i + 1)) })) : []); return; }
+    const mirror = META[P.id].ui.includes('mirror') ? P.rules.find((r) => r.k === 'invert') : null;
+    board.setPane(mirror ? mirror.b[0] : null);
+    const d = P.rules.find((r) => r.k === 'round')?.d ?? st.follow;
+    const v = P.voices || 2;
+    board.setMarks(d && META[P.id].ui.some((u) => u.startsWith('follower')) ? Array.from({ length: v - 1 }, (_, i) => ({ col: d * (i + 1), label: String(d * (i + 1)) })) : []);
+  }
   function refreshThreads() {
+    updateOverlays();
     const list = threadsFor();
     board.setThreads(list);
     // the first time she sees a slack thread, and then a taut one, the narrator says what each means

@@ -69,13 +69,17 @@ export function createBoard(ctx, cfg) {
   const bar2 = el('div', 'bar bar-f');
   const bar3 = el('div', 'bar bar-f');
   const pan = el('div', 'pan');
+  const pane = el('div', 'glasspane');
+  const marksEl = el('div', 'marks');
+  let paneCol = null;
+  let marks = [];
   const pinsMap = new Map();
   const state = { L: null, view: 0, cell: 64, W: 8, hand: null, drag: null, ghost: null, hover: null };
   const teethEls = [];
   bar.innerHTML = '<i class="bar-core"></i>';
   [bar2, bar3].forEach((b) => { b.innerHTML = '<i class="bar-core"></i>'; b.hidden = true; });
   field.append(threadsEl, pinsEl);
-  root.append(frame, comb, field, bar3, bar2, bar, pan);
+  root.append(frame, comb, field, pane, marksEl, bar3, bar2, bar, pan);
   pan.innerHTML = '<div class="pan-groove"></div><div class="pan-bead" role="slider" aria-label="Slide the plate" tabindex="0" data-test="pan"></div>';
   pan.hidden = true;
 
@@ -191,6 +195,22 @@ export function createBoard(ctx, cfg) {
     pinsEl.append(e);
   }
 
+  /** The glass pane of a mirror puzzle, and the marks where a fixed follower enters (docs 3.7, 4.2). */
+  function drawOverlays() {
+    const x0 = FRAME + COMB_W;
+    const vis = paneCol != null && paneCol - state.view >= 0 && paneCol - state.view <= state.W;
+    pane.hidden = !vis;
+    if (vis) pane.style.cssText = `left:${x0 + (paneCol - state.view) * state.cell - 3}px;top:${FRAME}px;height:${ROWS * state.cell}px`;
+    marksEl.innerHTML = '';
+    for (const m of marks) {
+      const x = m.col - state.view;
+      if (x < 0 || x > state.W) continue;
+      const e = el('div', 'followmark');
+      e.style.cssText = `left:${x0 + x * state.cell - 1}px;top:${FRAME}px;height:${ROWS * state.cell}px`;
+      e.innerHTML = `<b>${m.label}</b>`;
+      marksEl.append(e);
+    }
+  }
   function setView(v, { quiet = false } = {}) {
     const max = Math.max(0, n() - state.W);
     const next = Math.max(0, Math.min(max, Math.round(v)));
@@ -200,6 +220,7 @@ export function createBoard(ctx, cfg) {
     render();
     drawThreads();
     updatePan();
+    drawOverlays();
     if (!quiet) cfg.actions?.viewed?.(next);
     return true;
   }
@@ -222,6 +243,7 @@ export function createBoard(ctx, cfg) {
     render();
     drawThreads();
     updatePan();
+    drawOverlays();
     [bar, bar2, bar3].forEach((b) => { b.style.cssText = `left:${FRAME + COMB_W}px;top:${FRAME - 4}px;height:${ROWS * state.cell + 8}px;width:14px`; });
   }
 
@@ -478,6 +500,8 @@ export function createBoard(ctx, cfg) {
     get cell() { return state.cell; },
     rebuild() { buildComb(); buildCells(); render(); drawThreads(); updatePan(); },
     setThreads,
+    setPane(col) { paneCol = col; drawOverlays(); },
+    setMarks(list) { marks = list || []; drawOverlays(); },
     setBars,
     pluck,
     glowCell,

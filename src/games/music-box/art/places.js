@@ -80,7 +80,7 @@ function roundWindow(cx, cy, r, seed = 3, opts = {}) {
 <circle cx="${r1(cx)}" cy="${r1(cy + 5)}" r="${r1(r)}" fill="${C.midnight}" opacity=".35"/>
 <circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r)}" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="2"/>
 <circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r - 6)}" fill="none" stroke="url(#g-rose)" stroke-width="5"/>
-<g clip-path="url(#${c})"><g transform="translate(${r1(cx - inner)} ${r1(cy - inner)})">${villageSky(inner * 2, inner * 2, seed, { moon: opts.moon === false ? null : opts.moonPos ? [inner * opts.moonPos[0], inner * opts.moonPos[1], inner * opts.moonPos[2]] : [inner * 1.45, inner * 0.55, inner * 0.2], tower: 0.34, horizon: 0.72 })}</g>
+<g clip-path="url(#${c})"><g transform="translate(${r1(cx - inner)} ${r1(cy - inner)})">${villageSky(inner * 2, inner * 2, seed, { moon: opts.moon === false || opts.noMoon ? null : opts.moonPos ? [inner * opts.moonPos[0], inner * opts.moonPos[1], inner * opts.moonPos[2]] : [inner * 1.45, inner * 0.55, inner * 0.2], tower: 0.34, horizon: 0.72 })}</g>
 <path d="M${r1(cx - inner)} ${r1(cy)} H${r1(cx + inner)} M${r1(cx)} ${r1(cy - inner)} V${r1(cy + inner)}" stroke="${C.pearl}" stroke-width="4" opacity=".92"/>
 <circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(inner)}" fill="url(#${c}g)"/></g>
 <circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(inner)}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>
@@ -125,7 +125,7 @@ export function attic(w, h, opts = {}) {
   s += `<rect y="${r1(rail)}" width="${r1(w)}" height="${r1(floorY - rail)}" fill="${C.lav}" opacity=".16"/><rect y="${r1(rail - 5)}" width="${r1(w)}" height="8" fill="${C.pearl}" opacity=".5"/><rect y="${r1(rail + 3)}" width="${r1(w)}" height="3" fill="${C.midnight}" opacity=".25"/>`;
   // moonlight falling from the window across the wall and floor
   s += `<path d="M${r1(f.x - f.r * 0.8)} ${r1(f.y + f.r * 0.6)} L${r1(f.x - f.r * 2.4)} ${r1(floorY)} H${r1(f.x + f.r * 1.1)} L${r1(f.x + f.r * 0.8)} ${r1(f.y + f.r * 0.6)} Z" fill="${C.frost}" opacity=".08"/>`;
-  s += roundWindow(f.x, f.y, f.r, 3, { moonPos: f.moonPos });
+  s += roundWindow(f.x, f.y, f.r, 3, { moonPos: f.moonPos, noMoon: f.noMoon });
   s += `<rect x="${r1(f.x - f.r * 1.08)}" y="${r1(f.y + f.r * 0.98)}" width="${r1(f.r * 2.16)}" height="12" rx="5" fill="url(#g-porc)" stroke="${C.silver}"/>`;
   // hanging gears on chains (the workshop's ceiling)
   const gs = land ? [[w * 0.07, 86, 74, 70, 18], [w * 0.2, 56, 52, 60, 12], [w * 0.9, 74, 62, 70, 12], [w * 0.97, 46, 42, 40, 8]] : [[w * 0.12, 70, 70, 20, 18], [w * 0.88, 56, 52, 20, 12]];

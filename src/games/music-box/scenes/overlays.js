@@ -20,7 +20,7 @@ export function grownups(ctx, parent) {
 <p>Draw dots on lined paper: higher dot, higher note. Hum it back together. Then try Frère Jacques as a round: one of you starts, the other joins when the first reaches the second line.</p>
 <p class="credits"><b>Credits.</b> Tunes: Hot Cross Buns, Mary Had a Little Lamb, Twinkle Twinkle Little Star, Frère Jacques, Au Clair de la Lune and Ode to Joy (Beethoven) are traditional or in the public domain. Fonts: Great Vibes and Quicksand, SIL Open Font Licence. Voices: ${VOICE_CREDIT} Made with love for Audrey.</p>
 </div>`;
-  const close = pill(ctx, { name: 'close', label: 'Close', test: 'close', minW: 200, onPress: () => { wrap.remove(); } });
+  const close = pill(ctx, { name: 'close', label: 'Close', test: 'close', h: 72, minW: 200, onPress: () => { wrap.remove(); } });
   close.classList.add('closer');
   panel.append(close);
   wrap.append(panel);
@@ -43,6 +43,6 @@ export function newGameAsk(ctx, parent, { onConfirm }) {
   panel.append(row);
   wrap.append(panel);
   parent.append(wrap);
-  ctx.voice.speak?.(LINES['sys.newGameAsk'].text);
+  if (ctx.store.save.settings.voice) ctx.voice.speak?.(LINES['sys.newGameAsk'].text);
   return wrap;
 }

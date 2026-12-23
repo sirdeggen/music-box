@@ -56,7 +56,8 @@ export function mount(ctx, params) {
   const lookBack = pill(ctx, { name: 'back', label: 'Back', test: 'look-back', h: 72, minW: 160, onPress: () => { row.classList.remove('looking'); lookBack.hidden = true; } });
   lookBack.hidden = true;
   row.append(stay, ...(nextCh ? [nextCh] : []), ...(ending ? [free, again] : [free]));
-  root.append(cab, row, lookBack, ribbon.el, ribbon.speaker, home, back);
+  root.append(cab, ribbon.el, ribbon.speaker, home, back);
+  if (isRest) root.append(row, lookBack);
   const drawerEl = el('div', 'drawer');
   const audrey = el('div', 'restaudrey');
   const wren = el('div', 'wrenwrap');
@@ -180,11 +181,12 @@ export function mount(ctx, params) {
     const head = el('h3', '', title);
     const btns = el('div', 'cardbtns');
     const hearIt = sq(ctx, { name: 'hear-it', label: 'Hear it', test: 'hear-it', size: 84, onPress: () => hearBox(b) });
+    const canChange = !b.story || !!b.gift;
     const change = sq(ctx, { name: 'change', label: 'Change', test: 'change', size: 84, onPress: () => drawer() });
     const make = sq(ctx, { name: 'again', label: 'Again', aria: 'Make it again', test: 'make-again', size: 84, onPress: () => makeAgain(b) });
     const close = sq(ctx, { name: 'close', label: 'Close', test: 'close', size: 84, onPress: () => closeOverlay() });
     [hearIt, change, make, close].forEach((x) => { x.style.position = 'relative'; });
-    btns.append(hearIt, change, make, close);
+    btns.append(hearIt, ...(canChange ? [change] : []), make, close);
     const tray = el('div', 'figdrawer');
     tray.hidden = true;
     function drawer() {
@@ -334,7 +336,7 @@ export function mount(ctx, params) {
         const id = ending ? '5.end' : `${ch}.rest`;
         setTimeout(() => ribbon.say(id), 350);
         ctx.sitting.rests.add(ch);
-        if (!ending && ctx.sitting.rests.size >= 3 && !ctx.sitting.paused && ch === 3) {
+        if (!ending && ctx.sitting.rests.size >= 3 && !ctx.sitting.paused) {
           ctx.sitting.paused = true;
           setTimeout(() => ribbon.say('sys.pause'), 5200);
         }

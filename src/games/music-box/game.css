@@ -66,6 +66,9 @@
 .sq.look, .lamp.look, .notch.look, .stripe.look { animation: look 1s ease-in-out 3; }
 @keyframes look { 0%, 100% { box-shadow: 0 0 0 1.5px rgba(227, 165, 155, .75), 0 0 0 0 rgba(255, 201, 138, 0); } 50% { box-shadow: 0 0 0 3px #FFC98A, 0 0 30px 8px rgba(255, 201, 138, .8); } }
 .sq .gearart { width: 44px; height: 44px; flex: none; }
+.sq .gearart.g18 { width: 50px; height: 50px; margin: -4px 0; }
+.sq .gearart.g12 { width: 42px; height: 42px; }
+.sq .gearart.g8 { width: 34px; height: 34px; margin: 4px 0 0; }
 .sq.gearbtn.on .gearart { animation: turn 4s linear infinite; }
 .sq.mesh .gearart { animation: turn .6s ease-in-out 1; }
 @keyframes turn { to { transform: rotate(360deg); } }
@@ -267,12 +270,12 @@
 /* ----- overlays and panels ----- */
 .overlay { position: absolute; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(14, 14, 43, .52); animation: sceneIn .25s ease both; }
 .panel { position: relative; border-radius: 30px; padding: 26px 30px; max-width: calc(100% - 32px); max-height: calc(100% - 24px); }
-.notepanel { width: 640px; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding-bottom: 24px; }
-.notepanel h2 { margin: 0; font-size: 30px; font-weight: 700; }
-.notepanel .note { overflow: auto; font-size: 22px; line-height: 1.5; font-weight: 600; color: var(--midnight); touch-action: pan-y; max-height: 58vh; padding-right: 6px; }
-.notepanel h3 { margin: 10px 0 2px; font-size: 19px; font-weight: 700; color: var(--corn); }
-.notepanel p { margin: 0 0 6px; }
-.notepanel .credits { font-size: 17px; line-height: 1.4; color: var(--pewter); }
+.notepanel { width: min(940px, calc(100% - 24px)); overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 18px 26px 18px; }
+.notepanel h2 { margin: 0; font-size: 28px; font-weight: 700; }
+.notepanel .note { font-size: 22px; line-height: 1.34; font-weight: 600; color: var(--midnight); column-count: 2; column-gap: 30px; }
+.notepanel h3 { margin: 0 0 2px; font-size: 19px; font-weight: 700; color: var(--corn); break-after: avoid; }
+.notepanel p { margin: 0 0 10px; break-inside: avoid; }
+.notepanel .credits { font-size: 17px; line-height: 1.32; color: var(--pewter); column-span: all; margin-top: 6px; }
 .notepanel .closer { position: relative; align-self: center; }
 .askpanel { width: 560px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .askpanel .askpic { display: flex; align-items: center; gap: 12px; }
@@ -440,8 +443,14 @@
 .title .slab.row .pill.narrow svg.ic { width: 26px; height: 26px; }
 
 .title .slab.row .pill.stack { flex-direction: column; gap: 2px; padding: 4px; height: 76px !important; }
-.sq.mini .lb { font-size: 13px; }
+.sq.mini .lb { font-size: 15px; }
 .lamprow.two { flex-wrap: wrap; justify-content: center; }
 .hiddenpage *, .hiddenpage *::before, .hiddenpage *::after { animation-play-state: paused !important; }
 .cabinet .shelf.story { flex-wrap: wrap; }
 .fig.cropped { overflow: hidden; }
+.marks { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.followmark { position: absolute; width: 2px; border-left: 2px dashed rgba(142, 156, 230, .85); }
+.followmark b { position: absolute; left: -15px; top: -22px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 700; color: var(--indigo); background: radial-gradient(circle at 35% 30%, #fff, #BFD8F2); border: 2px solid #8E9CE6; box-shadow: 0 2px 6px rgba(21, 21, 58, .35); }
+.notepanel .closer { height: 72px; }
+.panel { background: linear-gradient(160deg, rgba(251, 250, 255, .95), rgba(233, 234, 246, .93)); }
+.overlay { background: rgba(14, 14, 43, .62); }
