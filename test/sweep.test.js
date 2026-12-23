@@ -34,7 +34,7 @@ test('armWindow books each column once, and skips ones that are long gone', () =
   assert.equal(a.through, 0);
   const b = armWindow(a.through + 1, 8, 10, 10.6, 10.6 + LOOKAHEAD_SEC, 0.5);
   assert.deepEqual(b.columns.map((c) => c.k), [1]);
-  const late = armWindow(0, 8, 10, 12, 12.2, 0.5);
+  const late = armWindow(0, 8, 10, 12, 12.3, 0.5);
   assert.deepEqual(late.columns.map((c) => c.k), [4], 'columns already past are not played late');
   assert.equal(late.through, 4);
   assert.deepEqual(armWindow(0, 2, 0, 5, 6, 0.5).columns, []);
