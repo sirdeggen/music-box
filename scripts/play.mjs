@@ -14,8 +14,11 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
     await page.waitForTimeout(pause);
   };
   const tapNext = async () => { await tapId('next'); };
+  // a button can be tapped only if it is the topmost thing at its own centre (nothing covers Continue, Begin or Free play)
+  const onTop = (id) => T(page, (i) => { const r = window.__sparkleTest.rect(i); if (!r || !r.width) return false; const e = document.elementFromPoint(r.cx, r.cy); const b = document.querySelector(`[data-test="${i}"]`); return !!e && !!b && (e === b || b.contains(e)); }, id);
   await T(page, () => window.__sparkleTest.setSpeed(6));
   await shot('title');
+  for (const id of ['begin', 'free-play', 'grownups']) assert(await onTop(id), `${id} is covered by something on the title`);
   await tapId('begin');
   for (let i = 0; i < 12 && (await state(page)).scene === 'opening'; i += 1) await tapId('skip');
   for (let i = 0; i < 40; i += 1) {
@@ -72,6 +75,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   await reload();
   const cont = await T(page, () => document.querySelector('[data-test=continue]')?.textContent || '');
   assert(cont.includes('Puzzle 1.3'), `Continue says where she was, saw "${cont}"`);
+  for (const id of ['continue', 'new-game', 'free-play']) assert(await onTop(id), `${id} is covered by something on the title with a save`);
   await T(page, () => window.__sparkleTest.setSpeed(6));
   await tapId('continue', 900);
   const after = await state(page);
