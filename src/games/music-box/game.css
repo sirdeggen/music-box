@@ -523,3 +523,6 @@
 
 /* labels keep clear of the frame: a little smaller on the 72 px squircles, and a two-word label may use two lines */
 .sq.s72 .lb { font-size: 16px; white-space: normal; text-align: center; line-height: 1.02; max-width: 62px; }
+
+/* on the bench the instruction is a pearl plaque with a rose keyline, not a blurred slab: the window behind it stays clean */
+.bench .ribbon { background: linear-gradient(180deg, #FDFCFF, #E9EAF6); -webkit-backdrop-filter: none; backdrop-filter: none; border: 2px solid rgba(227, 165, 155, .85); box-shadow: 0 8px 20px rgba(38, 37, 79, .22), inset 0 2px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .9); }
