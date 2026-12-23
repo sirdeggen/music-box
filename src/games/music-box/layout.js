@@ -153,10 +153,11 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   // On a phone Audrey peeks over the top of the ribbon; the ribbon hides her waist. Wider screens stand her whole,
   // with the puzzle's friend beside her, in the band above the ribbon.
   const aH = compact ? 100 : Math.min(262, bandH - 6);
-  const aW = compact ? 116 : (aH * 200) / 340;
-  L.audrey = compact ? box(i.left + 10, L.ribbon.y + 28 - aH, aW, aH) : box(i.left + 10, L.ribbon.y - 2 - aH, aW, aH);
-  const globeD = compact ? 90 : Math.min(170, Math.max(100, bandH - 100));
-  L.globe = { cx: width - i.right - 12 - globeD / 2 - 10, cy: bandTop + 14 + globeD / 2 + (compact ? 0 : 6), d: globeD };
+  const aW = compact ? 98 : (aH * 200) / 340;
+  // on a phone the top row is Home, Hear and Back at the left: Audrey peeks over the ribbon at the right, the globe beside her
+  L.audrey = compact ? box(width - i.right - 6 - aW, L.ribbon.y + 26 - aH, aW, aH) : box(i.left + 10, L.ribbon.y - 2 - aH, aW, aH);
+  const globeD = compact ? 62 : Math.min(170, Math.max(100, bandH - 100));
+  L.globe = compact ? { cx: -300, cy: -300, d: globeD, hidden: true } : { cx: width - i.right - 12 - globeD / 2 - 10, cy: bandTop + 14 + globeD / 2 + 6, d: globeD };
   if (spec.friend && !compact) {
     const fh = aH * 0.94;
     const fw = (fh * 200) / 340;
@@ -168,7 +169,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   L.play = L.playInRow || { key: 'play', x: width - i.right - 12 - BTN, y: Math.min(L.ribbon.y - 8 - BTN, L.globe.cy + globeD / 2 + 8), s: BTN };
   L.W = cols;
   L.tools = box(L.lamps.x, L.lamps.y, L.lamps.w, L.lamps.h);
-  L.wren = box(L.globe.cx - globeD * 0.62, L.globe.cy - globeD / 2 + globeD * 0.07 - 54, 68, 62);
+  L.wren = compact ? box(L.audrey.x - 66, L.ribbon.y - 56, 68, 62) : box(L.globe.cx - globeD * 0.62, L.globe.cy - globeD / 2 + globeD * 0.07 - 54, 68, 62);
   return finish(L, cell);
 }
 

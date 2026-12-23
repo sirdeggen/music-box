@@ -476,7 +476,7 @@ export function mountBench(ctx, params) {
     const cr = L.crank;
     crankWrap.style.cssText = `${cr.hidden ? 'display:none;' : ''}left:${cr.cx - cr.r}px;top:${cr.cy - cr.r}px;width:${cr.r * 2}px;height:${cr.r * 2}px`;
     const gd = L.globe.d;
-    globeWrap.style.cssText = `left:${L.globe.cx - gd / 2}px;top:${L.globe.cy - gd / 2}px;width:${gd}px;height:${gd * 160 / 140}px`;
+    globeWrap.style.cssText = `${L.globe.hidden ? 'display:none;' : ''}left:${L.globe.cx - gd / 2}px;top:${L.globe.cy - gd / 2}px;width:${gd}px;height:${gd * 160 / 140}px`;
     globeWrap.querySelector('svg').setAttribute('width', gd);
     globeWrap.querySelector('svg').setAttribute('height', gd * 160 / 140);
     place(wren, { x: L.wren.x, y: L.wren.y, w: L.wren.w, h: L.wren.h });

@@ -520,3 +520,6 @@
 .globewrap.spinning .turn { animation: spinSlow 6s linear infinite; }
 @keyframes figturn { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .globewrap.spinning .gspin, .globewrap.spinning .turn { animation: none !important; } }
+
+/* labels keep clear of the frame: a little smaller on the 72 px squircles, and a two-word label may use two lines */
+.sq.s72 .lb { font-size: 16px; white-space: normal; text-align: center; line-height: 1.02; max-width: 62px; }
