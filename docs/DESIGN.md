@@ -12,7 +12,7 @@ Look: **porcelain and moonlight**. Pearl, silver, periwinkle and lavender, frost
 
 ## 1. Audit: what stays, what goes, and why
 
-I built the current game (`npm run build`, preview at 1024x768 and 768x1024, screenshots of the title and the bench) and read all of `src/games/music-box/`, `src/kit/`, `src/cast.js`, `src/sound.js` and the tests. What exists: a title with five peg-style people and a wooden box, then one screen: a punched **paper roll** of 32 columns by 11 rows (352 buttons, about 56 px each), a vertical comb of brass teeth on the left, a wooden side rail (Home, Comb, Tunes, Shelf, Wind it up), and a six-slot shelf of kept rolls. There is no story, no puzzle, no goal, no voice, no hint, no Continue or New game, and no grown-ups note.
+I built the current game (`npm run build`, preview at 1024x768 and 768x1024), looked at screenshots of the title, the bench (both orientations) and the three picture screens (Comb, Tunes, Shelf), and read `src/games/music-box/` (the logic, sound, save, layout and crank files in full; `play.js`, `view.js`, `art.js` and `game.css` for their structure, events and styles), `src/kit/`, `src/cast.js`, `src/sound.js` and the test names. What exists: a title with five peg-style people and a wooden box, then one screen: a punched **paper roll** of 32 columns by 11 rows (352 buttons, about 56 px each), a vertical comb of brass teeth on the left, a wooden side rail (Home, Comb, Tunes, Shelf, Wind it up), and a six-slot shelf of kept rolls. The Comb, Tunes and Shelf screens are full-screen pickers of four wooden slabs, each with one small icon and, on Tunes, only a faint dotted preview and no printed name: large empty areas. There is no story, no puzzle, no goal, no voice, no hint, no Continue or New game, and no grown-ups note. Things worth keeping from `play.js`: the crank is a `role=slider` with arrow-key support, a wind-up button books columns on the audio clock, the screen respects `prefers-reduced-motion`, and a dev-server shortcut (`?musicbox=`) exists.
 
 ### 1.1 Against the Montessori and calm rules
 
@@ -35,7 +35,7 @@ The brief asks for **pins on a cylinder**, time left to right, pitch up and down
 **Keep and adapt** (move into the new module layout of section 9; the tests for these stay or are adapted):
 
 - `logic.js`: `pointerAngle`, `angleDelta`, `moveByAngle`, `stepsCrossed`, `positionAfter`, `columnTime`, `armWindow`, `stepSeconds`, `LOOKAHEAD_SEC` (the audio-clock scheduling that books a column ahead of the frame). They become `src/games/music-box/sweep.js` (the comb sweep) with `STEPS_PER_TURN = 8`.
-- `crank.js` (`FOLLOW`, `DRAG`, `followPosition`, `dragSpin`): the crank has real weight; unchanged.
+- `crank.js` (`FOLLOW`, `DRAG`, `followPosition`, `dragSpin`): the crank has real weight; unchanged. The crank also keeps its `role="slider"`, aria value and arrow-key handling from `play.js`.
 - `sound.js`: the synthesis helpers (`amp`, `tone`, `tick`, `noiseBuffer`, `track`, `silence`, `stopSounds`, `strikeAt`) and the `comb` and `bells` timbre tables (`marimba`, `organ`, `drum`, `wood`, `shaker` are deleted).
 - `save.js` patterns: `plain()`, field-by-field cleaning, `try/catch` around storage, key `sparkle-music-box`. The payload is replaced by v3 (section 8); the legacy payload is migrated, not thrown away.
 - `layout.js`: `cellFromLocal` / `nearestIndex` generous snapping (the gap between holes still counts, `SLOP` pixels past the edge still count); constants are rewritten for 64 px cells.
@@ -242,7 +242,7 @@ Card: **Round the Frozen Pond** / *Deep night. A frozen pond under the moon. Mis
 | 4.luke1 | luke | Tristan, I am sorry. |
 | 4.tristan4 | tristan | I know. I heard it. |
 | 4.bella3 | bella | Three of us! Three voices, one tune. |
-| 4.3.ask | narrator | Three voices, four beats apart. Every trio must sit snug. |
+| 4.3.ask | narrator | Three voices, three beats apart. Every trio must sit snug. |
 | 4.3.done | narrator | Three tunes at once, and not one rubbing. |
 | 4.3.fact | narrator | Notes sounding together make a chord. |
 | 4.gift.trio | narrator | Three friends, one box. What should go on it? |
@@ -263,7 +263,7 @@ Card: **Lantern Night** / *Midnight, in the village square. The snow has stopped
 | 5.1.ask | narrator | Put the four tunes in order. Press Hum to hear Orlo's. |
 | 5.1.done | narrator | Four small tunes made one: Au Clair de la Lune. |
 | 5.1.fact | narrator | It means, by the light of the moon. |
-| 5.bella4 | bella | Tonight the box plays the moon comb. Our round rubs on it! |
+| 5.bella4 | bella | Orlo's moon box has a round. It rubs on the moon comb! |
 | 5.2.ask | narrator | Mend the round for the moon comb. Change only a few pins. |
 | 5.2.done | narrator | Mended. A pair can sit snug on one comb and rub on another. |
 | 5.2.fact | narrator | D and A are snug. D and A flat rub. |
@@ -306,7 +306,7 @@ Not spoken, shown only: place lines, chapter card names, button words, the grown
 
 Begin, Continue, New game, Home, Next, Skip, Back, Play, Stop, Turn (the crank), Undo, Help, Hum, Sun or Moon (the one comb toggle; accessible names Sun comb and Moon comb), Slow, Walk, Quick (gears, shown with tooth counts 18, 12, 8), Pins (the dish), Follower (the dial), Give, Keep, Change, Hear it, Make it again, Stay and look, Next chapter, Free play, Play a puzzle again, Grown-ups, Sound, Voice, Longer, Shorter, Higher, Lower, Tunes, Fresh (accessible name Fresh cylinder), Start again, Keep my story, Close. Visible words on square buttons are at most 7 characters (section 6.6); pills may be longer.
 
-The **I and l** caution: Quicksand's capital I and lowercase l look alike. A capital I is used only as the pronoun (a word on its own, followed by a verb, in a character's speech, set at 24 px with `letter-spacing: 0.04em`), never in a label and never inside a made-up word. The numeral 1 is never used as a letter, and chapter numbers are written as numerals only on cards (`1`, `2`, ...) in Great Vibes.
+The **I and l** caution: Quicksand's capital I and lowercase l look alike. A capital I is used only as the pronoun (a word on its own, followed by a verb, in a character's speech, set at 24 px with `letter-spacing: 0.04em`), never in a label and never inside a made-up word. The numeral 1 is never used as a letter, and chapter numbers are written as numerals only on cards (`1`, `2`, ...) in Quicksand.
 
 #### The grown-ups note
 (small corner button on the title, and long-press on the title; a frosted panel over the title art; not spoken; 22 px Quicksand 600)
@@ -317,7 +317,7 @@ The **I and l** caution: Quicksand's capital I and lowercase l look alike. A cap
 
 **Something to do away from the screen.** Draw dots on lined paper: higher dot, higher note. Hum it back together. Then try Frère Jacques as a round: one of you starts, the other joins when the first reaches the second line.
 
-**Credits.** Tunes: Hot Cross Buns, Frère Jacques and Au Clair de la Lune are traditional and in the public domain. Fonts: Great Vibes and Quicksand, SIL Open Font Licence. Voices: `VOICE_CREDIT` from `src/sound.js` (The voices are made by a computer (Supertonic 3).). Made with love for Audrey.
+**Credits.** Tunes: Hot Cross Buns, Mary Had a Little Lamb, Twinkle Twinkle Little Star, Frère Jacques, Au Clair de la Lune and Ode to Joy (Beethoven) are traditional or in the public domain. Fonts: Great Vibes and Quicksand, SIL Open Font Licence. Voices: `VOICE_CREDIT` from `src/sound.js` (The voices are made by a computer (Supertonic 3).). Made with love for Audrey.
 
 ## 3. Core interaction, feedback, control of error, hints
 
@@ -334,7 +334,7 @@ Geometry (CSS px, all final; `layout.js` returns them from `(width, height, inse
 | Comb strip | 56 wide at the plate's left edge |
 | Plate frame | 8 px around the cells (plate height 8 x 64 + 16 = 528) |
 | `W` (columns visible) | `floor((plateWidth - 56 - 16) / CELL)`, never less than 4 (11 at 1024 landscape, 10 at 768 portrait) |
-| Largest puzzle | 10 columns, except 5.3 which has 12. When `N > W` the plate pans (section 3.6) |
+| Largest puzzle | 9 columns, except 5.3 (12). The tile puzzle 5.1 is a different screen. When `N > W` the plate pans (section 3.6) |
 | Hit rule | `cellFromLocal(x, y, CELL, 0, SLOP = 18)`: the nearest cell wins; the gap and 18 px past the edge still count |
 | Controls | Home 72; Hear 72; Play 84; Undo, Help, Hum, comb toggle, gear buttons, dish 84 (72 in the portrait control column); crank wheel 120 (handle 56); lamps 64 high, at most 5 per puzzle (grouped, section 4.1) |
 
@@ -357,7 +357,7 @@ y 28 +----------+------------------------------------------------------+
      |          |  CONTROLS: Undo  Help  Hum | comb | gears |  Play      |  y 636..720
      +----------+------------------------------------------------------+
 ```
-The **ribbon** is a frosted-glass panel 220 px wide and 192 px tall in the left column (text 24 px Quicksand 600, line height 30, at most 6 lines, 196 px of text width, about 15 characters a line); the **Hear** button (the speaker, 72 px) sits beside Home above it and repeats the current line; tapping the ribbon text repeats it too. Audrey (waist up, about 270 px tall) stands at the bottom of the left column with her hand on the crank wheel; the globe is above her. The ribbon is sized for the **longest line of the game** (65 characters, `1.1.fact`-class lines; the longest is checked by `layout.test.js` with real font metrics via the Playwright text check in section 9): if a line needs more than 6 lines at a viewport, the ribbon grows downward into the globe's space (the globe shrinks by the difference, minimum 120 px). No line is ever cut, ellipsized or scrolled.
+The **ribbon** is a frosted-glass panel 220 px wide and 192 px tall in the left column (text 24 px Quicksand 600, line height 30, at most 6 lines, 196 px of text width, about 15 characters a line); the **Hear** button (the speaker, 72 px) sits beside Home above it and repeats the current line; tapping the ribbon text repeats it too. Audrey (waist up, about 270 px tall) stands at the bottom of the left column with her hand on the crank wheel; the globe is above her. The ribbon is sized for the **longest line of the game** (`2.3.done`, 74 characters; every line is checked with real font metrics by the Playwright text check in section 9.3): if a line needs more than 6 lines at a viewport, the ribbon grows downward into the globe's space (the globe shrinks by the difference, minimum 120 px). No line is ever cut, ellipsized or scrolled.
 
 **The contract.** Everything she touches obeys these rules: it responds on pointer down within one frame, it is at least 64 px, it can be undone, it never takes anything away, drag and tap-tap both work, and a second finger can turn the crank while the first rests on Play.
 
@@ -379,7 +379,7 @@ The **comb sweeps across the unrolled plate** (the same thing as the cylinder tu
 - **Play** (the spring motor; 84 px; the main action): the comb sweeps at the gear's tempo (`slow` 750 ms, `walk` 500 ms, `quick` 333 ms per column; the ratio is the true gear ratio 12 : 18, 12 : 12, 12 : 8). Columns are booked ahead on the audio clock with `armWindow` and `LOOKAHEAD_SEC = 0.18` (kept). One press plays **one lap** and stops (two laps when a follower comb is set). Pressing it while it plays stops it (the same button, label **Stop**). Pins can be edited while it plays; the scheduler reads the current plate.
 - **Follower comb** (rounds, from 4.1): a second silver reading bar with bells timbre that plays the **same pins `d` columns later**. It enters the plate from the left after `d` beats (it waits in the wings) and, because the cylinder is cyclic, it plays the tail of the roll at the start of lap two. A round puzzle is heard over two laps: lap one (the follower enters), lap two (both voices all the way through). With 3 voices the second follower is the same bar a second time at `2d`.
 - **Hum** (84 px; puzzles 1.4 and 5.1, and any puzzle with a `hum`): plays the target phrase on the bells timbre; the comb does not move. Always available again, never counted.
-- **Heard flag**: `heard` is true once a full pass has played **after the last change** to pins, comb, gear or follower. A puzzle is solved only when all lamps are lit and `heard` is true, so she always hears her own tune before it counts (`sys.play.first` is shown the first time the lamps are all lit and she has not played).
+- **Two flags, two names.** `heard` (a boolean) is true once a full pass has played **after the last change** to pins, comb, gear or follower; any change sets it false. `played` (`{ sun, moon }`) is **sticky for the puzzle**: it records on which combs a full pass has ever been played, and no change resets it; only the rule `heardBoth` (2.3) reads it. A puzzle is solved only when every lamp is lit **and** `heard` is true, so she always hears her own tune, with the final settings, before it counts (`sys.play.first` is shown the first time all lamps are lit and she has not played). When the save is validated (section 8) `played` is taken as complete and `heard` as true: only the pins, comb, gear, follower and order are checked.
 
 ### 3.4 What the machine shows (control of error), by puzzle type
 
@@ -415,7 +415,7 @@ If `N > W` the plate shows `W` columns and the view can move in four ways: (1) i
 
 ### 3.7 Puzzle types that are not a plate
 
-- **Gear puzzle (2.1)**: the plate shows Orlo's inked tune; the gear tray (three gears: 18, 12, 8 teeth) is the whole task. Dropping or tapping a gear swaps it onto the output shaft (animation 600 ms: the gear rolls to the shaft and meshes with the 12-tooth driver). The gear train picture turns in step with the tempo. **Play** shows the speed.
+- **Gear puzzle (2.1)**: the plate shows Orlo's inked tune (Mary Had a Little Lamb, first line); the gear tray (three gears: 18, 12, 8 teeth) is the whole task. **Until 2.1 is solved the gear buttons show only the gear drawing and its tooth count (18, 12, 8), never the words Slow, Walk or Quick**; the words appear once the puzzle is solved, so the labels do not give the answer away. Dropping or tapping a gear swaps it onto the output shaft (animation 600 ms: the gear rolls to the shaft and meshes with the 12-tooth driver). The gear train picture turns in step with the tempo. **Play** shows the speed.
 - **Comb puzzle (2.3)**: the plate shows Orlo's inked Frère Jacques phrase; one **comb toggle** (84 px, it shows the comb that is on: sun disc with the label *Sun comb*, or crescent with *Moon comb*; a tap flips it); the **Both combs** lamp fills when she has *played* a full pass on each comb.
 - **Follower dial (4.1)**: the preset is Hot Cross Buns (inked). The follower comb sits on its brass rail; she drags it or taps a notch (notches 1 to 7). Threads show snug and slack; Play does two laps.
 - **Tile puzzle (5.1)**: four glass tiles, each a mini plate (4 columns x 8 rows, 24 px cells) with the portrait of the friend who gave it (Mia, Hugh, Olivia, Bella), lie in a tray. Four slots lie on a long brass cylinder drawing across the lower screen. Tap a tile (it plays itself and lifts), then tap a slot; or drag it. Tapping a placed tile returns it to the tray; dropping onto an occupied slot swaps. **Hum** plays Orlo's tune in the bells timbre. Solved when the order matches and a full pass of the four slots was heard. Tile data is in the puzzle data (appendix A).
@@ -438,7 +438,7 @@ If `N > W` the plate shows `W` columns and the view can move in four ways: (1) i
 
 ### 4.1 The rules, the lamps and the shared model
 
-**Board model.** `pins`: an array of `N` values, each `null` (a rest) or a row `0..7`. Rows are C4 D4 E4 F4 G4 A4 B4 C5 on the **sun comb**; the **moon comb** lowers rows 2, 5 and 6 (E, A, B) by a semitone (E flat, A flat, B flat). Semitones above C4: sun `0,2,4,5,7,9,11,12`, moon `0,2,3,5,7,8,10,12`. Frequencies (Hz): C4 261.63, D4 293.66, E4 329.63, F4 349.23, G4 392.00, A4 440.00, B4 493.88, C5 523.25; E flat 311.13, A flat 415.30, B flat 466.16. Besides the pins a puzzle state holds `comb` (`sun`|`moon`), `gear` (`slow`|`walk`|`quick`: driven teeth 18, 12, 8; 750, 500, 333 ms per column), `follow` (0 off, else the follower's delay in columns), `heard` (`{ sun, moon }`) and `order` (tile ids, puzzle 5.1).
+**Board model.** `pins`: an array of `N` values, each `null` (a rest) or a row `0..7`. Rows are C4 D4 E4 F4 G4 A4 B4 C5 on the **sun comb**; the **moon comb** lowers rows 2, 5 and 6 (E, A, B) by a semitone (E flat, A flat, B flat). Semitones above C4: sun `0,2,4,5,7,9,11,12`, moon `0,2,3,5,7,8,10,12`. Frequencies (Hz): C4 261.63, D4 293.66, E4 329.63, F4 349.23, G4 392.00, A4 440.00, B4 493.88, C5 523.25; E flat 311.13, A flat 415.30, B flat 466.16. Besides the pins a puzzle state holds `comb` (`sun`|`moon`), `gear` (`slow`|`walk`|`quick`: driven teeth 18, 12, 8; 750, 500, 333 ms per column), `follow` (0 off, else the follower's delay in columns), `played` (`{ sun, moon }`, sticky: on which combs a full pass has been played) and `order` (tile ids, puzzle 5.1); the separate game flag `heard` (a full pass since the last change) is not an input to any rule.
 
 **Snug.** Two notes **sit snug** when their distance in semitones, with octaves folded away, is 0, 3, 4, 7, 8 or 9 (unison and octave, minor and major third, fifth, minor and major sixth). Anything else (seconds, fourths, tritone, sevenths) **rubs**. The game says it exactly like that and never calls a fourth bad: it says "snug" and "rub" and the fact line says "Thirds, fifths and sixths sit snug. Neighbours rub."
 
@@ -504,7 +504,7 @@ If `N > W` the plate shows `W` columns and the view can move in four ways: (1) i
 | 4.2 | Two Parts | tristan | 8 | Write a tune that can sing with itself: pairs four beats apart must sit snug. | 7 | follower-fixed | Every beat, Snug, A real tune | 44,498 |
 | 4.3 | Three Together | bella | 9 | Three voices: every column holds a chord of three tunes, and all three pairs must sit snug. | 8 | follower-fixed | Every beat, All snug, A real tune | 191 |
 | 5.1 | Orlo's Hum | orlo | 16 | A tune is built of phrases; the ear knows which one comes first and which is home. | 7 | tiles hum | Hum | 1 |
-| 5.2 | Mend the Round | bella | 9 | Whether two notes sit snug depends on the real notes: D and A are snug on the sun comb but rub on the moon comb. | 9 | combs follower-fixed | Moon comb, All snug, Keep most, A real tune | 1 |
+| 5.2 | Mend the Round | bella | 9 | Whether two notes sit snug depends on the real notes: D and A are snug on the sun comb but rub on the moon comb. | 9 | combs follower-fixed | Every beat, Moon comb, All snug, Keep most, A real tune | 1 |
 | 5.3 | Thank You | orlo | 12 | A thank-you in form: A, A, B, A, where B is A turned upside down, and the last A brings you home. | 10 | gears mirror | Every beat, A A B A, Mirror, Ends home, 4 different | 480 |
 
 **Controls column.** `plate` alone is the plate with its crank and Play. `gears`: the three-gear tray (18, 12, 8). `combs`: the comb toggle. `hum`: the Hum button. `mirror`: the glass pane between the phrases. `follower`: the second comb on its rail with a draggable dial (notches 1 to N-1). `follower-fixed`: the second comb is fixed at the delay shown (4 or 3) and cannot be moved. `tiles`: the tile tray and four slots. The crank, Undo, Help and the dish are always there.
@@ -853,8 +853,8 @@ C   o . . . . . . . .
 - **New idea:** Whether two notes sit snug depends on the real notes: D and A are snug on the sun comb but rub on the moon comb.
 - **N:** 9. **Comb:** choose (starts on sun). **Gear:** walk. **Follower:** 3, 3 voices.
 - **Preset pins:** 0:D(r1) 1:E(r2) 2:F(r3) 3:D(r1) 4:E(r2) 5:F(r3) 6:A(r5) 7:C(r7) 8:A(r5)
-- **Lamps:** Moon comb (moon); All snug (snug3); Keep most (keeps6); A real tune (noRepeat + distinct4 + smooth2)
-- **Rules (the engine's checks):** `moon` = {"k":"comb","is":"moon"}; `snug3` = {"k":"round","voices":3,"d":3}; `keeps6` = {"k":"keeps","min":6,"preset":"[preset]"}; `noRepeat` = {"k":"noRepeat"}; `distinct4` = {"k":"distinct","min":4}; `smooth2` = {"k":"smooth","max":2}
+- **Lamps:** Every beat (filled); Moon comb (moon); All snug (snug3); Keep most (keeps6); A real tune (noRepeat + distinct4 + smooth2)
+- **Rules (the engine's checks):** `filled` = {"k":"filled"}; `moon` = {"k":"comb","is":"moon"}; `snug3` = {"k":"round","voices":3,"d":3}; `keeps6` = {"k":"keeps","min":6,"preset":"[preset]"}; `noRepeat` = {"k":"noRepeat"}; `distinct4` = {"k":"distinct","min":4}; `smooth2` = {"k":"smooth","max":2}
 - **Stored solution:** 0:D(r1) 1:Eb(r2) 2:F(r3) 3:D(r1) 4:Eb(r2) 5:F(r3) 6:D(r1) 7:C(r0) 8:D(r1), comb moon
 - **Hints:** 1 "Flip the comb. Which threads go slack?"  2 "The slack threads join D and A flat."  3 "Watch. Wren mends the last phrase."
 
@@ -957,24 +957,27 @@ Available from the first minute (title button **Free play**, and from every rest
 - **Poly pins**: a hole can hold up to three pins per column (chords). Tap an empty hole to add; tap a pin to lift it.
 - **Twelve rows, eight shown**: the free comb has 12 teeth (C4 up to G5, diatonic: C D E F G A B C D E F G). **Higher** and **Lower** (84 px) slide the window by 2 rows (offsets 0, 2, 4). Old saves need the high notes.
 - **Length**: **Shorter** and **Longer** step the cylinder through 8, 16, 24, 32 columns (never losing pins: shortening keeps the removed columns in memory for the session so Longer brings them back).
-- **Tools appear when she has found them** (never greyed out, never shown early): **Sun comb** from the start; **Moon comb** once she has played puzzle 2.3 (or finished it); **gears** once she has done 2.1; **Follower** once she has done 4.1 (the dial runs 0 to N-1, 0 is off; a second press on the dial's end adds the second follower at 2d once she has done 4.3). No tool ever appears locked.
-- **Tunes** (84 px): a drawer with five old tunes, drawn as five big pearl discs with their names (Hot Cross Buns, Twinkle Twinkle, Frère Jacques, Au Clair de la Lune, Ode to Joy). Choosing one loads it on the plate (it replaces the current plate, which Undo brings back and which is also kept as `lastDraft`). Data below.
-- **Keep** (84 px): asks for a figurine (the free shelf's eight, plus any story figurine she has seen on a gift tray) and puts the box on *my shelf*. If the shelf is full the box card of the oldest free box slides in with the words of `sys.shelfFull`; tapping one brings that box to the bench and the new one takes its slot. Nothing is destroyed: the replaced box returns to the bench.
+- **Tools appear when she has found them** (never greyed out, never shown early): the **Sun** comb from the start; the **Moon** comb (the same toggle gains its second state) once she has reached puzzle 2.3; **Gear** (one button that cycles slow, walk, quick, showing the tooth count 18, 12, 8) once she has solved 2.1; **Chase** (the follower comb; it cycles off, 2, 3, 4, 6, 8 beats behind, with the number as a badge) once she has solved 4.1; **Voices** (2 or 3) once she has solved 4.3. No tool ever appears locked.
+- **Tunes** (72 px): a drawer with six old tunes, drawn as six big pearl discs with their names (Hot Cross Buns, Mary Had a Little Lamb, Twinkle Twinkle, Frère Jacques, Au Clair de la Lune, Ode to Joy). Choosing one loads it on the plate (it replaces the current plate, which Undo brings back and which is also kept as `lastDraft`). Data below.
+- **Keep** (72 px): asks for a figurine (the free shelf's eight, plus any story figurine she has seen on a gift tray) and puts the box on *my shelf*. If the shelf is full the box card of the oldest free box slides in with the words of `sys.shelfFull`; tapping one brings that box to the bench and the new one takes its slot. Nothing is destroyed: the replaced box returns to the bench.
 - **Fresh** (accessible name Fresh cylinder): empties the plate; the old plate becomes `lastDraft` and Undo restores it.
 - **Autosave** after every action; the bench always reopens exactly as left.
 - No hint, no lamps, no goal; the globe's figurine is the last figurine she chose.
+
+**Free play layout.** The lamp row is replaced by a **tools row** of 72 px squircles: Tunes, Keep, Fresh, Shorter, Longer, Higher, Lower and (when found) Voices. The bottom row (landscape) or the control column (portrait) holds the dish, Undo, the comb toggle, Gear and Chase (72 px each) and Play (84). Landscape 1024 x 768: tools row y 28 to 100, plate y 104 to 632, bottom row y 640 to 724; portrait: the tools row takes the lamp row's place (y 380 to 452) and the control column (dish, Undo, comb, Gear, Chase) sits at the plate's right as in 6.4. The plate never loses rows.
 
 **Free tunes** (all traditional, public domain; rows are diatonic from C4, so every note is true: checked note for note by `test/tunes.test.js`):
 
 | Tune | N | Pins (column:row, rest = empty) |
 |---|---|---|
 | Hot Cross Buns | 24 | `0:2 1:1 2:0 4:2 5:1 6:0 8:0 9:0 10:0 11:0 12:1 13:1 14:1 15:1 16:2 17:1 18:0` |
+| Mary Had a Little Lamb | 32 | `0:2 1:1 2:0 3:1 4:2 5:2 6:2 8:1 9:1 10:1 12:2 13:4 14:4 16:2 17:1 18:0 19:1 20:2 21:2 22:2 23:2 24:1 25:1 26:2 27:1 28:0` |
 | Twinkle Twinkle | 16 | `0:0 1:0 2:4 3:4 4:5 5:5 6:4 8:3 9:3 10:2 11:2 12:1 13:1 14:0` |
 | Frère Jacques | 16 | `0:0 1:1 2:2 3:0 4:0 5:1 6:2 7:0 8:2 9:3 10:4 12:2 13:3 14:4` |
 | Au Clair de la Lune | 16 | `0:0 1:0 2:0 3:1 4:2 6:1 8:0 9:2 10:1 11:1 12:0` |
 | Ode to Joy | 16 | `0:2 1:2 2:3 3:4 4:4 5:3 6:2 7:1 8:0 9:0 10:1 11:2 12:2 13:1 14:1` |
 
-The same tunes in letters, to be checked by eye: Hot Cross Buns E D C - E D C - C C C C D D D D E D C; Twinkle C C G G A A G - F F E E D D C; Frère Jacques C D E C, C D E C, E F G -, E F G -; Au Clair C C C D E - D - C E D D C; Ode to Joy E E F G G F E D C C D E E D D.
+The same tunes in letters, to be checked by eye: Hot Cross Buns E D C - E D C - C C C C D D D D E D C; Mary Had a Little Lamb E D C D E E E - D D D - E G G - E D C D E E E E D D E D C; Twinkle C C G G A A G - F F E E D D C; Frère Jacques C D E C, C D E C, E F G -, E F G -; Au Clair C C C D E - D - C E D D C; Ode to Joy E E F G G F E D C C D E E D D.
 
 ### 5.4 The flow (screen map)
 
@@ -1047,7 +1050,7 @@ Licences: copy each package's `LICENSE` to `public/fonts/OFL-Great-Vibes.txt` an
 | Style | Font | Size (px) | Colour |
 |---|---|---|---|
 | Title "Music Box" | Great Vibes 400 | 128 landscape, 104 portrait | frost lettering, section 6.4 |
-| Chapter card name | Great Vibes 400 | 72 | Moon white with Indigo 3 px shadow |
+| Chapter card name | Quicksand 700 | 56, letter-spacing 0.02em | Moon white with Indigo 3 px shadow |
 | Chapter number on card | Quicksand 700 | 28, letter-spacing 0.2em | Lavender |
 | Ribbon line | Quicksand 600 | 24 (28 on beat scenes) | Midnight `#15153A` on frosted glass |
 | Place line (cards) | Quicksand 600 | 22 italic is not used: upright | Frost |
@@ -1102,7 +1105,7 @@ All sizes are for 1024 x 768 (landscape) and 768 x 1024 (portrait); scale by `mi
 
 **Opening panels P1 to P3** (full-bleed, 16:9 crop in landscape, 4:5 in portrait, same art re-cropped): P1 the clock shop in the lane at dusk (the attic window lit, a tiny Orlo shape closing the door with a scarf: shown only as a silhouette leaving down the lane, back to us); P2 the bench close up: the iron key on a velvet-grey cloth, the folded note with Orlo's handwriting (Great Vibes is not used: the handwriting is a drawn script path, 6 lines), Orlo's long coat on a peg, Audrey's hands taking the key; P3 the open box on the bench with Wren waking (eyes open, wing unfolding), Audrey leaning in, 340 px tall at the left. **Next** (84) lower right, **Skip** (72) top right (never the same corner as Home). Cross-fade between panels is the frost wipe (6.8).
 
-**Chapter card**: a Pearl porcelain plaque (R1 + craquelure), 620 x 300, centred on the chapter's place illustration (dimmed 35 percent): chapter number (Quicksand 700, Lavender), the name in Great Vibes 72, then the place line in Quicksand 600 22 px. Light: the place's own. The card frosts in (breath on glass reveal, left to right, 900 ms) and **Next** (84) appears under it after 1.2 s.
+**Chapter card**: a Pearl porcelain plaque (R1 + craquelure), 620 x 300, centred on the chapter's place illustration (dimmed 35 percent): chapter number (Quicksand 700, Lavender), the name in Quicksand 700 56, then the place line in Quicksand 600 22 px. Light: the place's own. The card frosts in (breath on glass reveal, left to right, 900 ms) and **Next** (84) appears under it after 1.2 s.
 
 **Beat scenes** (arrival and dialogue; five places). Foreground, middle, background per place; Audrey lower left (about 30 percent height), the friend lower right (about 40 percent height), ribbon along the bottom.
 1. **Attic workshop** (dusk): back wall of Dusk violet panelling lit by the round window (Champagne band at the bottom of the sky, Periwinkle above); middle: shelves of unfinished boxes, hanging gears, Orlo's coat, a Lamp desk lamp; foreground: the bench. Light: window left, Lamp lower right. Atmosphere: dust motes, snow outside.
@@ -1121,9 +1124,9 @@ All sizes are for 1024 x 768 (landscape) and 768 x 1024 (portrait); scale by `mi
 
 **Cabinet and resting scene**: the cabinet fills 90 percent of the width and 78 percent of the height, centred: Pearl porcelain frame with craquelure, two glass doors swung open to the sides (frost-glass, 30 percent opaque), three shelves with a rose-gold rail each, the interior backed by the place's colours as a soft gradient with a window glow; the story boxes on the top shelf, free cradles on the lower two, Orlo's drawer at the base. Behind: the place's wall (blurred 8 px). The three buttons stand in a row on a frosted shelf under the cabinet (each 84 x 84 plus label; 220 px apart). Audrey at the lower left corner, 30 percent height, glad, looking at the new box; Wren on the cabinet's top edge. Portrait: shelves stacked, the three buttons in a row at the bottom, Audrey at the lower left.
 
-**Free play bench**: as the puzzle bench with no lamp row; the left column's ribbon shows the line once and then shows the current tune's name; the globe holds the last figurine; the controls row has Undo, Tunes, Keep, Fresh cylinder, Shorter, Longer, Higher, Lower, comb and gears when found, Play, and the dish; if the row would run out of width it becomes two rows (never smaller targets) and the plate area shrinks by 84 px.
+**Free play bench**: the puzzle bench with a tools row where the lamps were (layout in section 5.3); the left column's ribbon shows the line once and then the current tune's name; the globe holds the last figurine. Controls never shrink below 72 px and the plate never loses rows.
 
-**Ending**: the square at midnight, wide, the camera slowly pulling back (a 14 s scale from 1.0 to 0.82 on the illustration layer) over Mia dancing (she is a small figure but 120 px tall), Hugh with chin up, Olivia counting on her fingers, Luke and Tristan side by side, Bella singing, Mommy and Daddy among the villagers, Orlo with the box held to his ear. Then the cabinet, lit, with the card "The cabinet stays open." in Great Vibes 72.
+**Ending**: the square at midnight, wide, the camera slowly pulling back (a 14 s scale from 1.0 to 0.82 on the illustration layer) over Mia dancing (she is a small figure but 120 px tall), Hugh with chin up, Olivia counting on her fingers, Luke and Tristan side by side, Bella singing, Mommy and Daddy among the villagers, Orlo with the box held to his ear. Then the cabinet, lit, with the card "The cabinet stays open." in Quicksand 700 44.
 
 **Grown-ups note**: a frosted glass panel (620 x 560 landscape, full width minus 48 portrait) over the dimmed title art, a **Close** button (84) at its bottom; the text 22 px; the credits at the foot in 17 px. **New game ask**: a frosted panel with a picture (a closed storybook with a snowflake, beside Wren asleep), the line `sys.newGameAsk` (spoken and shown) and two 84 px buttons, **Start again** and **Keep my story**.
 
@@ -1153,7 +1156,7 @@ Faces: the eyes lead; **glad** raises the cheeks and curves the eyes; **thinking
 ### 6.6 Buttons and frames
 
 - **Glass squircle button** (Home, Hear, Undo, Help, Hum, Comb, Pins (the dish), the gears, Close, Tunes, Keep, Fresh, Shorter, Longer, Higher, Lower, Skip, Next, Back, Give; 72 or 84 px square, corner radius 28): R3 glass with a Pearl porcelain rim (4 px) and a Rose gold hairline; the icon (36 px line icon in Indigo, 2.5 px strokes, round caps; drawn in code, no icon font) in the upper part; the word below it **inside the button** in 17 px Quicksand 700, never more than **7 characters** (so at most about 67 px, inside the 76 px of clear width); longer words are shortened for the visible label and kept whole for the accessible name (the comb toggle shows *Sun* or *Moon*, accessible name *Sun comb* or *Moon comb*; the dish shows *Pins*). Pressed: the button sinks 3 px and its shadow tightens; focus: a Periwinkle 3 px outer ring. A control that cannot act is not drawn (never greyed). **Home** is always the same 72 px squircle at the top-left corner (x 12, y 12 plus the safe top inset).
-- **Pill button** (Begin, Continue, New game, Free play, Give, Next, Stay and look, Next chapter, Play a puzzle again, Start again, Keep my story; 84 high, at least 200 wide): R3 glass capsule, Rose gold hairline, the icon at the left (36 px) and the label (19 px Quicksand 700, Indigo) at the right, padding 24 px at the ends; the primary pill has a Lamp-tinted inner glow instead of a different colour. Label text is measured: the pill is `max(200, textWidth + 36 + 24 * 3)` wide.
+- **Pill button** (Begin, Continue, New game, Free play, Give, Next, Stay and look, Next chapter, Play a puzzle again, Start again, Keep my story; 84 high for primary pills and 72 for secondary ones, at least 200 wide): R3 glass capsule, Rose gold hairline, the icon at the left (36 px) and the label (19 px Quicksand 700, Indigo) at the right, padding 24 px at the ends; the primary pill has a Lamp-tinted inner glow instead of a different colour. Label text is measured: the pill is `max(200, textWidth + 36 + 24 * 3)` wide.
 - **Lamps** (tags): 150 x 64 R3 glass, corner radius 32, the bead at the left (28 px), 1 or 2 words (17 px), progress beads under the word (4 px dots).
 - **Frames**: Pearl porcelain with craquelure (plate frame, cabinet, chapter card, box card) and R4 rivets at corners.
 - **Ribbon**: R3 glass panel, corner radius 24, the speaker as a separate 72 px bead at its top (section 3.1).
@@ -1255,7 +1258,7 @@ Build the title, a puzzle bench and the cabinet first as flat layouts; screensho
     "tiles": ["a", "b"], "mended": false, "done": false
   },
   "work": { "puzzle": "2.2", "pins": [0,4,2,null,3,7,null,null], "comb": "sun", "gear": "quick", "follow": 0,
-            "heard": { "sun": false, "moon": false }, "order": [], "view": 0 },
+            "heard": false, "played": { "sun": false, "moon": false }, "order": [], "view": 0 },
   "free": { "n": 16, "pins": [[0],[2],[4]], "comb": "sun", "gear": "walk", "follow": 0, "voices": 2, "rowOffset": 0, "tone": "comb", "figurine": "sun" },
   "lastDraft": null,
   "boxes": [ { "id": "box-1", "figurine": "sun", "n": 16, "pins": [[0],[2]], "comb": "sun", "gear": "walk", "follow": 0, "voices": 2, "tone": "comb" } ],
@@ -1264,7 +1267,7 @@ Build the title, a puzzle bench and the cabinet first as flat layouts; screensho
 }
 ```
 
-Field rules (every one is cleaned by whitelist; nothing is spread from input): `story.scene` one of `opening, card, beat, puzzle, gift, rest, ending`; `chapter` integer 1 to 5; `beat` integer 0 to 99; `puzzle` a known id or null; `solved` is kept only for known ids whose stored state passes `solved(puzzle, state)` in `rules.js` (a corrupt or edited solution is dropped, so the cabinet and later chapters can never be unlocked by junk); `gifts` keys from `mia, hugh, olivia, luke, trio` with values among that gift's three figurine ids; `tiles` a subset of `a b c d`; `work` only if its puzzle is the current one or an unsolved reachable one, with `pins` of length `N` and rows 0 to 7 or null; `free` and `boxes` pins are arrays (length `n`) of up to three sorted distinct rows 0 to 11; `n` one of 8, 16, 24, 32; `follow` 0 to `n - 1`; `rowOffset` 0, 2 or 4; `tone` `comb` or `bells`; `figurine` one of the 8 free figurines or a given story figurine; `boxes` at most 8, ids unique and of the form `box-<n>`; `nextBox` an integer 1 to 99 999.
+Field rules (every one is cleaned by whitelist; nothing is spread from input): `story.scene` one of `opening, card, beat, puzzle, gift, rest, ending`; `chapter` integer 1 to 5; `beat` integer 0 to 99; `puzzle` a known id or null; `solved` is kept only for known ids whose stored state passes `solved(puzzle, state)` in `rules.js` with `played` taken as `{ sun: true, moon: true }` and `heard` as true (so 2.3 survives a reload; a corrupt or edited solution is dropped, so the cabinet and later chapters can never be unlocked by junk); `gifts` keys from `mia, hugh, olivia, luke, trio` with values among that gift's three figurine ids; `tiles` a subset of `a b c d`; `work` only if its puzzle is the current one or an unsolved reachable one, with `pins` of length `N` and rows 0 to 7 or null; `free` and `boxes` pins are arrays (length `n`) of up to three sorted distinct rows 0 to 11; `n` one of 8, 16, 24, 32; `follow` 0 to `n - 1`; `rowOffset` 0, 2 or 4; `tone` `comb` or `bells`; `figurine` one of the 8 free figurines or a given story figurine; `boxes` at most 8, ids unique and of the form `box-<n>`; `nextBox` an integer 1 to 99 999.
 
 **`parseSave(raw)`** never throws: it accepts a string or object; invalid JSON, a non-object, an array, `null` or anything else returns a fresh save; unknown keys are ignored (`__proto__`, `constructor`, `prototype` are never read); numbers are coerced with `Number`, checked with `Number.isInteger`, and clamped. The gate's two junk payloads (`{"v":99,"x":[1,` and `{"v":2,"chapter":"zz","done":7,"progress":null}`) both return a fresh save and the game opens on the title with **Begin**. **`loadSession`** wraps `localStorage.getItem` in `try/catch`; **`saveSession`** wraps `setItem` (a private browser or a blocked store makes it a no-op, the game plays on). Writes are debounced 150 ms and flushed on `pagehide` and `visibilitychange`.
 
@@ -1282,10 +1285,11 @@ Field rules (every one is cleaned by whitelist; nothing is spread from input): `
 | 7 | G5 | 11 | G5 |
 | 8, 9, 10 | drum, woodblock, shaker | dropped | the new box has no percussion |
 
+- A column that held more than three pitched holes keeps **three**: the highest (the tune) and the two lowest; the rest are dropped.
 - `draft` becomes `free` with `n: 32`, `comb: 'sun'`, `gear: 'walk'`, `follow: 0`, `voices: 2`, `rowOffset: 0`; its old `comb` id becomes `tone` (`bells` stays `bells`; `comb`, `marimba` and `organ` become `comb`). `position` is dropped. A draft with no pins is replaced by the default free draft.
 - each old `rolls[i]` (at most the first 8) becomes `boxes[i]` with `id: 'box-' + (i + 1)` (the old id is dropped), `figurine: stamp` (the old stamps `sun, moon, bird, leaf, house, boat, star, flower` are exactly the eight free figurines), `n: 32`, the same mapped pins, `tone` as above, `comb 'sun'`, `gear 'walk'`, `follow 0`, `voices 2`. A roll whose stamp is unknown is dropped.
 - `nextBox` = number of boxes + 1.
-- `story` is fresh (`began: false`), so the title shows **Begin** and **Free play**; the migrated creations are on *my shelf* and on the bench. Nothing the child made is lost except the drum, woodblock and shaker holes, which the new machine cannot play; this is stated in the commit message that adds the migration.
+- `story` is fresh (`began: false`), so the title shows **Begin** and **Free play**; the migrated creations are on *my shelf* and on the bench. Nothing the child made is lost except the drum, woodblock and shaker holes, which the new machine cannot play, any pitched hole beyond the third in a column, and the old crank position; this is stated in the commit message that adds the migration.
 
 **New game**: sets `story` and `work` to fresh, keeps `free`, `lastDraft`, `boxes`, `nextBox` and `settings` (her own boxes stay, as `sys.newGameAsk` says). **Continue resolution** (`resolveContinue(save)`): `work` present and unsolved gives scene `puzzle` (label *Puzzle 2.2*); else `story.scene` and `chapter` (label *Chapter 2: Snow at the Window*); `story.done` gives `ending`; no story progress gives **Begin**.
 
@@ -1326,7 +1330,7 @@ Installed by `mount()`, removed by `destroy()`. It reads state and returns scree
 
 | Member | Returns / does |
 |---|---|
-| `state()` | `{ scene, chapter, beat, puzzle, n, pins, comb, gear, follow, heard, order, lamps: [{ tag, ok, have, need }], ready, solved: [ids], hasStory, hasSave, view, W, playing, voice, sound, boxes: n }` |
+| `state()` | `{ scene, chapter, beat, puzzle, n, pins, comb, gear, follow, heard, played, order, lamps: [{ tag, ok, have, need }], ready, solved: [ids], hasStory, hasSave, view, W, playing, voice, sound, boxes: n }` |
 | `solution()` | the stored solution of the current puzzle: `{ pins, comb, gear, follow, order }` |
 | `steps()` | the ordered list of actions that takes the **current** state to the stored solution, each with **client coordinates** of its target centre: `{ type: 'pin', col, row, x, y }`, `{ type: 'comb', x, y }`, `{ type: 'gear', gear, x, y }`, `{ type: 'follow', notch, x, y }`, `{ type: 'tile', id, slot, from: { x, y }, to: { x, y } }`, `{ type: 'play', x, y }`. A `pin` step may first scroll the plate (`view`) so its cell is visible |
 | `cellXY(col, row)` | the cell centre in client coordinates, or `null` if not visible |
@@ -1397,6 +1401,12 @@ const lastStep = (s, [a, b]) => { const r = slice(s, [a, b]).filter((x) => x !==
 const steps = (rows) => rows.slice(1).map((r, i) => r - rows[i]);
 const mod = (n, m) => ((n % m) + m) % m;
 
+/**
+ * State shape: { pins, comb, gear, follow, played: { sun, moon }, order }.
+ * `played` is sticky per puzzle (a full pass was played on that comb at least once); the separate flag
+ * `heard` (a full pass since the last change) is a game flag, not a rule input: a puzzle is solved when
+ * every rule holds AND heard is true.
+ */
 /** One rule. Returns { ok, have, need } where have/need make the lamp's progress dots. */
 export function test(rule, s) {
   const N = s.pins.length;
@@ -1408,7 +1418,7 @@ export function test(rule, s) {
     }
     case 'gear': return { ok: s.gear === rule.is, have: s.gear === rule.is ? 1 : 0, need: 1 };
     case 'comb': return { ok: s.comb === rule.is, have: s.comb === rule.is ? 1 : 0, need: 1 };
-    case 'heardBoth': { const h = (s.heard?.sun ? 1 : 0) + (s.heard?.moon ? 1 : 0); return { ok: h === 2, have: h, need: 2 }; }
+    case 'heardBoth': { const h = (s.played?.sun ? 1 : 0) + (s.played?.moon ? 1 : 0); return { ok: h === 2, have: h, need: 2 }; }
     case 'notes': { const n = pinsOf(s).filter((p) => p.col >= (rule.from ?? 0) && p.col < (rule.to ?? N)).length; return { ok: n >= rule.min, have: Math.min(n, rule.min), need: rule.min }; }
     case 'leaps': { const n = steps(rowsOf(s)).filter((d) => Math.abs(d) >= (rule.size ?? 3)).length; return { ok: n >= rule.min, have: Math.min(n, rule.min), need: rule.min }; }
     case 'smooth': { const bad = steps(rowsOf(s)).filter((d) => Math.abs(d) > rule.max).length; return { ok: bad === 0, have: bad === 0 ? 1 : 0, need: 1 }; }
@@ -1489,7 +1499,7 @@ export const PUZZLES = [
   { id: '2.3', ch: 2, n: 8, friend: 'hugh', idea: 'The moon comb lowers three teeth, and the same pins sound softer, like dusk.', d: 4, comb: 'choose', gear: 'choose', follow: 0,
     preset: [0, 1, 2, 0, 0, 1, 2, 0], locked: true,
     rules: [{ k: 'heardBoth', tag: 'bothCombs' }, { k: 'comb', is: 'moon', tag: 'moon' }, { k: 'gear', is: 'slow', tag: 'slow' }],
-    solution: { pins: [0, 1, 2, 0, 0, 1, 2, 0], comb: 'moon', gear: 'slow', heard: { sun: true, moon: true } } },
+    solution: { pins: [0, 1, 2, 0, 0, 1, 2, 0], comb: 'moon', gear: 'slow', played: { sun: true, moon: true } } },
   { id: '2.4', ch: 2, n: 8, friend: 'hugh', idea: 'A feeling is made of several things at once: speed, comb, steps, and where it settles.', d: 5, comb: 'choose', gear: 'choose', follow: 0, hidden: true,
     preset: [_, _, _, _, _, _, _, _],
     rules: [{ k: 'comb', is: 'moon', tag: 'moon' }, { k: 'gear', is: 'slow', tag: 'slow' }, { k: 'smooth', max: 2, tag: 'smooth' }, { k: 'notes', min: 5, tag: 'notes5' }, { k: 'distinct', min: 3, tag: 'distinct3' }, { k: 'noRepeat', tag: 'noRepeat' }, { k: 'endsHome', tag: 'home' }],
@@ -1532,7 +1542,7 @@ export const PUZZLES = [
     solution: { order: ['a', 'b', 'c', 'd'] } },
   { id: '5.2', ch: 5, n: 9, friend: 'bella', idea: 'Whether two notes sit snug depends on the real notes: D and A are snug on the sun comb but rub on the moon comb.', d: 9, comb: 'choose', gear: 'walk', follow: 3, voices: 3,
     preset: [1, 2, 3, 1, 2, 3, 5, 7, 5], mend: true, startComb: 'sun',
-    rules: [{ k: 'comb', is: 'moon', tag: 'moon' }, { k: 'round', voices: 3, d: 3, tag: 'snug3' }, { k: 'keeps', min: 6, preset: [1, 2, 3, 1, 2, 3, 5, 7, 5], tag: 'keeps6' }, { k: 'noRepeat', tag: 'noRepeat' }, { k: 'distinct', min: 4, tag: 'distinct4' }, { k: 'smooth', max: 2, tag: 'smooth2' }],
+    rules: [{ k: 'filled', tag: 'filled' }, { k: 'comb', is: 'moon', tag: 'moon' }, { k: 'round', voices: 3, d: 3, tag: 'snug3' }, { k: 'keeps', min: 6, preset: [1, 2, 3, 1, 2, 3, 5, 7, 5], tag: 'keeps6' }, { k: 'noRepeat', tag: 'noRepeat' }, { k: 'distinct', min: 4, tag: 'distinct4' }, { k: 'smooth', max: 2, tag: 'smooth2' }],
     solution: { pins: [1, 2, 3, 1, 2, 3, 1, 0, 1], comb: 'moon' } },
   { id: '5.3', ch: 5, n: 12, friend: 'orlo', idea: 'A thank-you in form: A, A, B, A, where B is A turned upside down, and the last A brings you home.', d: 10, comb: 'sun', gear: 'choose', follow: 0,
     preset: [_, _, _, _, _, _, _, _, _, _, _, _],
@@ -1592,7 +1602,7 @@ export const LAMPS = {
   '4.2': [['filled', ['filled']], ['snug', ['snug']], ['tune', ['distinct3', 'noRepeat', 'smooth3']]],
   '4.3': [['filled', ['filled']], ['snug3', ['snug3']], ['tune', ['distinct4', 'noRepeat', 'smooth2']]],
   '5.1': [['hum', ['hum']]],
-  '5.2': [['moon', ['moon']], ['snug3', ['snug3']], ['keeps6', ['keeps6']], ['tune', ['noRepeat', 'distinct4', 'smooth2']]],
+  '5.2': [['filled', ['filled']], ['moon', ['moon']], ['snug3', ['snug3']], ['keeps6', ['keeps6']], ['tune', ['noRepeat', 'distinct4', 'smooth2']]],
   '5.3': [['filled', ['filled']], ['form', ['again', 'return']], ['mirror', ['mirror']], ['home', ['home', 'bridgeAway']], ['distinct4', ['distinct4']]],
 };
 ```
@@ -1607,7 +1617,7 @@ const only = process.argv[2]; const CAP = 5;
 const mod = (n, m) => ((n % m) + m) % m;
 function base(p, choice = {}) {
   return { pins: p.preset.slice(), comb: p.comb === 'choose' ? choice.comb ?? 'sun' : p.comb, gear: p.gear === 'choose' ? choice.gear ?? 'walk' : p.gear,
-    follow: p.follow === 'choose' ? choice.follow ?? 0 : p.follow, heard: { sun: true, moon: true }, order: choice.order ?? [] };
+    follow: p.follow === 'choose' ? choice.follow ?? 0 : p.follow, played: { sun: true, moon: true }, order: choice.order ?? [] };
 }
 function lockedSet(p) { if (p.locked === true) return new Set(p.preset.map((v, i) => i)); if (Array.isArray(p.locked)) return new Set(p.locked); return new Set(); }
 function* options(p) {
@@ -1643,7 +1653,7 @@ function partialRoundOK(p, s) {
 function solve(p) {
   if (p.tiles) {
     const ids = Object.keys(p.tiles); const out = [];
-    const perm = (a, rest) => { if (!rest.length) { const s = { pins: [], order: a, heard: {} }; if (solved(p, s)) out.push(a); return; } rest.forEach((x, i) => perm([...a, x], rest.filter((_, j) => j !== i))); };
+    const perm = (a, rest) => { if (!rest.length) { const s = { pins: [], order: a, played: {} }; if (solved(p, s)) out.push(a); return; } rest.forEach((x, i) => perm([...a, x], rest.filter((_, j) => j !== i))); };
     perm([], ids); return { count: out.length, samples: out, total: 24 };
   }
   const filled = p.rules.some((r) => r.k === 'filled');
@@ -1680,9 +1690,9 @@ let bad = 0;
 for (const p of PUZZLES) {
   if (only && p.id !== only) continue;
   const t0 = Date.now();
-  const sol = { pins: p.solution.pins ?? [], comb: p.solution.comb ?? (p.comb === 'choose' ? 'sun' : p.comb), gear: p.solution.gear ?? (p.gear === 'choose' ? 'walk' : p.gear), follow: p.solution.follow ?? (p.follow === 'choose' ? 0 : p.follow), heard: p.solution.heard ?? { sun: true, moon: true }, order: p.solution.order ?? [] };
+  const sol = { pins: p.solution.pins ?? [], comb: p.solution.comb ?? (p.comb === 'choose' ? 'sun' : p.comb), gear: p.solution.gear ?? (p.gear === 'choose' ? 'walk' : p.gear), follow: p.solution.follow ?? (p.follow === 'choose' ? 0 : p.follow), played: p.solution.played ?? { sun: true, moon: true }, order: p.solution.order ?? [] };
   const storedOK = solved(p, sol);
-  const startS = { pins: p.preset ? p.preset.slice() : [], comb: p.comb === 'choose' ? 'sun' : p.comb, gear: p.gear === 'choose' ? 'walk' : p.gear, follow: p.follow === 'choose' ? 0 : p.follow, heard: {}, order: [] };
+  const startS = { pins: p.preset ? p.preset.slice() : [], comb: p.comb === 'choose' ? 'sun' : p.comb, gear: p.gear === 'choose' ? 'walk' : p.gear, follow: p.follow === 'choose' ? 0 : p.follow, played: {}, order: [] };
   const startSolved = p.tiles ? false : solved(p, startS);
   // preset must be consistent with stored solution
   let presetOK = true; if (!p.mend) (p.preset ?? []).forEach((v, i) => { if (v !== null && v !== undefined && sol.pins[i] !== v) presetOK = false; });
@@ -1708,12 +1718,12 @@ function enumerate(p, comb, limit=200000){
   const pins=Array(N).fill(null);
   const lock=new Set(Array.isArray(p.locked)?p.locked:[]);
   const colOrder=[]; for(let c=0;c<d;c++) for(let k=0;k<V;k++) colOrder.push(c+k*d);
-  const st={pins,comb,gear:p.gear==='choose'?'walk':p.gear,follow:d,heard:{sun:true,moon:true},order:[]};
+  const st={pins,comb,gear:p.gear==='choose'?'walk':p.gear,follow:d,played:{sun:true,moon:true},order:[]};
   const rec=(i)=>{
     if(out.length>=limit) return;
     if(i===colOrder.length){ if(solved(p,st)) out.push(pins.slice()); return; }
     const c=colOrder[i];
-    const doms = lock.has(c)?[p.preset[c]]:[0,1,2,3,4,5,6,7];
+    const doms = lock.has(c)?[p.preset[c]]:(p.rules.some(r=>r.k==='filled')?[0,1,2,3,4,5,6,7]:[null,0,1,2,3,4,5,6,7]);
     for(const v of doms){
       pins[c]=v;
       // prune pairs within group
