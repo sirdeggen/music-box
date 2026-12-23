@@ -59,6 +59,8 @@ export function mount(ctx, params) {
   const trayIds = () => given.filter((t) => !order.includes(t));
 
   const miniPlate = (id, cell = 10) => `<svg viewBox="0 0 ${4 * cell + 8} ${8 * cell + 8}" width="${4 * cell + 8}" height="${8 * cell + 8}" aria-hidden="true"><rect x="0" y="0" width="${4 * cell + 8}" height="${8 * cell + 8}" rx="6" fill="${C.mist}" stroke="${C.silver}"/>${tileData(id).map((r, c) => (r === null ? '' : `<circle cx="${4 + c * cell + cell / 2}" cy="${4 + (7 - r) * cell + cell / 2}" r="${cell * 0.36}" fill="url(#g-pin)"/>`)).join('')}</svg>`;
+  // an empty slot shows the drilled dimples of the cylinder it will carry (four columns, eight rows)
+  const ghostPlate = () => `<svg viewBox="0 0 120 130" width="100%" height="100%" aria-hidden="true">${Array.from({ length: 32 }, (_, k) => `<ellipse cx="${15 + (k % 4) * 30}" cy="${10 + Math.floor(k / 4) * 15.5}" rx="8.5" ry="5.2" fill="#232C75" opacity=".75"/><ellipse cx="${15 + (k % 4) * 30}" cy="${8.4 + Math.floor(k / 4) * 15.5}" rx="6" ry="1.6" fill="#fff" opacity=".18"/>`).join('')}</svg>`;
   function tileEl(id, big = false) {
     const t = el('button', `gtile${big ? ' big' : ''}${selected === id ? ' sel' : ''}`);
     t.type = 'button';
@@ -66,7 +68,7 @@ export function mount(ctx, params) {
     t.dataset.id = id;
     t.setAttribute('aria-label', `A tune from ${CAST[GIVERS[id]].name}`);
     const slot = P.solution.order.indexOf(id) + 1;
-    t.innerHTML = `<span class="giver">${personSvg(GIVERS[id], { crop: 'waist', noProp: true, pose: 'idle' })}</span><span class="mini">${miniPlate(id, big ? 11 : 10)}</span>${!ctx.store.save.settings.sound ? `<i class="slotbead">${slot}</i>` : ''}`;
+    t.innerHTML = `<span class="giver">${personSvg(GIVERS[id], { crop: 'waist', noProp: true, pose: 'idle' })}</span><span class="mini">${miniPlate(id, big ? 12 : 11)}</span><span class="nm">${CAST[GIVERS[id]].name}</span>${!ctx.store.save.settings.sound ? `<i class="slotbead">${slot}</i>` : ''}`;
     t.addEventListener('pointerdown', (e) => beginDrag(e, id, t));
     return t;
   }
@@ -78,7 +80,7 @@ export function mount(ctx, params) {
       slot.dataset.test = `slot-${s}`;
       slot.dataset.slot = s;
       slot.setAttribute('aria-label', `Slot ${s + 1}`);
-      slot.innerHTML = `<b>${s + 1}</b>`;
+      slot.innerHTML = `<b>${s + 1}</b>${order[s] ? '' : `<i class="ghost">${ghostPlate()}</i>`}`;
       if (order[s]) slot.append(tileEl(order[s], true));
       slot.addEventListener('pointerdown', (e) => { if (e.button > 0 || e.target.closest('.gtile')) return; e.preventDefault(); slotTap(s); });
       slot.addEventListener('click', (e) => { if (e.detail === 0) slotTap(s); });
@@ -120,16 +122,18 @@ export function mount(ctx, params) {
     slotsEl.style.setProperty('--sh', `${shh}px`);
     const rows = land ? 1 : 2;
     cyl.style.cssText = `position:absolute;left:${gx - 22}px;top:${gy - 18}px;width:${gridW + 44}px;height:${rows * shh + (rows - 1) * 12 + 36}px`;
-    cyl.innerHTML = `<svg viewBox="0 0 ${gridW + 44} ${rows * shh + (rows - 1) * 12 + 36}" width="${gridW + 44}" height="${rows * shh + (rows - 1) * 12 + 36}" aria-hidden="true" preserveAspectRatio="none"><defs><linearGradient id="cyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D3C9"/><stop offset=".3" stop-color="#E3A59B"/><stop offset=".6" stop-color="#B8706A"/><stop offset=".85" stop-color="#E3A59B"/><stop offset="1" stop-color="#8A4C4A"/></linearGradient></defs><rect x="0" y="4" width="${gridW + 44}" height="${rows * shh + (rows - 1) * 12 + 28}" rx="26" fill="url(#cyg)"/><rect x="10" y="12" width="${gridW + 24}" height="${rows * shh + (rows - 1) * 12 + 12}" rx="18" fill="#F4F1F8" opacity=".5"/>${Array.from({ length: Math.floor((gridW + 24) / 22) }, (_, i) => `<circle cx="${22 + i * 22}" cy="9" r="2.6" fill="${C.roseL}"/>`).join('')}</svg>`;
+    cyl.innerHTML = `<svg viewBox="0 0 ${gridW + 44} ${rows * shh + (rows - 1) * 12 + 36}" width="${gridW + 44}" height="${rows * shh + (rows - 1) * 12 + 36}" aria-hidden="true" preserveAspectRatio="none"><defs><linearGradient id="cyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D3C9"/><stop offset=".3" stop-color="#E3A59B"/><stop offset=".6" stop-color="#B8706A"/><stop offset=".85" stop-color="#E3A59B"/><stop offset="1" stop-color="#8A4C4A"/></linearGradient></defs><rect x="0" y="4" width="${gridW + 44}" height="${rows * shh + (rows - 1) * 12 + 28}" rx="26" fill="url(#cyg)"/><rect x="10" y="12" width="${gridW + 24}" height="${rows * shh + (rows - 1) * 12 + 12}" rx="18" fill="#F4F1F8" opacity=".5"/>${[0, 1].map((k) => { const cx = k ? gridW + 44 - 12 : 12; const ch = rows * shh + (rows - 1) * 12 + 28; return `<rect x="${cx - 12}" y="4" width="24" height="${ch}" rx="10" fill="url(#cyg)"/><rect x="${cx - 12}" y="4" width="24" height="${ch}" rx="10" fill="none" stroke="#8A4C4A" stroke-opacity=".6" stroke-width="2"/>${Array.from({ length: Math.floor(ch / 22) }, (_, i) => `<circle cx="${cx}" cy="${18 + i * 22}" r="3.4" fill="#8A4C4A" opacity=".6"/>`).join('')}`; }).join('')}${Array.from({ length: Math.floor((gridW + 24) / 22) }, (_, i) => `<circle cx="${22 + i * 22}" cy="9" r="2.6" fill="${C.roseL}"/>`).join('')}</svg>`;
     // the tray of tiles below the slots, or at the right
     const ty = gy + rows * shh + (rows - 1) * 12 + 36;
     trayEl.style.cssText = `position:absolute;left:${(w - Math.min(w - 24, 4 * 132 + 36)) / 2}px;top:${Math.min(ty + 26, bottom - bw - 12 - 136)}px;width:${Math.min(w - 24, 4 * 132 + 36)}px;height:132px;display:flex;gap:12px;justify-content:center;align-items:center;padding:6px 12px;border-radius:24px`;
     // Audrey and Orlo stand at the two ends of the cylinder, both whole
     figs.innerHTML = '';
     if (!phone) {
-    const ah = land ? Math.min(h * 0.36, 280) : Math.min(h * 0.2, 210);
-    const feet = land ? gy + shh + 74 : gy + 14;
-    const fx = land ? [Math.max(insets.left + ah * 0.3 + 4, gx - 22 - ah * 0.29), Math.min(w - insets.right - ah * 0.3 - 4, gx + gridW + 22 + ah * 0.29)] : [insets.left + ah * 0.32 + 6, w - insets.right - ah * 0.32 - 6];
+    // portrait: they stand on the ground at the cylinder's two sides (the cylinder is narrower than the window), never in the air
+    const margin = gx - 22;
+    const ah = land ? Math.min(h * 0.36, 280) : Math.min(h * 0.2, 210, ((margin - 8) * 340) / 200);
+    const feet = land ? gy + shh + 74 : gy + rows * shh + (rows - 1) * 12 + 30;
+    const fx = land ? [Math.max(insets.left + ah * 0.3 + 4, gx - 22 - ah * 0.29), Math.min(w - insets.right - ah * 0.3 - 4, gx + gridW + 22 + ah * 0.29)] : [Math.max(insets.left, 0) + margin / 2 + 2, w - Math.max(insets.right, 0) - margin / 2 - 2];
     figs.append(figureBox(personSvg('audrey', { pose: 'listening' }), { x: fx[0], bottom: h - feet, h: ah, cls: 'audreyfig' }));
     figs.append(figureBox(orloSvg(), { x: fx[1], bottom: h - feet, h: ah * 0.96, cls: 'orlofig' }));
     }

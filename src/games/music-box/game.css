@@ -387,16 +387,18 @@
 /* tiles */
 .brasscyl { pointer-events: none; }
 .slots { z-index: 2; }
-.gslot { position: relative; height: var(--sh, 150px); border-radius: 16px; background: rgba(255, 255, 255, .34); border: 2px dashed rgba(138, 76, 74, .55); display: grid; place-items: center; transition: background .2s, box-shadow .2s; }
-.gslot > b { position: absolute; left: 10px; top: 6px; color: #8A4C4A; font-size: 17px; }
-.gslot.filled { border-style: solid; background: rgba(255, 255, 255, .18); }
+.gslot { position: relative; height: var(--sh, 150px); border-radius: 16px; background: linear-gradient(180deg, #6B77CC, #4A56AE 60%, #5662B8); border: 2px solid rgba(247, 211, 201, .9); box-shadow: inset 0 4px 12px rgba(21, 21, 58, .45), inset 0 -2px 0 rgba(255, 255, 255, .25); display: grid; place-items: center; transition: background .2s, box-shadow .2s; }
+.gslot > b { position: absolute; left: 10px; top: 6px; z-index: 1; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF6DF, #FFE2B0); color: #6B3F3C; font-size: 17px; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(21, 21, 58, .4); }
+.gslot .ghost { position: absolute; inset: 12px 18px; pointer-events: none; opacity: .9; }
+.gslot.filled { background: linear-gradient(180deg, #8E9CE6, #6B77CC); }
 .gslot.hover { box-shadow: 0 0 0 3px var(--peri), 0 0 18px rgba(142, 156, 230, .9); }
 .gslot.look { animation: look 1s ease-in-out 3; }
 .gtile { position: relative; width: 120px; height: 120px; flex: none; border-radius: 16px; display: block; background: linear-gradient(160deg, rgba(255, 255, 255, .88), rgba(220, 230, 247, .62)); border: 2px solid #fff; box-shadow: 0 8px 16px rgba(21, 21, 58, .35), inset 0 2px 0 #fff; transition: transform .15s; }
 .gtile.big { width: 132px; height: 132px; }
 .gtile .giver { position: absolute; left: 6px; top: 8px; width: 46px; height: 58px; overflow: hidden; border-radius: 23px; background: rgba(255, 255, 255, .4); }
 .gtile .giver svg { width: 100%; height: 100%; display: block; }
-.gtile .mini { position: absolute; right: 10px; top: 10px; }
+.gtile .mini { position: absolute; right: 8px; top: 8px; }
+.gtile .nm { position: absolute; left: 2px; top: 68px; width: 56px; text-align: center; font-size: 15px; font-weight: 700; color: var(--indigo); line-height: 18px; }
 .gtile.sel { transform: translateY(-8px); box-shadow: 0 0 0 3px var(--peri), 0 0 22px rgba(255, 226, 176, .9); }
 .gtile.lifted { opacity: .35; }
 .gtile .slotbead { position: absolute; left: 8px; bottom: 8px; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF6DF, #FFE2B0); font-style: normal; font-weight: 700; display: grid; place-items: center; font-size: 17px; }
