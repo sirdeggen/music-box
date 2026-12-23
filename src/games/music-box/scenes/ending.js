@@ -75,9 +75,12 @@ export function mount(ctx) {
     crankWrap.hidden = i !== 3 || played;
     nextBtn.hidden = i === 3 && !played;
   }
+  let nudge = 0;
   function show() {
     ribbon.say(LINES_SEQ[i]);
-    if (i === 3) { crankWrap.hidden = false; nextBtn.hidden = !played; }
+    clearTimeout(nudge);
+    crankWrap.classList.remove('nudge');
+    if (i === 3) { crankWrap.hidden = false; nextBtn.hidden = !played; nudge = setTimeout(() => { if (!played) crankWrap.classList.add('nudge'); }, 5000); }
     if (i >= 3) ctx.ambient.pad(true);
     if (i >= 4) { stage.snow.enabled = true; }
     layout();
@@ -115,7 +118,16 @@ export function mount(ctx) {
       crankWrap.querySelector('.wheel').style.transform = `rotate(${(pos / 8) * Math.PI * 2}rad)`;
       if (turned >= 6 && !played) windUp();
     };
-    const up = (ev) => { if (ev.pointerId !== id) return; window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); };
+    const startX = e.clientX; const startY = e.clientY;
+    const up = (ev) => {
+      if (ev.pointerId !== id) return;
+      // a plain tap turns the key a quarter of the way round
+      if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 12 && !played) {
+        turned += 2; pos += 2;
+        crankWrap.querySelector('.wheel').style.transform = `rotate(${(pos / 8) * Math.PI * 2}rad)`;
+        if (turned >= 6) windUp();
+      }
+      window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); };
     window.addEventListener('pointermove', move, true);
     window.addEventListener('pointerup', up, true);
   });

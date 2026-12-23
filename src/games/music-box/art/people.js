@@ -8,12 +8,12 @@ import { C, shade } from './kit.js';
 
 export const LOOKS = {
   audrey: { coat: C.peri, trim: C.pearl, scarf: C.pearl, mitten: C.frost, boots: C.dusk, eye: '#6C8FBF', pendant: true, ribbon: C.lav, ponytail: true },
-  mia: { coat: '#7F8FDB', scarf: '#8A4F86', mitten: '#8A4F86', boots: C.dusk, eye: '#3B2B38' },
-  hugh: { coat: '#5C8FA3', scarf: 'stripes', mitten: C.silver, boots: C.indigo, eye: '#3F4A3A' },
-  olivia: { coat: C.lav, scarf: C.pearl, mitten: C.pearl, boots: C.dusk, eye: '#5A6FA0', prop: 'pole' },
-  luke: { coat: '#3E4C9C', scarf: C.silver, mitten: C.silver, boots: C.midnight, eye: '#3A2E2E' },
-  tristan: { coat: '#6E8C7E', scarf: C.pearl, mitten: C.pearl, boots: C.indigo, eye: '#4C5C48', prop: 'book' },
-  bella: { coat: '#6BA3C7', scarf: C.frost, mitten: C.frost, boots: C.dusk, eye: '#4C3A30', buttons: C.rose, prop: 'sheet' },
+  mia: { coat: '#D6A044', scarf: '#7B4E8C', mitten: '#7B4E8C', boots: C.indigo, eye: '#3B2B38', hat: 'pompom', hatC: '#7B4E8C' },
+  hugh: { coat: '#3F8F8A', scarf: 'stripes', mitten: C.silver, boots: C.indigo, eye: '#3F4A3A', hat: 'beanie', hatC: '#EADFC8' },
+  olivia: { coat: '#EDE0CB', scarf: '#D98A8A', mitten: '#D98A8A', boots: '#8A5A58', eye: '#5A6FA0', prop: 'pole', hat: 'pompom', hatC: '#C85A62', buttons: '#C85A62' },
+  luke: { coat: '#B97B3A', scarf: '#2F3F8C', mitten: '#2F3F8C', boots: C.midnight, eye: '#3A2E2E', hat: 'hood' },
+  tristan: { coat: '#4F7A55', scarf: '#E9DFC4', mitten: '#E9DFC4', boots: C.indigo, eye: '#4C5C48', prop: 'book', hat: 'beanie', hatC: '#E9DFC4' },
+  bella: { coat: '#D98FA8', scarf: C.frost, mitten: C.frost, boots: C.dusk, eye: '#4C3A30', buttons: C.moon, prop: 'sheet', hat: 'earmuffs', hatC: '#8E9CE6' },
   mommy: { coat: '#6C7FC9', scarf: C.pearl, mitten: C.pearl, boots: C.dusk, eye: '#5A4A40' },
   daddy: { coat: '#4F6FA0', scarf: C.silver, mitten: C.silver, boots: C.midnight, eye: '#5A4A40' },
 };
@@ -50,7 +50,7 @@ export const faceOf = (name, over = {}) => over.face || clampPose(name).face;
 const brows = {
   smile: ['M80 59 Q87 55 94 58', 'M106 58 Q113 55 120 59'],
   glad: ['M80 57 Q87 52 94 56', 'M106 56 Q113 52 120 57'],
-  think: ['M80 58 Q87 56 94 58', 'M106 53 Q113 49 120 53'],
+  think: ['M80 56 Q87 52 94 55', 'M106 51 Q113 46 120 51'],
   sad: ['M80 60 Q87 58 94 55', 'M106 55 Q113 58 120 60'],
   worry: ['M80 61 Q87 58 94 55', 'M106 55 Q113 58 120 61'],
   flat: ['M80 59 Q87 57 94 59', 'M106 59 Q113 57 120 59'],
@@ -58,7 +58,7 @@ const brows = {
 const mouths = {
   smile: 'M92 94 Q100 100 108 94',
   glad: 'M90 92 Q100 108 110 92 Q100 97 90 92 Z',
-  think: 'M95 96 Q100 94 106 96',
+  think: 'M93 94 Q101 101 108 93',
   sad: 'M93 98 Q100 92 107 98',
   worry: 'M94 97 Q100 93 106 97',
   flat: 'M94 95 H106',
@@ -69,7 +69,7 @@ function hairBack(look, who) {
   const d = shade(h, -0.16);
   const style = CAST[who]?.style || 'short';
   if (style === 'long') return `<path d="M58 66 Q54 30 100 22 Q146 30 142 66 Q148 118 140 158 Q120 168 100 160 Q80 168 60 158 Q52 118 58 66 Z" fill="${h}"/><path d="M60 100 Q56 130 62 156 Q76 162 84 154 Q70 130 72 100 Z" fill="${d}" opacity=".7"/>`;
-  if (style === 'bun') return `<circle cx="100" cy="21" r="17" fill="${h}"/><circle cx="96" cy="16" r="6" fill="${shade(h, 0.3)}" opacity=".6"/><path d="M60 62 Q62 28 100 26 Q138 28 140 62 Q130 40 100 38 Q70 40 60 62 Z" fill="${d}"/>`;
+  if (style === 'bun' && !look.hat) return `<circle cx="100" cy="21" r="17" fill="${h}"/><circle cx="96" cy="16" r="6" fill="${shade(h, 0.3)}" opacity=".6"/><path d="M60 62 Q62 28 100 26 Q138 28 140 62 Q130 40 100 38 Q70 40 60 62 Z" fill="${d}"/>`;
   if (look.ponytail) return `<g class="tail" style="transform-origin:124px 44px"><path d="M122 38 Q158 36 156 82 Q154 116 138 130 Q144 98 134 76 Q128 56 118 52 Z" fill="${h}"/><path d="M140 70 Q150 98 140 124" fill="none" stroke="${shade(h, 0.28)}" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M122 38 Q158 36 156 82" fill="none" stroke="${d}" stroke-width="2" opacity=".5"/><path d="M118 44 Q128 36 130 52 Q124 58 116 54 Z" fill="${look.ribbon || C.lav}"/><path d="M122 44 Q134 40 138 50" fill="none" stroke="${shade(look.ribbon || C.lav, 0.4)}" stroke-width="1.6" stroke-linecap="round"/></g>`;
   return '';
 }
@@ -85,7 +85,22 @@ function hairFront(look, who) {
   else if (style === 'short') extra = `${cap}<path d="M70 44 Q90 32 118 40" fill="none" stroke="${d}" stroke-width="2" opacity=".45"/>`;
   else if (style === 'bun') extra = `<path d="M58 70 Q56 32 100 30 Q144 32 142 70 Q130 44 100 44 Q72 46 58 70 Z" fill="${h}"/>`;
   else extra = `<path d="M58 72 Q54 26 100 24 Q146 26 142 72 Q136 46 114 42 Q98 56 78 44 Q64 54 58 72 Z" fill="${h}"/>`;
+  if (look.hat) return `${extra}${hatSvg(look)}`;
   return `${extra}<ellipse cx="86" cy="36" rx="17" ry="5" fill="${l}" opacity=".55" transform="rotate(-14 86 36)"/><path d="M66 56 Q72 38 90 32" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.2" stroke-linecap="round"/>`;
+}
+
+/** Hats and hoods change the silhouette of the head: a pompom, a beanie, earmuffs or a hood. */
+function hatSvg(look) {
+  const c = look.hatC || look.coat;
+  const d = shade(c, -0.2);
+  const l = shade(c, 0.35);
+  const rib = `<path d="M58 43 Q100 33 142 43 L141 55 Q100 45 59 55 Z" fill="${d}"/><path d="M62 47 Q100 39 138 47" fill="none" stroke="${l}" stroke-width="1.6" stroke-dasharray="3 3" opacity=".8"/>`;
+  if (look.hat === 'pompom') return `<path d="M58 52 Q56 14 100 10 Q144 14 142 52 Q100 40 58 52 Z" fill="${c}"/>${rib}<circle cx="100" cy="6" r="11" fill="${l}"/><circle cx="96" cy="3" r="4" fill="#fff" opacity=".6"/><path d="M70 36 Q88 22 112 24" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>`;
+  if (look.hat === 'beanie') return `<path d="M58 52 Q58 16 100 14 Q142 16 142 52 Q100 40 58 52 Z" fill="${c}"/>${rib}<path d="M70 28 Q88 20 112 22" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>`;
+  if (look.hat === 'earmuffs') return `<path d="M58 70 Q58 26 100 24 Q142 26 142 70" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/><ellipse cx="58" cy="78" rx="11" ry="14" fill="${l}" stroke="${c}" stroke-width="3"/><ellipse cx="142" cy="78" rx="11" ry="14" fill="${l}" stroke="${c}" stroke-width="3"/><path d="M62 70 Q58 62 66 58" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>`;
+  // a hood of the coat's own cloth, framing the face
+  const k = look.coat;
+  return `<path d="M50 96 Q38 34 100 14 Q162 34 150 96 Q146 116 132 124 Q142 70 126 46 Q100 36 74 46 Q58 70 68 124 Q54 116 50 96 Z" fill="${k}"/><path d="M60 70 Q72 44 100 40 Q128 44 140 70" fill="none" stroke="${shade(k, -0.25)}" stroke-width="2.4"/><path d="M56 80 Q54 46 80 28" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.4" stroke-linecap="round"/>`;
 }
 
 function scarfSvg(look) {
@@ -194,7 +209,7 @@ export function setPose(svg, pose, over = {}) {
   }
 }
 
-/** Mr. Orlo: a backlit silhouette in a long coat and scarf, round spectacles that glint, and no face (docs 6.5). */
+/** Mr. Orlo: a long coat and scarf, a kind lit face with round spectacles that glint, white whiskers and a smile (docs 6.5). */
 export function orloSvg({ pose = 'standing' } = {}) {
   const walk = pose === 'walking';
   return `<svg class="fig fig-orlo" data-who="orlo" data-pose="${pose}" viewBox="0 0 200 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mr. Orlo">
@@ -204,14 +219,23 @@ export function orloSvg({ pose = 'standing' } = {}) {
 <path d="M62 118 Q100 100 138 118 L158 300 Q100 316 42 300Z" fill="${C.indigo}"/><path d="M62 118 Q78 112 92 114 L72 300 Q56 302 42 300Z" fill="${C.corn}" opacity=".35"/><path d="M110 112 Q132 114 138 118 L158 300 Q140 306 124 306Z" fill="${C.abyss}" opacity=".35"/>
 <path d="M100 120 V306" stroke="${C.midnight}" stroke-opacity=".5" stroke-width="2"/>
 <path d="M66 118 Q100 148 134 118 L140 138 Q100 172 60 138Z" fill="${C.lav}"/><path d="M112 140 L142 142 L150 250 L122 254Z" fill="${C.lav}"/><path d="M114 150 H142 M117 170 H145 M119 190 H146" stroke="${C.silver}" stroke-width="2" opacity=".8"/>
-<g class="arm lu" style="transform-origin:62px 128px"><path d="M52 124 Q46 190 54 232 H72 Q76 190 72 128Z" fill="${C.indigo}"/><ellipse cx="62" cy="238" rx="9" ry="11" fill="${C.midnight}"/></g>
-<g class="arm ru" style="transform-origin:138px 128px"><path d="M128 124 Q124 190 130 232 H148 Q154 190 148 128Z" fill="${C.indigo}"/><ellipse cx="139" cy="238" rx="9" ry="11" fill="${C.midnight}"/></g>
-<g class="head" style="transform-origin:100px 108px"><rect x="90" y="96" width="20" height="20" rx="6" fill="${C.midnight}"/>
-<path d="M66 70 Q66 30 100 28 Q134 30 134 70 Q134 104 100 112 Q66 104 66 70Z" fill="${C.midnight}"/>
-<path d="M54 52 H146 L136 38 Q130 12 100 10 Q70 12 64 38Z" fill="${C.indigo}"/><path d="M54 52 H146" stroke="${C.lav}" stroke-width="4"/>
-<g stroke="${C.silver}" stroke-width="2.4" fill="none"><circle cx="86" cy="74" r="11"/><circle cx="114" cy="74" r="11"/><path d="M97 74 H103"/></g>
-<path d="M78 66 L84 62 M106 66 L112 62" stroke="#fff" stroke-width="2.6" stroke-linecap="round" class="glint"/>
-<path d="M70 80 Q100 112 130 80" fill="none" stroke="${C.silver}" stroke-opacity=".5" stroke-width="3"/></g>
+<g class="arm lu" style="transform-origin:62px 128px"><path d="M52 124 Q46 190 54 232 H72 Q76 190 72 128Z" fill="${C.indigo}"/><ellipse cx="62" cy="238" rx="9" ry="11" fill="${C.dusk}"/></g>
+<g class="arm ru" style="transform-origin:138px 128px"><path d="M128 124 Q124 190 130 232 H148 Q154 190 148 128Z" fill="${C.indigo}"/><ellipse cx="139" cy="238" rx="9" ry="11" fill="${C.dusk}"/></g>
+<g class="head" style="transform-origin:100px 108px"><rect x="90" y="96" width="20" height="20" rx="6" fill="${C.skinD}"/>
+<path d="M70 84 Q60 78 64 66 Q70 72 74 76Z" fill="#F4F1F8"/><path d="M130 84 Q140 78 136 66 Q130 72 126 76Z" fill="#F4F1F8"/>
+<ellipse cx="66" cy="78" rx="6" ry="9" fill="${C.skin}"/><ellipse cx="134" cy="78" rx="6" ry="9" fill="${C.skin}"/>
+<path d="M66 70 Q66 34 100 32 Q134 34 134 70 Q134 104 100 112 Q66 104 66 70Z" fill="${C.skin}"/>
+<path d="M126 100 Q134 90 134 70 Q134 104 100 112 Q114 108 126 100Z" fill="${C.halo}" opacity=".55"/>
+<ellipse cx="76" cy="90" rx="8" ry="5" fill="${C.cheek}" opacity=".5"/><ellipse cx="124" cy="90" rx="8" ry="5" fill="${C.cheek}" opacity=".5"/>
+<path d="M76 62 Q86 57 95 61 M105 61 Q114 57 124 62" fill="none" stroke="#F4F1F8" stroke-width="4" stroke-linecap="round"/>
+<g class="eyes"><path d="M80 77 Q86 71 92 77" fill="none" stroke="${C.midnight}" stroke-width="2.6" stroke-linecap="round"/><path d="M108 77 Q114 71 120 77" fill="none" stroke="${C.midnight}" stroke-width="2.6" stroke-linecap="round"/></g>
+<ellipse cx="100" cy="86" rx="5" ry="4" fill="${C.skinD}"/>
+<g stroke="${C.silver}" stroke-width="2.4" fill="#fff" fill-opacity=".14"><circle cx="86" cy="75" r="12"/><circle cx="114" cy="75" r="12"/><path d="M98 75 H102" fill="none"/><path d="M74 74 L66 72 M126 74 L134 72" fill="none"/></g>
+<path d="M78 69 L84 66 M106 69 L112 66" stroke="#fff" stroke-width="2.6" stroke-linecap="round" class="glint"/>
+<path d="M76 98 Q100 126 124 98 Q122 116 100 122 Q78 116 76 98Z" fill="#F4F1F8"/>
+<path d="M82 96 Q100 88 118 96 Q110 104 100 99 Q90 104 82 96Z" fill="#fff"/>
+<path d="M90 106 Q100 112 110 106" fill="none" stroke="#9C4A58" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M54 52 H146 L136 38 Q130 12 100 10 Q70 12 64 38Z" fill="${C.indigo}"/><path d="M54 52 H146" stroke="${C.lav}" stroke-width="4"/><path d="M72 30 Q90 16 114 18" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/></g>
 </g></g>
 ${walk ? '' : ''}
 </svg>`;

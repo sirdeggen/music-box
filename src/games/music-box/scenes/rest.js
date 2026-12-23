@@ -1,7 +1,7 @@
 import { CAST } from '../../../cast.js';
 import { LINES } from '../lines.js';
 import { PUZZLES, META } from '../puzzles.js';
-import { GIFTS, FREE_FIGURINES, giftOf, warmthOf } from '../gifts.js';
+import { GIFTS, trayOf, FREE_FIGURINES, giftOf, warmthOf } from '../gifts.js';
 import { storyBoxes, PLACES } from '../story.js';
 import { crackleSvg, C } from '../art/kit.js';
 import { figurineInner, figurineSvg, globeSvg, wrenSvg } from '../art/props.js';
@@ -50,7 +50,7 @@ export function mount(ctx, params) {
   const back = sq(ctx, { name: 'back', label: 'Back', test: 'back', size: 72, onPress: () => (isRest ? ctx.go('title') : ctx.back()) });
   const row = el('div', 'restrow');
   const stay = pill(ctx, { name: 'stay', label: 'Stay and look', test: 'rest-stay', onPress: () => { row.classList.add('looking'); lookBack.hidden = false; } });
-  const nextCh = ch < 5 && !ending ? pill(ctx, { name: 'next', label: 'Next chapter', test: 'rest-next', primary: true, onPress: () => ctx.nextChapter() }) : null;
+  const nextCh = ch < 5 && !ending ? pill(ctx, { name: 'next', label: 'Next chapter', test: 'rest-next', onPress: () => ctx.nextChapter() }) : null;
   const free = pill(ctx, { name: 'free', label: 'Free play', test: 'rest-free', onPress: () => ctx.freePlay({ name: 'rest', params }) });
   const again = ending ? pill(ctx, { name: 'again', label: 'Play a puzzle again', test: 'rest-again', onPress: () => picker() }) : null;
   const lookBack = pill(ctx, { name: 'back', label: 'Back', test: 'look-back', h: 72, minW: 160, onPress: () => { row.classList.remove('looking'); lookBack.hidden = true; } });
@@ -192,7 +192,7 @@ export function mount(ctx, params) {
     function drawer() {
       tray.hidden = !tray.hidden;
       if (tray.hidden) return;
-      const options = b.story ? (b.gift ? [GIFTS[b.gift].fit, GIFTS[b.gift].near, GIFTS[b.gift].off] : []) : FREE_FIGURINES;
+      const options = b.story ? (b.gift ? trayOf(b.gift) : []) : FREE_FIGURINES;
       tray.innerHTML = '';
       options.forEach((fid) => {
         const o = el('button', `figopt${fid === figId ? ' on' : ''}`);

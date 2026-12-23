@@ -274,7 +274,7 @@ Card: **Lantern Night** / *Midnight, in the village square. The snow has stopped
 | 5.fin1 | narrator | The bells ring twelve. Someone in a long scarf crosses the square. |
 | 5.fin2 | narrator | Mr. Orlo says: Someone has been busy. |
 | 5.fin3 | narrator | Mr. Orlo says: A thousand boxes, and nobody made me one. |
-| 5.fin4 | narrator | Audrey winds the key. The thank-you begins to play. |
+| 5.fin4 | narrator | Turn the key, Audrey. Wind it round. |
 | 5.fin5 | narrator | Mia dances. Hugh lifts his chin. Olivia remembers every step. |
 | 5.fin6 | narrator | Luke and Tristan stand side by side. Bella sings the round. |
 | 5.fin7 | narrator | Mr. Orlo says: Thank you, Audrey. |

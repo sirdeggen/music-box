@@ -14,7 +14,7 @@ import { createStage } from './stage.js';
 
 const P = PUZZLES.find((p) => p.id === '5.1');
 const GIVERS = { a: 'mia', b: 'hugh', c: 'olivia', d: 'bella' };
-const IDS = ['a', 'b', 'c', 'd'];
+const IDS = ['c', 'a', 'd', 'b']; // the tray order is not the solution order
 
 /** 5.1: four glass tiles, one from each friend, to put in order on Orlo's brass cylinder. */
 export function mount(ctx, params) {

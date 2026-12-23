@@ -124,7 +124,18 @@ export function createApp(root, api) {
     if (c.kind === 'begin') return begin();
     if (c.scene === 'opening') return go('opening', {});
     if (c.scene === 'ending') return go('ending', { chapter: 5 });
-    return goStep(save.story.chapter, Math.min(save.story.beat, SCRIPT[save.story.chapter].length - 1));
+    // A puzzle she has already solved, or a gift she has already given, is not asked again after a reload.
+    let { chapter, beat } = save.story;
+    beat = Math.min(beat, SCRIPT[chapter].length - 1);
+    for (let guard = 0; guard < 4; guard += 1) {
+      const step = stepAt(chapter, beat);
+      const settled = step && ((step.t === 'puzzle' && save.story.solved[step.id]) || (step.t === 'gift' && save.story.gifts[step.key]));
+      if (!settled) break;
+      const nx = after({ chapter, beat });
+      if (nx.chapter === chapter && nx.beat === beat) break;
+      chapter = nx.chapter; beat = nx.beat;
+    }
+    return goStep(chapter, beat);
   }
 
   function go(name, params = {}, opts = {}) {

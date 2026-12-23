@@ -1,5 +1,5 @@
 import { LINES } from '../lines.js';
-import { GIFTS, giftOf } from '../gifts.js';
+import { GIFTS, giftOf, trayOf } from '../gifts.js';
 import { PLACES } from '../story.js';
 import { createRibbon } from '../ribbon.js';
 import { personSvg, setPose } from '../art/people.js';
@@ -84,7 +84,7 @@ export function mount(ctx, params) {
     const trayY = ty + 70 + (tw * 290) / 460 + 18;
     tray.style.cssText = `position:absolute;left:${(w - trayW) / 2}px;top:${Math.min(trayY, ry - 150 - 28)}px;width:${trayW}px;height:${150 + 20}px;pointer-events:auto`;
     tray.innerHTML = '';
-    [g.fit, g.near, g.off].forEach((fid) => {
+    trayOf(key).forEach((fid) => {
       const b = el('button', `figtarget${picked === fid ? ' on' : ''}`);
       b.type = 'button';
       b.dataset.test = `fig-${fid}`;

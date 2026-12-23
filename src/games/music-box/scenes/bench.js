@@ -201,6 +201,11 @@ export function mountBench(ctx, params) {
     const res = ruleTest(r, state);
     const pins = state.pins;
     const any = (a, b) => pins.slice(a, b).some((v) => v !== null && v !== undefined);
+    if (res.ok && r.k === 'round') {
+      // a few inked pins are snug by themselves: the lamp waits for three of her own
+      const own = pins.filter((v, i) => v !== null && v !== undefined && v !== (P.preset?.[i] ?? null)).length;
+      if (own < 3) return { ...res, ok: false };
+    }
     if (res.ok && ((r.k === 'repeat' && !any(r.a[0], r.a[1])) || (r.k === 'smooth' && pins.filter((v) => v !== null).length < 2) || (r.k === 'noRepeat' && !any(0, pins.length)))) return { ...res, ok: false };
     return res;
   }
@@ -338,6 +343,23 @@ export function mountBench(ctx, params) {
     scarfEl.innerHTML = `<div class="hughbust">${personSvg('hugh', { pose: 'sad', crop: 'waist', noProp: true })}</div><div class="stripes">${stripes.map((_, i) => `<i class="stripe" data-stripe="${i + 1}"><b></b></i>`).join('')}</div>`;
     lampsRow.append(scarfEl);
   }
+  /** A pin with no dimple beside a filled dimple: it pulses and the ribbon says what it is. */
+  let extraShown = false;
+  function markExtraPins() {
+    const target = P.dimples;
+    if (freeMode || !target || !board) return;
+    const wrong = [];
+    let filled = true;
+    target.forEach((t, col) => {
+      const have = st.pins[col];
+      if (t !== null && t !== undefined && have !== t) filled = false;
+      if (have !== null && have !== undefined && have !== t && !locked(col, have)) wrong.push([col, have]);
+    });
+    for (const [col, row] of wrong) board.pinEl(col, row)?.classList.toggle('extra', filled);
+    const now = filled && wrong.length > 0;
+    if (now && !extraShown) ribbon.say('sys.extra');
+    extraShown = now;
+  }
   function updateLamps({ silent = false } = {}) {
     if (freeMode) return;
     let newly = false;
@@ -362,6 +384,8 @@ export function mountBench(ctx, params) {
     }
     if (newly && !silent) cue(ctx.audio, 'lamp');
     const allOk = P.rules.every((r) => ruleTest(r, st).ok);
+    markExtraPins();
+    if (!allOk && said.has('sys.play.first') && !st.heard) said.delete('sys.play.first');
     if (allOk && !st.heard && !said.has('sys.play.first') && !solvedNow) {
       said.add('sys.play.first');
       ribbon.say('sys.play.first');

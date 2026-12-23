@@ -7,6 +7,16 @@ export const GIFTS = {
   trio: { friend: 'bella', fit: 'skaters', near: 'bell', off: 'fox' },
 };
 
+/** Where the three figurines stand on the tray, left to right. The fitting one is not always first. */
+const TRAY = {
+  mia: ['near', 'fit', 'off'],
+  hugh: ['off', 'near', 'fit'],
+  olivia: ['fit', 'off', 'near'],
+  luke: ['near', 'off', 'fit'],
+  trio: ['off', 'fit', 'near'],
+};
+export const trayOf = (key) => TRAY[key].map((k) => GIFTS[key][k]);
+
 export const GIFT_IDS = Object.keys(GIFTS);
 
 /** Boxes that are not a choice: the first box and Orlo's thank-you. */
