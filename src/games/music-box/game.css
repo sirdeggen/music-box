@@ -454,3 +454,4 @@
 .notepanel .closer { height: 72px; }
 .panel { background: linear-gradient(160deg, rgba(251, 250, 255, .95), rgba(233, 234, 246, .93)); }
 .overlay { background: rgba(14, 14, 43, .62); }
+.minicyl { position: absolute; pointer-events: none; border-radius: 16px; box-shadow: 0 8px 18px rgba(21, 21, 58, .4); }

@@ -22,6 +22,7 @@ import { PLACES as CHAPTER_PLACE, askLines, solvedLines } from '../story.js';
 import { GIFTS } from '../gifts.js';
 import { columnsOf } from '../tunes.js';
 import { openKeep, openShelfFull, openTunes } from './freeTools.js';
+import { createMiniCylinder } from '../machine.js';
 import { indexOfPuzzle } from '../story.js';
 
 const GEAR_OF = { 18: 'slow', 12: 'walk', 8: 'quick' };
@@ -109,6 +110,8 @@ export function mountBench(ctx, params) {
   const ribbon = createRibbon(ctx, { withSpeaker: true });
   const home = sq(ctx, { name: 'home', label: 'Home', test: 'home', size: 72, onPress: () => ctx.home() });
   const back = sq(ctx, { name: 'back', label: 'Back', test: 'back', size: 72, onPress: () => ctx.back() });
+  const mini = createMiniCylinder();
+  let lastPos = 0;
   const crankWrap = el('div', 'crank');
   crankWrap.dataset.test = 'crank';
   crankWrap.setAttribute('role', 'slider');
@@ -128,7 +131,7 @@ export function mountBench(ctx, params) {
   const solvedLayer = el('div', 'solvedglow');
   const nextBtn = pill(ctx, { name: 'next', label: 'Next', test: 'next', primary: true, minW: 160, onPress: () => advance() });
   nextBtn.hidden = true;
-  root.append(audrey, globeWrap, ribbon.el, ribbon.speaker, home, back, lampsRow, crankWrap, controlsLayer, solvedLayer, nextBtn, wren);
+  root.append(audrey, globeWrap, ribbon.el, ribbon.speaker, home, back, lampsRow, crankWrap, controlsLayer, solvedLayer, nextBtn, wren, mini.el);
 
   const ctl = {};
   function makeControl(key) {
@@ -397,7 +400,10 @@ export function mountBench(ctx, params) {
     ctx.layout = L;
     root.dataset.orient = L.landscape ? 'land' : 'port';
     // art and snow
-    art.innerHTML = placeSvg(placeName, view.w, view.h, L.landscape ? { focus: { x: view.insets.left + 118, y: L.ribbon.y + L.ribbon.h * 0.62, r: Math.min(152, view.h * 0.21), noMoon: true }, floor: 0.93, noShelves: true } : { focus: { x: view.w * 0.54, y: L.band.y + L.band.h * 0.5, r: Math.min(L.band.h * 0.42, 130), moonPos: [1.3, 0.62, 0.2] }, floor: 0.93, noShelves: true });
+    // the moon is never behind the plate or the ribbon: it goes beside the plate when there is room, over the portrait band, or is left out
+    const roomR = view.w - view.insets.right - (L.plate.x + L.plate.w);
+    const moonOpt = L.landscape ? (roomR >= 170 ? { moon: { x: L.plate.x + L.plate.w + roomR / 2, y: view.h * 0.2, r: Math.min(80, roomR * 0.36) } } : { noMoon: true }) : { moon: { x: view.w * 0.5, y: L.band.y + L.band.h * 0.4, r: Math.min(64, L.band.h * 0.24) } };
+    art.innerHTML = placeSvg(placeName, view.w, view.h, L.landscape ? { focus: { x: view.insets.left + 118, y: L.ribbon.y + L.ribbon.h * 0.62, r: Math.min(152, view.h * 0.21), noMoon: true }, floor: 0.93, noShelves: true, ...moonOpt } : { focus: { x: view.w * 0.54, y: L.band.y + L.band.h * 0.5, r: Math.min(L.band.h * 0.42, 130), moonPos: [1.3, 0.62, 0.2] }, floor: 0.93, noShelves: true, ...moonOpt });
     snow.resize(view.w, view.h);
     // fixed pieces
     place(home, L.home);
@@ -420,6 +426,10 @@ export function mountBench(ctx, params) {
     globeWrap.querySelector('svg').setAttribute('width', gd);
     globeWrap.querySelector('svg').setAttribute('height', gd * 160 / 140);
     place(wren, { x: L.wren.x, y: L.wren.y, w: L.wren.w, h: L.wren.h });
+    // on wide screens the real machine sits beside the plate: the brass cylinder the plate is drawn from
+    const roomRight = view.w - view.insets.right - (L.plate.x + L.plate.w);
+    mini.el.hidden = !(L.landscape && roomRight >= 190);
+    if (!mini.el.hidden) place(mini.el, { x: L.plate.x + L.plate.w + 20, y: L.plate.y + L.plate.h - 96 });
     // lamps / tools
     place(lampsRow, L.lamps);
     lampsRow.style.justifyContent = !freeMode && META[P.id].ui.includes('follower') ? 'flex-start' : 'center';
@@ -444,6 +454,7 @@ export function mountBench(ctx, params) {
     board.render();
     refreshThreads();
     updateFollowerRail();
+    drawMini(lastPos);
   }
 
   function refreshControls() {
@@ -533,7 +544,8 @@ export function mountBench(ctx, params) {
     followers: () => (follow() ? Array.from({ length: voices() - 1 }, () => ({ d: follow() })) : []),
     onFrame: (pos, fp) => {
       board.setBars(pos, fp);
-      if (pos != null) turn(pos);
+      if (pos != null) { turn(pos); lastPos = pos; }
+      drawMini(pos ?? lastPos);
     },
     onColumn: ({ col, rows, voice }) => {
       if (voice === 0) { board.pluck(rows.filter((r) => r >= rowBase() && r < rowBase() + 8), { col }); sway(); } else board.pluck(rows.filter((r) => r >= rowBase() && r < rowBase() + 8), {});
@@ -584,6 +596,7 @@ export function mountBench(ctx, params) {
     board.render({ fresh });
     refreshThreads();
     refreshControls();
+    drawMini(lastPos);
     updateLamps();
     scheduleIdle();
     hintRung = 0;
@@ -759,6 +772,7 @@ export function mountBench(ctx, params) {
   let crankDrag = false;
   const turnTo = (a) => { crankWrap.querySelector('.wheel').style.transform = `rotate(${a}rad)`; };
   let wheelAngle = 0;
+  function drawMini(pos) { if (!mini.el.hidden) mini.draw(columns(), nCols(), pos, rowBase()); }
   function turn(pos) { wheelAngle = (pos / 8) * Math.PI * 2; turnTo(wheelAngle); globeWrap.querySelector('.turn').style.transform = `scaleX(1) rotate(${(pos / nCols()) * 360}deg)`; }
   crankWrap.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
@@ -809,6 +823,8 @@ export function mountBench(ctx, params) {
     player.crank(prev, next);
     board.setBars(crankPos, follow() ? Array.from({ length: voices() - 1 }, (_, i) => crankPos - (i + 1) * follow()).map((p) => (p >= 0 ? p : null)) : []);
     turn(crankPos);
+    lastPos = crankPos;
+    drawMini(crankPos);
     crankWrap.setAttribute('aria-valuenow', String(Math.round(crankPos * 10) / 10));
     if (Math.floor(crankPos * 8 / 1) !== tickAng) { tickAng = Math.floor(crankPos * 8); cue(ctx.audio, 'ratchet'); }
   }

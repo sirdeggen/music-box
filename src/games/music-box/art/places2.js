@@ -102,9 +102,9 @@ export function hill(w, h, opts = {}) {
   let s = open(w, h, 'place-hill');
   s += sky(`${g}s`, w, h, [[0, C.midnight], [0.5, C.dusk], [0.85, C.lav], [1, C.champ]], 1);
   s += stars(w, h, 40, 7, h * 0.5);
-  const mx = w * (land ? 0.8 : 0.7);
-  const my = h * (land ? 0.34 : 0.26);
-  s += moon(mx, my, Math.min(110, Math.min(w, h) * 0.14));
+  const mx = opts.moon?.x ?? w * (land ? 0.8 : 0.7);
+  const my = opts.moon?.y ?? h * (land ? 0.34 : 0.26);
+  if (!opts.noMoon) s += moon(mx, my, opts.moon?.r ?? Math.min(110, Math.min(w, h) * 0.14));
   // far hills, the village lights
   s += `<path d="M0 ${r1(h * 0.62)} Q${r1(w * 0.25)} ${r1(h * 0.5)} ${r1(w * 0.5)} ${r1(h * 0.6)} T${r1(w)} ${r1(h * 0.56)} V${r1(h)} H0Z" fill="${shade(C.dusk, -0.3)}"/>`;
   for (let i = 0; i < 22; i += 1) s += `<circle cx="${r1(w * (0.1 + rnd() * 0.8))}" cy="${r1(h * (0.6 + rnd() * 0.05))}" r="1.8" fill="${C.lamp}" opacity=".85"/>`;
@@ -143,10 +143,10 @@ export function pond(w, h, opts = {}) {
   let s = open(w, h, 'place-pond');
   s += sky(`${g}s`, w, h, [[0, C.abyss], [0.5, C.midnight], [1, C.indigo]], 1);
   s += stars(w, h, 60, 9, shore);
-  const mx = w * (land ? 0.78 : 0.7);
-  const my = h * 0.17;
-  const mr = Math.min(120, Math.min(w, h) * 0.12);
-  s += moon(mx, my, mr);
+  const mx = opts.moon?.x ?? w * (land ? 0.78 : 0.7);
+  const my = opts.moon?.y ?? h * 0.17;
+  const mr = opts.moon?.r ?? Math.min(120, Math.min(w, h) * 0.12);
+  if (!opts.noMoon) s += moon(mx, my, mr);
   // dark pines on the far bank
   for (let i = 0; i < 14; i += 1) s += pine(w * (i / 13) + (rnd() - 0.5) * 30, shore + 6, h * (0.14 + rnd() * 0.1), shade(C.indigo, -0.45));
   s += `<rect y="${r1(shore)}" width="${r1(w)}" height="${r1(h - shore)}" fill="${C.frost}" opacity=".9"/>`;
@@ -176,7 +176,7 @@ export function square(w, h, opts = {}) {
   let s = open(w, h, 'place-square');
   s += sky(`${g}s`, w, h, [[0, C.abyss], [0.35, C.midnight], [0.75, C.dusk], [1, C.lav]], 1);
   s += stars(w, h, 50, 5, h * 0.5);
-  s += moon(w * (land ? 0.3 : 0.28), h * 0.16, Math.min(100, Math.min(w, h) * 0.11));
+  if (!opts.noMoon) s += moon(opts.moon?.x ?? w * (land ? 0.3 : 0.28), opts.moon?.y ?? h * 0.16, opts.moon?.r ?? Math.min(100, Math.min(w, h) * 0.11));
   // roofs and the clock tower
   let x = -20;
   const base = h * 0.6;
