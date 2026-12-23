@@ -76,19 +76,26 @@ export function mount(ctx, params) {
     const rowH = isRest ? btnH + 14 : 0;
     const ribbonH = 76;
     const top = insets.top + 12;
-    const cw = Math.min(w - insets.left - insets.right - 24, land ? w * 0.92 : w * 0.94);
-    const ch2 = h - top - insets.bottom - rowH - ribbonH - 28;
-    const cx = (w - cw) / 2;
+    const phone = w < 560;
+    // Audrey stands outside the cabinet: in the left strip when the screen is wide, in a band below it when it is tall
+    const ahA = land ? Math.min(h * 0.4, 320) : phone ? h * 0.2 : h * 0.26;
+    const sideW = land ? Math.round(ahA * 0.6 + 36) : 0;
+    const cw = land ? Math.min(w - insets.left - insets.right - 24 - sideW, w * 0.8) : Math.min(w - insets.left - insets.right - 24, w * 0.94);
+    const cx = land ? w - insets.right - 12 - cw : (w - cw) / 2;
+    const band = land ? 0 : Math.round(ahA * 0.78);
+    const ch2 = h - top - insets.bottom - rowH - ribbonH - 28 - band;
     cab.style.cssText = `left:${cx}px;top:${top + 80}px;width:${cw}px;height:${ch2 - 70}px`;
     cab.innerHTML = '';
     const cabH = ch2 - 70;
     const innerW = cw - 56;
-    const perRow = land ? 8 : 4;
-    const nMine = 8 / perRow;
-    const shH = (cabH - 22 - 84 - (1 + nMine) * 14 - 20) / (1 + nMine) - 6;
-    const phone = w < 560;
-    const sw = phone ? Math.floor((innerW - 3 * 10) / 4) : Math.max(64, Math.min(140, (innerW - 6 * 10) / 7, (shH * 110) / 150));
-    const mw = Math.max(64, Math.min(160, (innerW - (perRow - 1) * 12) / perRow, (shH * 110) / 150));
+    const perRow = land ? 6 : 4;
+    const nMine = Math.ceil(save.boxes.length / perRow);
+    const PLINTH = 36;
+    const storyRows = !land && !phone && boxes.length > 4 ? 2 : 1;
+    const shH = (cabH - 22 - 84 - (storyRows + nMine) * 14 - 20) / (storyRows + nMine) - 6 - PLINTH;
+    const ns = Math.ceil(Math.max(boxes.length, 3) / storyRows);
+    const sw = phone ? Math.floor((innerW - 3 * 10) / 4) : Math.max(72, Math.min(240, Math.floor((innerW - (ns - 1) * 14) / ns), (shH * 110) / 150));
+    const mw = phone ? sw : Math.max(72, Math.min(170, (innerW - (perRow - 1) * 12) / perRow, (shH * 110) / 150));
     const frame = el('div', 'cabframe');
     frame.innerHTML = `<svg class="cabsvg" viewBox="0 0 ${cw} ${cabH}" width="${cw}" height="${cabH}" aria-hidden="true"><defs><linearGradient id="cabglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.peri}" stop-opacity=".42"/><stop offset=".6" stop-color="${C.dusk}" stop-opacity=".25"/><stop offset="1" stop-color="${C.lav}" stop-opacity=".22"/></linearGradient><radialGradient id="cabwin" cx=".5" cy=".2" r=".6"><stop offset="0" stop-color="${C.frost}" stop-opacity=".5"/><stop offset="1" stop-color="${C.frost}" stop-opacity="0"/></radialGradient></defs><rect x="1" y="1" width="${cw - 2}" height="${cabH - 2}" rx="30" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="1.6"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="${C.midnight}" opacity=".62"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabglow)"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabwin)"/>${crackleSvg(cw, cabH, 11, 0.16)}<path d="M26 22 H${cw - 26}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></svg>`;
     cab.append(frame, el('div', 'doorL'), el('div', 'doorR'));
@@ -98,19 +105,21 @@ export function mount(ctx, params) {
     sh1.dataset.test = 'shelf-story';
     boxes.forEach((b) => sh1.append(boxButton({ ...b, id: b.id, story: true }, sw)));
     sh1.style.minHeight = `${sw * (150 / 110)}px`;
+    if (storyRows === 2) sh1.style.flexWrap = 'wrap';
+    sh1.style.maxWidth = `${(sw + 14) * ns}px`;
+    sh1.style.margin = '0 auto';
     shelves.append(sh1, railEl());
-    const sh2 = el('div', 'mineshelf');
-    sh2.dataset.test = 'shelf-mine';
-    for (let r = 0; r < nMine; r += 1) {
-      const rowEl = el('div', 'shelf');
-      for (let i = r * perRow; i < r * perRow + perRow; i += 1) {
-        const b = save.boxes[i];
-        if (b) rowEl.append(boxButton({ id: b.id, figurine: b.figurine, state: b, story: false }, mw));
-        else { const c = el('div', 'cradle'); c.innerHTML = cradleSvg(mw); rowEl.append(c); }
+    if (save.boxes.length) {
+      const sh2 = el('div', 'mineshelf');
+      sh2.dataset.test = 'shelf-mine';
+      for (let r = 0; r < nMine; r += 1) {
+        const rowEl = el('div', 'shelf');
+        save.boxes.slice(r * perRow, r * perRow + perRow).forEach((b) => rowEl.append(boxButton({ id: b.id, figurine: b.figurine, state: b, story: false }, mw)));
+        sh2.append(rowEl, railEl());
       }
-      sh2.append(rowEl, railEl());
+      shelves.append(sh2);
     }
-    shelves.append(sh2);
+    shelves.classList.toggle('single', !save.boxes.length);
     cab.append(shelves);
     // Orlo's drawer (only once the first tile is given)
     drawerEl.innerHTML = '';
@@ -141,8 +150,8 @@ export function mount(ctx, params) {
     place(back, { x: insets.left + 96, y: insets.top + 12 });
     // Audrey at the lower left corner, Wren on the cabinet's edge
     audrey.innerHTML = '';
-    const ah = h * 0.28;
-    const af = figureBox(personSvg('audrey', { pose: boxes.length ? 'glad' : 'idle' }), { x: insets.left + ah * 0.35 + 8, bottom: h - ry - 8, h: ah });
+    const ah = ahA;
+    const af = figureBox(personSvg('audrey', { pose: boxes.length ? 'glad' : 'idle' }), { x: land ? insets.left + 12 + (sideW - 12) / 2 : insets.left + ah * 0.35 + 8, bottom: h - ry + 14, h: ah });
     audrey.append(af);
     if (!audrey.parentNode) root.append(audrey);
     wren.style.cssText = `position:absolute;left:${cx + cw - 110}px;top:${top + 80 - 52}px;width:78px;height:70px;z-index:3`;
@@ -159,6 +168,7 @@ export function mount(ctx, params) {
     const cols = b.story ? colsOfPins(state.pins) : state.pins;
     const warmth = b.story ? (giftOf(b.figurine) ? warmthOf(b.figurine) : 1) : 1;
     e.innerHTML = boxSvg({ figurine: b.figurine, warmth, cols, n: b.story ? state.pins.length : state.n, w: width });
+    e.insertAdjacentHTML('beforeend', `<span class="plinth">${b.story ? b.title : `My box ${b.id.replace('box-', '')}`}</span>`);
     e.style.width = `${width}px`;
     if (b.dropIn) e.classList.add('dropin');
     press(ctx, e, () => openCard(b), { quiet: true });
