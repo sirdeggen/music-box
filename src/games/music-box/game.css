@@ -455,3 +455,6 @@
 .panel { background: linear-gradient(160deg, rgba(251, 250, 255, .95), rgba(233, 234, 246, .93)); }
 .overlay { background: rgba(14, 14, 43, .62); }
 .minicyl { position: absolute; pointer-events: none; border-radius: 16px; box-shadow: 0 8px 18px rgba(21, 21, 58, .4); }
+
+/* the lamps are small and many, and snow falls behind them: they get the same frosted look without a live blur */
+.lamp { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(160deg, rgba(255, 255, 255, .8), rgba(226, 235, 250, .6)); }

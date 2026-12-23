@@ -1779,4 +1779,12 @@ Written while building and playing it. Each item is a place where the spec could
 24. **Phones (390 x 844)** are usable, not composed for beauty: cells are 52 px, controls wrap, Play joins the control rows, the cabinet's story shelf wraps to two rows.
 25. **Gate and script.** The gate needed no change. `scripts/play.mjs` waits for a button that appears a moment after its scene (the card's Next), reads the newest visible copy of a control while one scene fades into the next, and waits for the half-second debounce before reloading.
 
+26. **Gear train picture.** There is no separate gear-train drawing in a mechanism bay. The three gear buttons are the gears: the chosen one spins and glows, and tapping one rolls it (a 600 ms turn) with the `gearMesh` sound. The words Slow, Walk and Quick stay hidden until 2.1 is solved, as designed.
+27. **The mini cylinder** is built (`machine.js`), shown only where the screen has 190 px or more beside the plate (landscape, wide). It is a side view of the brass drum with the pins turning past a tiny comb; it follows Play and the crank.
+28. **Fixed follower.** In 4.2, 4.3 and 5.2 a dashed mark with a numbered bead on the plate shows the column where each following voice enters (4, or 3 and 6); in 4.1 the same mark follows the dial.
+29. **Mirror.** A thin glass pane stands where the second phrase begins (column 4 in 3.3, column 6 in 5.3).
+30. **Sound off.** The hum target of 1.4 is shown as dimples, and each tile of 5.1 carries the number of its slot, so both are playable in silence.
+31. **Size.** The game script is about 250 kB (82 kB gzipped) against the 150 kB the design hoped for; it is well inside the studio's 900 kB, and the first paint is the title, drawn inline.
+32. **Frosted glass.** The ribbon, the slab and the panels use a real backdrop blur; the lamps (several, small, over falling snow) use the same frosted gradient without a live blur, so the snow canvas does not make five blurs recompute each frame.
+
 What was left as designed: every puzzle, rule, lamp, hint, line and solution count (tests prove it); the save schema and its migration; the palette; the sound recipes.
