@@ -3,7 +3,7 @@ import { cue, playNotes, stopSounds } from '../sound.js';
 import { GEARS, snug, test as ruleTest } from '../rules.js';
 import { LAMPS, META, PUZZLES, TAGS } from '../puzzles.js';
 import { LINES } from '../lines.js';
-import { benchLayout } from '../layout.js';
+import { benchLayout, wallGaps } from '../layout.js';
 import { createBoard } from '../board.js';
 import { createPlayer } from '../player.js';
 import { createRibbon } from '../ribbon.js';
@@ -461,7 +461,7 @@ export function mountBench(ctx, params) {
     // the moon is never behind the plate or the ribbon: it goes beside the plate when there is room, over the portrait band, or is left out
     const roomR = view.w - view.insets.right - (L.plate.x + L.plate.w);
     const moonOpt = L.landscape ? (roomR >= 170 ? { moon: { x: L.plate.x + L.plate.w + roomR / 2, y: view.h * 0.2, r: Math.min(80, roomR * 0.36) } } : { noMoon: true }) : { moon: { x: view.w * 0.5, y: L.band.y + L.band.h * 0.4, r: Math.min(64, L.band.h * 0.24) } };
-    art.innerHTML = placeSvg(placeName, view.w, view.h, L.landscape ? { focus: { x: L.ring.x, y: L.ring.y, r: L.ring.r, noMoon: true }, floor: 0.93, noShelves: true, noGears: true, noSign: true, ...moonOpt } : { focus: { x: view.w * 0.54, y: L.band.y + L.band.h * 0.5, r: Math.min(L.band.h * 0.42, 130), moonPos: [1.3, 0.62, 0.2] }, floor: 0.93, noShelves: true, ...moonOpt });
+    art.innerHTML = placeSvg(placeName, view.w, view.h, L.landscape ? { focus: { x: L.ring.x, y: L.ring.y, r: L.ring.r, noMoon: true }, floor: 0.93, noShelves: true, noGears: true, noSign: true, gaps: wallGaps(L, view), ...moonOpt } : { focus: { x: view.w * 0.54, y: L.band.y + L.band.h * 0.5, r: Math.min(L.band.h * 0.42, 130), moonPos: [1.3, 0.62, 0.2] }, floor: 0.93, noShelves: true, gaps: wallGaps(L, view), ...moonOpt });
     snow.resize(view.w, view.h);
     // fixed pieces
     place(home, L.home);

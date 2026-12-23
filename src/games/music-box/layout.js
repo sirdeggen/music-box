@@ -173,6 +173,24 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   return finish(L, cell);
 }
 
+/**
+ * The bare wall on each side of a plate which is narrower than the room: the place dresses it with shelves (and, where the
+ * wall reaches the ceiling, a gear). Landscape: left and right of the plate. Portrait: left of the plate.
+ */
+export function wallGaps(L, view) {
+  const right = view.insets?.right || 0;
+  const left = view.insets?.left || 0;
+  if (L.landscape) {
+    const x1 = view.w - right - 12;
+    return [{ side: 'left', x0: L.lamps.x + 6, x1: L.plate.x - 14 }, { side: 'right', x0: L.plate.x + L.plate.w + 14, x1 }].filter((g) => g.x1 - g.x0 >= 110);
+  }
+  if (L.compact) return [];
+  const y0 = L.plate.y;
+  const y1 = L.plate.y + L.plate.h;
+  // the right side belongs to Orlo's coat on its peg
+  return [{ side: 'left', x0: left + 8, x1: L.plate.x - 12, y0, y1 }].filter((g) => g.x1 - g.x0 >= 110);
+}
+
 function finish(L, cell) {
   const p = L.plate;
   L.cells = { x: p.x + FRAME + COMB_W, y: p.y + FRAME, cell, cols: L.W, rows: ROWS };

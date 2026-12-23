@@ -99,6 +99,51 @@ function boxSilhouette(x, y, bw, bh, tone = 0) {
   return `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(bw)}" height="${r1(bh)}" rx="6" fill="${tone ? '#D5CAF0' : '#FFFFFF'}" stroke="${C.silver}" stroke-width="1.4"/><rect x="${r1(x)}" y="${r1(y + bh * 0.28)}" width="${r1(bw)}" height="3" fill="url(#g-rose)"/><path d="M${r1(x + 4)} ${r1(y + 4)} h${r1(bw * 0.5)}" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/><rect x="${r1(x + bw * 0.3)}" y="${r1(y - 7)}" width="${r1(bw * 0.4)}" height="8" rx="3" fill="${C.pearl}"/>`;
 }
 
+
+/**
+ * The workshop's wall in the gaps beside a narrow plate (opts.gaps: [{ x0, x1, side }]): shelves of unfinished boxes,
+ * a jar of pins and a hanging gear, so that a four-column plate never floats in a bare wall.
+ */
+function atticGaps(gaps, w, h, seed = 5) {
+  const rnd = mulberry32(seed);
+  let s = '';
+  for (const g of gaps) {
+    const gw = g.x1 - g.x0;
+    if (gw < 110) continue;
+    const x0 = g.x0 + 6;
+    const sw = gw - 12;
+    const left = g.side === 'left';
+    // a gear on a chain from the ceiling (only where the wall reaches the ceiling)
+    const gs = Math.min(86, gw * 0.46);
+    const gx = g.x0 + gw * (left ? 0.62 : 0.38);
+    const gy = h * 0.13 + gs / 2;
+    if (g.y0 === undefined) s += `<path d="M${r1(gx)} 0 V${r1(gy - gs / 2)}" stroke="${C.steel}" stroke-width="2" stroke-dasharray="4 3"/><use href="#gear${left ? 18 : 12}" x="${r1(gx - gs / 2)}" y="${r1(gy - gs / 2)}" width="${r1(gs)}" height="${r1(gs)}" class="hang" style="transform-origin:${r1(gx)}px ${r1(gy)}px"/>`;
+    const span = g.y0 === undefined ? null : g.y1 - g.y0;
+    const shelves = span === null ? (left ? [h * 0.38, h * 0.6] : [h * 0.36]) : (left ? [g.y0 + span * 0.3, g.y0 + span * 0.66] : [g.y0 + span * 0.3]);
+    shelves.forEach((y, k) => {
+      s += `<rect x="${r1(x0)}" y="${r1(y)}" width="${r1(sw)}" height="10" rx="3" fill="url(#g-porc)" stroke="${C.silver}"/><path d="M${r1(x0 + 16)} ${r1(y + 10)} v22 M${r1(x0 + sw - 16)} ${r1(y + 10)} v22" stroke="url(#g-rose)" stroke-width="3.6" stroke-linecap="round"/>`;
+      let bx = x0 + 10;
+      let i = 0;
+      while (bx < x0 + sw - 44) {
+        const bwid = Math.min(x0 + sw - 10 - bx, 38 + rnd() * 24);
+        const bh = 26 + rnd() * 20;
+        if (k === 0 && !left && i === 1) { // a little glass jar of pins beside the boxes
+          s += `<rect x="${r1(bx)}" y="${r1(y - 34)}" width="30" height="34" rx="8" fill="#fff" fill-opacity=".35" stroke="${C.silver}" stroke-width="1.6"/><rect x="${r1(bx + 3)}" y="${r1(y - 38)}" width="24" height="6" rx="3" fill="url(#g-rose)"/>${[[8, 8], [15, 14], [22, 9], [12, 22], [20, 24]].map(([dx, dy]) => `<circle cx="${r1(bx + dx)}" cy="${r1(y - 34 + dy)}" r="3.6" fill="url(#g-pin)"/>`).join('')}`;
+          bx += 40;
+        } else if (k === 1 && i === 2) { // a loose gear leaning on the second shelf
+          s += `<use href="#gear8" x="${r1(bx)}" y="${r1(y - 40)}" width="40" height="40"/>`;
+          bx += 48;
+        } else {
+          s += boxSilhouette(bx, y - bh, bwid, bh, (i + k) % 2);
+          bx += bwid + 8;
+        }
+        i += 1;
+      }
+    });
+  }
+  return s;
+}
+
 /**
  * The attic workshop at dusk. opts.focus: { x, y, r } centre and radius of the round window.
  * opts.floor: where the bench top starts (fraction of h).
@@ -160,6 +205,7 @@ export function attic(w, h, opts = {}) {
   s += `<path d="M${r1(lx - 18)} ${r1(ly)} H${r1(lx + 18)} L${r1(lx + 14)} ${r1(ly - 6)} H${r1(lx - 14)} Z" fill="url(#g-rose)"/><path d="M${r1(lx)} ${r1(ly - 6)} L${r1(lx - 18)} ${r1(ly - 54)} L${r1(lx + 22)} ${r1(ly - 74)}" fill="none" stroke="url(#g-rose)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M${r1(lx + 10)} ${r1(ly - 84)} Q${r1(lx + 40)} ${r1(ly - 96)} ${r1(lx + 48)} ${r1(ly - 66)} Z" fill="${C.pearl}" stroke="${C.silver}"/><circle cx="${r1(lx + 40)}" cy="${r1(ly - 68)}" r="7" fill="${C.lamp}"/>`;
   // the bench: a slab of pale frosted glass on steel legs
   s += `<rect y="${r1(floorY)}" width="${r1(w)}" height="${r1(h - floorY)}" fill="#8791D6"/><rect y="${r1(floorY)}" width="${r1(w)}" height="14" fill="url(#${wg}f)"/><rect y="${r1(floorY)}" width="${r1(w)}" height="3" fill="#fff" opacity=".95"/><rect y="${r1(floorY + 14)}" width="${r1(w)}" height="${r1(h - floorY - 14)}" fill="${C.corn}" opacity=".35"/><path d="M0 ${r1(floorY + 5)} H${r1(w)}" stroke="#fff" stroke-opacity=".7"/><rect y="${r1(floorY + 18)}" width="${r1(w)}" height="3" fill="${C.rose}" opacity=".7"/>`;
+  if (opts.gaps) s += atticGaps(opts.gaps, w, h);
   if (opts.props) s += benchProps(w, h, floorY);
   s += `<g>${dustMotes(w, h)}</g>`;
   s += '</svg>';
