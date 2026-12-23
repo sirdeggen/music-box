@@ -1,0 +1,140 @@
+import { CAST } from '../../../cast.js';
+import { resolveContinue } from '../save.js';
+import { benchLayout, titleLayout } from '../layout.js';
+import { placeSvg } from '../art/places.js';
+import { personSvg, setPose } from '../art/people.js';
+import { bigBoxSvg, figurineInner, globeSvg, wrenSvg } from '../art/props.js';
+import { createSnow } from '../art/snow.js';
+import { icon } from '../art/icons.js';
+import { GRAIN } from '../art/kit.js';
+import { cue } from '../sound.js';
+import { el, pill, place, press, sq } from '../ui.js';
+import { grownups, newGameAsk } from './overlays.js';
+
+void benchLayout; void CAST;
+export function mount(ctx) {
+  const root = el('div', 'scene title');
+  root.dataset.test = 'title';
+  root.dataset.place = 'attic';
+  const art = el('div', 'art');
+  const mist = el('div', 'mist');
+  mist.innerHTML = '<i></i><i></i>';
+  const snowCanvas = el('canvas', 'snow');
+  const world = el('div', 'world');
+  const grain = el('div', 'grain');
+  grain.style.backgroundImage = GRAIN;
+  const vig = el('div', 'vig');
+  const frost = el('div', 'frosttitle');
+  frost.innerHTML = '<h1 aria-label="Music Box"><span class="t1">Music Box</span><span class="t2" aria-hidden="true">Music Box</span></h1>';
+  const wrenWrap = el('div', 'wrenwrap');
+  wrenWrap.innerHTML = wrenSvg();
+  const boxWrap = el('div', 'bigboxwrap');
+  boxWrap.innerHTML = bigBoxSvg();
+  const globe = el('div', 'globewrap titleglobe');
+  globe.innerHTML = globeSvg(180, figurineInner('wren'));
+  const aud = el('div', 'audrey tl');
+  aud.innerHTML = personSvg('audrey', { pose: 'cranking' });
+  const slab = el('div', 'slab');
+  world.append(art, mist, snowCanvas, boxWrap, globe, wrenWrap, aud);
+  root.append(world, vig, grain, frost, slab);
+
+  const save = ctx.store.save;
+  const cont = resolveContinue(save);
+  const hasStory = cont.kind === 'continue';
+  const home = sq(ctx, { name: 'home', label: 'Home', test: 'home', size: 72, onPress: () => ctx.home() });
+  const voiceBtn = sq(ctx, { name: 'voice', label: 'Voice', aria: 'Voice', test: 'voice-toggle', size: 72, onPress: () => { ctx.setVoice(!ctx.store.save.settings.voice); sync(); } });
+  const soundBtn = sq(ctx, { name: 'sound', label: 'Sound', aria: 'Sound', test: 'sound-toggle', size: 72, onPress: () => { ctx.setSound(!ctx.store.save.settings.sound); sync(); } });
+  const grown = sq(ctx, { name: 'grown', label: 'Grown-ups', aria: 'Grown-ups', test: 'grownups', size: 72, onPress: () => grownups(ctx, root) });
+  grown.querySelector('.lb').textContent = 'Adults';
+  const sync = () => {
+    voiceBtn.classList.toggle('off', !ctx.store.save.settings.voice);
+    soundBtn.classList.toggle('off', !ctx.store.save.settings.sound);
+    voiceBtn.setAttribute('aria-pressed', String(ctx.store.save.settings.voice));
+    soundBtn.setAttribute('aria-pressed', String(ctx.store.save.settings.sound));
+  };
+  sync();
+  root.append(home, soundBtn, voiceBtn, grown);
+  // a long press on the title also opens the note
+  let lp = 0;
+  frost.addEventListener('pointerdown', () => { lp = setTimeout(() => grownups(ctx, root), 700); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => frost.addEventListener(t, () => clearTimeout(lp)));
+
+  // the primary buttons
+  const primary = pill(ctx, { name: 'next', label: hasStory ? 'Continue' : 'Begin', test: hasStory ? 'continue' : 'begin', primary: true, minW: 228, onPress: () => (hasStory ? ctx.resume() : ctx.begin()) });
+  const newBtn = hasStory ? pill(ctx, { name: 'again', label: 'New game', test: 'new-game', h: 72, minW: 228, onPress: () => newGameAsk(ctx, root, { onConfirm: () => { ctx.newGame(); ctx.go('title'); } }) }) : null;
+  const freeBtn = pill(ctx, { name: 'free', label: 'Free play', test: 'free-play', h: 72, minW: 228, onPress: () => ctx.freePlay({ name: 'title', params: {} }) });
+  if (hasStory) {
+    const where = el('div', 'where');
+    where.innerHTML = `<i class="thumb"></i><span>${cont.label}</span>`;
+    slab.append(where);
+  }
+  slab.append(primary);
+  if (newBtn) slab.append(newBtn);
+  slab.append(freeBtn);
+  root.dataset.has = hasStory ? 'story' : 'new';
+
+  const snow = createSnow(snowCanvas, { count: 70, seed: 9 });
+  let aTimer = 0;
+
+  function layout() {
+    const { w, h, insets } = ctx.view;
+    const T = titleLayout(w, h, insets);
+    const land = T.landscape;
+    root.dataset.orient = land ? 'land' : 'port';
+    world.style.cssText = `width:${w}px;height:${h}px`;
+    // the window, the moon, the bench
+    const win = land ? { x: w * 0.355, y: h * 0.4, r: Math.min(h * 0.46, w * 0.34) } : { x: w * 0.5, y: h * 0.33, r: Math.min(w * 0.49, h * 0.28) };
+    win.moonPos = land ? [1.5, 0.62, 0.23] : [1.52, 0.78, 0.2];
+    art.innerHTML = placeSvg('attic', w, h, { focus: win, floor: land ? 0.78 : 0.76, props: true, noShelves: true, lamp: land ? 0.5 : 0.9 });
+    snow.resize(w, h);
+    const benchY = h * (land ? 0.78 : 0.76);
+    // the title, lettered in frost on the pane
+    const tSize = land ? 128 : 104;
+    frost.style.cssText = land ? `left:${Math.max(insets.left + 12, w * 0.07)}px;top:${h * 0.07 + insets.top / 2}px;font-size:${tSize}px` : `left:${w * 0.1}px;top:${h * 0.07 + insets.top}px;font-size:${tSize}px`;
+    // the big box on the bench
+    const bw = land ? Math.min(500, w * 0.5) : Math.min(520, w * 0.78);
+    const bh = bw * 290 / 460;
+    boxWrap.style.cssText = `left:${land ? w * 0.18 : (w - bw) / 2 + w * 0.06}px;top:${benchY - bh * 0.86}px;width:${bw}px;height:${bh}px`;
+    const gd = bw * 0.4;
+    globe.style.cssText = `left:${parseFloat(boxWrap.style.left) + bw * 0.5 - gd / 2}px;top:${benchY - bh * 0.86 + bh * 0.3 - gd * 1.12}px;width:${gd}px;height:${gd * 160 / 140}px`;
+    globe.querySelector('svg').setAttribute('width', gd);
+    globe.querySelector('svg').setAttribute('height', gd * 160 / 140);
+    const ah = land ? Math.min(h * 0.43, 340) : Math.min(h * 0.35, 360);
+    aud.style.cssText = `left:${land ? Math.max(insets.left, 10) : w * 0.0}px;top:${benchY - ah * 0.78}px;height:${ah}px;width:${ah * 200 / 340}px`;
+    aud.querySelector('svg').style.cssText = 'width:100%;height:100%';
+    const wl = parseFloat(boxWrap.style.left) + bw * 0.83;
+    wrenWrap.style.cssText = `left:${wl}px;top:${benchY - bh * 0.86 + bh * 0.2 - 54}px;width:78px;height:70px`;
+    // buttons
+    place(home, { x: T.home.x, y: T.home.y });
+    [soundBtn, voiceBtn, grown].forEach((b, i) => place(b, { x: T.top[i].x, y: T.top[i].y }));
+    const sh = hasStory ? 84 + 72 + 72 + 56 + 4 * 12 + 24 : 84 + 72 + 3 * 12 + 24;
+    if (land) {
+      slab.style.cssText = `left:${T.slab.x}px;top:${h - insets.bottom - 24 - sh}px;width:${T.slab.w}px;height:${sh}px`;
+      slab.classList.remove('row');
+    } else {
+      slab.style.cssText = `left:${T.slab.x}px;top:${h - insets.bottom - 20 - 130}px;width:${T.slab.w}px;height:130px`;
+      slab.classList.add('row');
+    }
+    // fit the pills to the slab
+    const buttons = [primary, newBtn, freeBtn].filter(Boolean);
+    if (!land) {
+      const bwid = Math.floor((T.slab.w - 24 - 12 * (buttons.length - 1)) / buttons.length);
+      buttons.forEach((b) => { b.style.minWidth = '0'; b.style.width = `${bwid}px`; });
+    } else {
+      buttons.forEach((b) => { b.style.minWidth = '0'; b.style.width = `${T.slab.w - 32}px`; });
+    }
+  }
+  const un = ctx.onResize(layout);
+  layout();
+  const turnLoop = () => {};
+  void turnLoop;
+  return {
+    el: root,
+    boot() { snow.start(); cue(ctx.audio, 'press'); aTimer = setInterval(() => { const f = aud.querySelector('svg.fig'); if (f) setPose(f, 'cranking'); }, 6000); },
+    destroy() { un(); snow.destroy(); clearInterval(aTimer); root.remove(); },
+    onVisible(v) { if (v) snow.start(); else snow.stop(); },
+    api: { state: () => ({ scene: 'title', hasStory, label: cont.label }) },
+    ribbon: null,
+  };
+}
+void icon; void press;

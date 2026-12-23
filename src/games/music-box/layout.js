@@ -59,14 +59,14 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
     const cols = Math.min(n, columnsThatFit(areaW, cell));
     const plateW = COMB_W + cols * cell + FRAME * 2;
     const topEdge = i.top + 6;
-    const lampsH = MIN_TAP;
+    const lampsH = spec.free ? BTN_SMALL : MIN_TAP;
     const stack = lampsH + 6 + plateH + 6 + BTN;
     const avail = height - i.top - i.bottom - 12;
     const extra = Math.max(0, avail - stack);
     const y0 = topEdge + extra / 2;
     // The plate and its controls sit together, centred in the area right of the left column.
     const px = areaX + Math.max(0, (areaW - plateW) / 2);
-    L.lamps = box(px, y0, plateW, lampsH);
+    L.lamps = box(areaX, y0, areaW, lampsH);
     L.plate = box(px, y0 + lampsH + 6, plateW, plateH);
     const cy = L.plate.y + plateH + 6;
     const items = [...keys, 'play'];
@@ -89,7 +89,8 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
     L.globe = { cx: left + LEFT_COL - globeD / 2 - 8, cy: L.ribbon.y + L.ribbon.h + 10 + globeD / 2, d: globeD };
     L.scene = box(0, 0, width, height);
     L.W = cols;
-    L.tools = box(px, y0, plateW, lampsH);
+    L.tools = L.lamps;
+    L.wren = box(left + LEFT_COL - 76, i.top + 8, 68, 62);
     return finish(L, cell);
   }
   // Portrait and phones: a scene band on top, then ribbon, lamps, plate, and the controls beside or above the plate.
@@ -118,7 +119,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
     items.forEach((key, k) => L.controls.push({ key, x: i.left + 8 + (k % perRow) * (sz + 6), y: yCursor - rowsH + Math.floor(k / perRow) * (sz + 6), s: sz }));
     yCursor -= rowsH + 4;
   }
-  const lampsH = compact ? MIN_TAP : MIN_TAP;
+  const lampsH = spec.free ? BTN_SMALL : MIN_TAP;
   const lampRows = compact && lampCount > 2 ? 2 : 1;
   L.lamps = box(i.left + 12, yCursor - 8 - lampsH * lampRows - (lampRows - 1) * 6, width - i.left - i.right - 24, lampsH * lampRows + (lampRows - 1) * 6);
   const ribbonH = compact ? 96 : 72;
@@ -135,6 +136,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   L.play = { key: 'play', x: width - i.right - 12 - BTN, y: Math.min(L.ribbon.y - 8 - BTN, L.globe.cy + globeD / 2 + 8), s: BTN };
   L.W = cols;
   L.tools = box(L.lamps.x, L.lamps.y, L.lamps.w, L.lamps.h);
+  L.wren = box(i.left + 12 + 2 * (BTN_SMALL + 12) + 8, i.top + 14, 68, 62);
   return finish(L, cell);
 }
 

@@ -211,9 +211,12 @@ const CUES = {
 
 export const CUE_NAMES = Object.keys(CUES);
 
+/** Sound off mutes every effect but the notes of the tune she is making. */
+export const cues = { on: true };
+
 export function cue(audio, name) {
   const fn = CUES[name];
-  if (!fn) return;
+  if (!fn || !cues.on) return;
   mix(audio, fn);
 }
 

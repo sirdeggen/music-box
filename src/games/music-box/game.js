@@ -1,11 +1,11 @@
 import './game.css';
-import { mountGame } from './play.js';
+import { createApp } from './app.js';
 
 export function mount(root, api) {
-  let dev = null;
+  const app = createApp(root, api);
   if (import.meta.env.DEV) {
-    const params = new URLSearchParams(location.search);
-    dev = params.get('musicbox');
+    const scene = new URLSearchParams(location.search).get('musicbox');
+    if (scene) window.__musicBoxDev?.(scene);
   }
-  return mountGame(root, { ...api, dev });
+  return { destroy: () => app.destroy() };
 }

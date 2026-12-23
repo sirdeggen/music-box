@@ -117,10 +117,12 @@ export function bigBoxSvg() {
   return `<svg class="bigbox" viewBox="0 0 460 290" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
  <defs><linearGradient id="${g}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.mist}"/><stop offset="1" stop-color="${C.frost}"/></linearGradient></defs>
  <ellipse cx="230" cy="276" rx="214" ry="12" fill="${C.midnight}" opacity=".35"/>
- <path d="M44 96 Q44 14 230 14 Q416 14 416 96 L406 128 H54 Z" fill="url(#${g}l)" stroke="${C.silver}" stroke-width="2"/>
- <path d="M70 100 Q74 36 230 34 Q386 36 390 100 Z" fill="${C.dusk}" opacity=".9"/>
- <path d="M70 100 Q74 36 230 34 Q386 36 390 100" fill="none" stroke="${C.roseL}" stroke-width="3"/>
- <g opacity=".85">${Array.from({ length: 16 }, (_, i) => `<circle cx="${96 + ((i * 97) % 270)}" cy="${48 + ((i * 41) % 40)}" r="${i % 3 ? 1.2 : 1.9}" fill="${C.moon}"/>`).join('')}<path d="M330 54 A17 17 0 1 0 344 78 A14 14 0 0 1 330 54Z" fill="${C.moon}"/></g>
+ <rect x="46" y="22" width="368" height="112" rx="36" fill="url(#${g}l)" stroke="${C.silver}" stroke-width="2"/>
+ <rect x="62" y="36" width="336" height="92" rx="26" fill="${C.dusk}"/>
+ <rect x="62" y="36" width="336" height="92" rx="26" fill="none" stroke="${C.roseL}" stroke-width="3"/>
+ <path d="M70 120 Q230 54 390 120 V128 H70Z" fill="${C.indigo}" opacity=".55"/>
+ <g opacity=".9">${Array.from({ length: 16 }, (_, i) => `<circle cx="${84 + ((i * 97) % 250)}" cy="${48 + ((i * 41) % 40)}" r="${i % 3 ? 1.2 : 1.9}" fill="${C.moon}"/>`).join('')}<path d="M342 52 A17 17 0 1 0 356 78 A14 14 0 0 1 342 52Z" fill="${C.moon}"/></g>
+ <path d="M52 40 Q60 26 84 24" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
  <path d="M40 124 H420 L430 252 Q430 270 410 270 H50 Q30 270 30 252 Z" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="2"/>
  <path d="M30 126 H430" stroke="url(#g-rose)" stroke-width="10" stroke-linecap="round"/>
  <path d="M44 122 H416" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>

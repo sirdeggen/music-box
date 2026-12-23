@@ -1,0 +1,899 @@
+import { loop } from '../../../kit/motion.js';
+import { cue, playNotes, stopSounds } from '../sound.js';
+import { GEARS, snug, test as ruleTest } from '../rules.js';
+import { LAMPS, META, PUZZLES, TAGS } from '../puzzles.js';
+import { LINES } from '../lines.js';
+import { benchLayout } from '../layout.js';
+import { createBoard } from '../board.js';
+import { createPlayer } from '../player.js';
+import { createRibbon } from '../ribbon.js';
+import { createSnow } from '../art/snow.js';
+import { placeSvg } from '../art/places.js';
+import { personSvg, setPose } from '../art/people.js';
+import { crankSvg, figurineInner, globeSvg, wrenSvg } from '../art/props.js';
+import { icon } from '../art/icons.js';
+import { GRAIN } from '../art/kit.js';
+import { el, lampEl, pill, place, press, setLamp, sq } from '../ui.js';
+import { stepsTo, suggest } from '../hints.js';
+import { angleDelta, moveByAngle, pointerAngle } from '../sweep.js';
+import { dragSpin, followPosition } from '../crank.js';
+import { lockedSet } from '../solver.js';
+import { PLACES as CHAPTER_PLACE, askLines, solvedLines } from '../story.js';
+import { GIFTS } from '../gifts.js';
+
+const GEAR_OF = { 18: 'slow', 12: 'walk', 8: 'quick' };
+const GEAR_WORD = { slow: 'Slow', walk: 'Walk', quick: 'Quick' };
+const clone = (v) => JSON.parse(JSON.stringify(v));
+
+/** The figurine that stands in the globe for a puzzle's friend. */
+export function globeFigurine(p, save) {
+  if (!p) return 'sun';
+  const ch = p.ch;
+  if (ch === 1) return 'wren';
+  if (ch === 5) return 'tower';
+  const g = Object.values(GIFTS).find((x) => x.friend === p.friend || (p.friend === 'bella' && x.friend === 'bella'));
+  void save;
+  return g ? g.fit : 'sun';
+}
+
+/**
+ * The pin bench. Mode puzzle (params.puzzleId) or free play (params.free).
+ * It owns the plate, the comb sweep, the crank, Audrey, the globe, Wren, the lamps and the hint ladder.
+ */
+export function mountBench(ctx, params) {
+  const P = params.puzzleId ? PUZZLES.find((p) => p.id === params.puzzleId) : null;
+  const freeMode = !P;
+  const save = ctx.store.save;
+  const root = el('div', `scene bench ${freeMode ? 'free' : 'puzzle'}`);
+  const placeName = freeMode ? (params.place || 'attic') : CHAPTER_PLACE[P.ch];
+  root.dataset.place = placeName;
+  root.dataset.test = 'bench';
+  const art = el('div', 'art');
+  const mist = el('div', 'mist');
+  mist.innerHTML = '<i></i><i></i><i></i>';
+  const snowCanvas = el('canvas', 'snow');
+  const grain = el('div', 'grain');
+  grain.style.backgroundImage = GRAIN;
+  const vig = el('div', 'vig');
+  root.append(art, mist, snowCanvas, vig, grain);
+
+  // ----- state -----
+  let st;
+  const saveWork = () => ctx.store.update((s) => {
+    if (freeMode) return;
+    s.work = { puzzle: P.id, pins: st.pins.slice(), comb: st.comb, gear: st.gear, follow: st.follow, order: st.order.slice(), heard: st.heard, played: { ...st.played }, view: board ? board.view : 0 };
+  });
+  if (!freeMode) {
+    const w = save.work && save.work.puzzle === P.id ? save.work : null;
+    const startComb = P.comb === 'choose' ? P.startComb || 'sun' : P.comb;
+    st = {
+      pins: (w?.pins ?? P.preset).slice(),
+      comb: w ? w.comb : startComb,
+      gear: w ? w.gear : P.gear === 'choose' ? 'walk' : P.gear,
+      follow: w ? w.follow : P.follow === 'choose' ? 0 : P.follow,
+      order: w ? w.order.slice() : [],
+      heard: w ? w.heard : false,
+      played: w ? { ...w.played } : { sun: false, moon: false },
+    };
+  }
+  const fs = freeMode ? save.free : null;
+  let undo = [];
+  let done = !freeMode && !!save.story.solved[P.id] && params.review !== false ? false : false;
+  let solvedNow = false;
+  let placed = [];
+  let handMode = false;
+  let hintRung = 0;
+  let hintAt = 0;
+  let wiggles = 0;
+  let idleTimer = 0;
+  let linesLeft = [];
+  let board = null;
+  let view = ctx.view;
+  let L = null;
+  let flash = 0;
+  const said = ctx.flags;
+
+  const nCols = () => (freeMode ? fs.n : P.n);
+  const comb = () => (freeMode ? fs.comb : st.comb);
+  const gearOf = () => (freeMode ? fs.gear : st.gear);
+  const follow = () => (freeMode ? fs.follow : st.follow);
+  const voices = () => (freeMode ? fs.voices : P.voices || 2);
+  const rowBase = () => (freeMode ? fs.rowOffset : 0);
+  const columns = () => (freeMode ? fs.pins : st.pins.map((r) => (r === null || r === undefined ? [] : [r])));
+  const rowsAt = (c) => columns()[c] || [];
+  const locked = (col, row) => (!freeMode && lockedSet(P).has(col) && st.pins[col] === row);
+
+  // ----- DOM -----
+  const ribbon = createRibbon(ctx, { withSpeaker: true });
+  const home = sq(ctx, { name: 'home', label: 'Home', test: 'home', size: 72, onPress: () => ctx.home() });
+  const back = sq(ctx, { name: 'back', label: 'Back', test: 'back', size: 72, onPress: () => ctx.back() });
+  const crankWrap = el('div', 'crank');
+  crankWrap.dataset.test = 'crank';
+  crankWrap.setAttribute('role', 'slider');
+  crankWrap.setAttribute('aria-label', 'Crank');
+  crankWrap.setAttribute('aria-valuemin', '0');
+  crankWrap.tabIndex = 0;
+  crankWrap.innerHTML = crankSvg();
+  const audrey = el('div', 'audrey');
+  audrey.innerHTML = personSvg('audrey', { pose: 'idle', crop: 'waist' });
+  const globeWrap = el('div', 'globewrap');
+  const fig = freeMode ? fs.figurine : globeFigurine(P, save);
+  globeWrap.innerHTML = globeSvg(170, figurineInner(fig));
+  const lampsRow = el('div', 'lamprow');
+  const wren = el('div', 'wrenwrap');
+  wren.innerHTML = wrenSvg();
+  const controlsLayer = el('div', 'controls');
+  const solvedLayer = el('div', 'solvedglow');
+  const nextBtn = pill(ctx, { name: 'next', label: 'Next', test: 'next', primary: true, minW: 160, onPress: () => advance() });
+  nextBtn.hidden = true;
+  root.append(audrey, globeWrap, ribbon.el, ribbon.speaker, home, back, lampsRow, crankWrap, controlsLayer, solvedLayer, nextBtn, wren);
+
+  const ctl = {};
+  function makeControl(key) {
+    if (ctl[key]) return ctl[key];
+    let b;
+    const s = 84;
+    if (key === 'dish') {
+      b = sq(ctx, { name: 'pins', label: 'Pins', aria: 'Pin dish', test: 'dish', size: s });
+      b.classList.add('dish');
+      b.innerHTML = `<svg class="dishart" viewBox="0 0 60 36" aria-hidden="true"><ellipse cx="30" cy="26" rx="26" ry="9" fill="#DCE6F7" stroke="#fff" stroke-width="1.5"/><ellipse cx="30" cy="24" rx="21" ry="6" fill="#BFD8F2" opacity=".8"/>${[[16, 22], [24, 25], [33, 21], [41, 24], [28, 18], [22, 17], [38, 17]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="url(#g-pin)"/>`).join('')}</svg><span class="lb">Pins</span>`;
+      b.addEventListener('pointerdown', (e) => {
+        if (e.button > 0) return;
+        ctx.audio?.unlockFromGesture?.();
+        e.preventDefault();
+        b.classList.add('down');
+        board.dragFromDish(e);
+      });
+      ['pointerup', 'pointercancel'].forEach((t) => window.addEventListener(t, () => b.classList.remove('down')));
+    } else if (key === 'undo') b = sq(ctx, { name: 'undo', label: 'Undo', test: 'undo', size: s, onPress: () => doUndo() });
+    else if (key === 'help') b = sq(ctx, { name: 'help', label: 'Help', test: 'help', size: s, onPress: () => help() });
+    else if (key === 'hum') b = sq(ctx, { name: 'hum', label: 'Hum', test: 'hum', size: s, onPress: () => hum() });
+    else if (key === 'comb') {
+      b = sq(ctx, { name: 'sun', label: 'Sun', aria: 'Sun comb', test: 'comb', size: s, onPress: () => toggleComb() });
+    } else if (key.startsWith('gear-')) {
+      const teeth = Number(key.slice(5));
+      b = sq(ctx, { name: 'gear', label: String(teeth), aria: `Gear with ${teeth} teeth`, test: key, size: s, onPress: () => setGear(GEAR_OF[teeth]) });
+      b.classList.add('gearbtn');
+      b.querySelector('svg.ic').outerHTML = `<svg class="gearart" viewBox="${teeth === 18 ? '-52 -52 104 104' : teeth === 12 ? '-40 -40 80 80' : '-30 -30 60 60'}" aria-hidden="true"><use href="#gear${teeth}"/></svg>`;
+    } else if (key === 'play') {
+      b = sq(ctx, { name: 'play', label: 'Play', test: 'play', size: s, onPress: () => togglePlay() });
+      b.classList.add('playbtn');
+    }
+    if (!b) return null;
+    ctl[key] = b;
+    controlsLayer.append(b);
+    return b;
+  }
+
+  // ----- lamps -----
+  const lampDefs = () => {
+    if (freeMode) return [];
+    const lamps = LAMPS[P.id];
+    return lamps || [];
+  };
+  let lampEls = [];
+  function buildLamps() {
+    lampsRow.innerHTML = '';
+    lampEls = [];
+    if (freeMode) return;
+    const lamps = lampDefs();
+    if (P.id === '2.4') { buildScarf(); return; }
+    for (const [tag, tags] of lamps) {
+      const [g, label] = TAGS[tag];
+      const rules = tags.map((t) => P.rules.find((r) => r.tag === t));
+      const e = lampEl({ tag, glyphName: g, label, beads: 0, lit: 0, w: L.landscape && !L.compact ? 150 : 140 });
+      lampsRow.append(e);
+      lampEls.push({ tag, tags, rules, el: e, label });
+    }
+  }
+  function lampValue(l) {
+    const results = l.rules.map((r) => ruleTest(r, { ...st, played: st.played }));
+    const ok = results.every((r) => r.ok);
+    let beads = 0;
+    let lit = 0;
+    if (l.rules.length > 1) { beads = l.rules.length; lit = results.filter((r) => r.ok).length; } else {
+      const r = results[0];
+      const rule = l.rules[0];
+      if (rule.k === 'fill') {
+        const total = rule.target.length;
+        beads = total;
+        const some = st.pins.some((v) => v !== null);
+        lit = some ? r.have : 0;
+      } else if (r.need > 1) { beads = Math.min(6, r.need); lit = Math.round((Math.min(r.have, r.need) / r.need) * beads); }
+    }
+    return { ok, beads, lit };
+  }
+  const scarfStripes = () => META['2.4'].stripes;
+  let scarfEl = null;
+  function buildScarf() {
+    scarfEl = el('div', 'scarf2');
+    scarfEl.dataset.test = 'scarf';
+    const stripes = scarfStripes();
+    scarfEl.innerHTML = `<div class="hughbust">${personSvg('hugh', { pose: 'sad', crop: 'waist', noProp: true })}</div><div class="stripes">${stripes.map((_, i) => `<i class="stripe" data-stripe="${i + 1}"><b></b></i>`).join('')}</div>`;
+    lampsRow.append(scarfEl);
+  }
+  function updateLamps({ silent = false } = {}) {
+    if (freeMode) return;
+    let newly = false;
+    if (P.id === '2.4') {
+      const stripes = scarfStripes();
+      let count = 0;
+      stripes.forEach((tags, i) => {
+        const ok = tags.every((t) => ruleTest(P.rules.find((r) => r.tag === t), st).ok);
+        const e = scarfEl.querySelector(`.stripe[data-stripe="${i + 1}"]`);
+        if (ok && !e.classList.contains('lit')) newly = true;
+        e.classList.toggle('lit', ok);
+        if (ok) count += 1;
+      });
+      const bust = scarfEl.querySelector('svg.fig');
+      if (bust) setPose(bust, count >= 5 ? 'lifting' : 'sad', { head: 10 - count * 4, hy: -count });
+      scarfEl.dataset.lit = String(count);
+    } else {
+      for (const l of lampEls) {
+        const v = lampValue(l);
+        if (setLamp(l.el, { ...v, label: l.label })) newly = true;
+      }
+    }
+    if (newly && !silent) cue(ctx.audio, 'lamp');
+    const allOk = P.rules.every((r) => ruleTest(r, st).ok);
+    if (allOk && !st.heard && !said.has('sys.play.first') && !solvedNow) {
+      said.add('sys.play.first');
+      ribbon.say('sys.play.first');
+    }
+    return allOk;
+  }
+
+  // ----- layout -----
+  function controlKeys() {
+    if (freeMode) {
+      const ks = ['dish', 'undo'];
+      if (save.story.solved['2.3'] || reached('2.3')) ks.push('comb');
+      if (save.story.solved['2.1']) ks.push('gear-12');
+      return ks;
+    }
+    const ui = META[P.id].ui;
+    const ks = ['dish', 'undo', 'help'];
+    if (ui.includes('hum')) ks.push('hum');
+    if (ui.includes('combs')) ks.push('comb');
+    if (ui.includes('gears')) ks.push('gear-18', 'gear-12', 'gear-8');
+    return ks;
+  }
+  const reached = (id) => {
+    const ch = Number(id.split('.')[0]);
+    return save.story.chapter > ch || (save.story.chapter === ch && save.story.beat >= 0 && save.story.solved[id]);
+  };
+
+  function doLayout() {
+    view = ctx.view;
+    const keys = controlKeys();
+    const lamps = freeMode ? 0 : P.id === '2.4' ? 1 : lampDefs().length;
+    L = benchLayout(view.w, view.h, view.insets, { n: nCols(), controls: keys, lamps, free: freeMode });
+    ctx.layout = L;
+    root.dataset.orient = L.landscape ? 'land' : 'port';
+    // art and snow
+    art.innerHTML = placeSvg(placeName, view.w, view.h, L.landscape ? { focus: { x: view.insets.left + 118, y: L.ribbon.y + L.ribbon.h * 0.62, r: Math.min(152, view.h * 0.21), moonPos: [1.3, 0.62, 0.2] }, floor: 0.93, noShelves: true } : { focus: { x: view.w * 0.54, y: L.band.y + L.band.h * 0.5, r: Math.min(L.band.h * 0.42, 130), moonPos: [1.3, 0.62, 0.2] }, floor: 0.93, noShelves: true });
+    snow.resize(view.w, view.h);
+    // fixed pieces
+    place(home, L.home);
+    place(back, L.back || { x: L.home.x, y: L.home.y + L.home.h + 12 });
+    back.hidden = true;
+    ribbon.speaker && place(ribbon.speaker, L.hear);
+    place(ribbon.el, L.ribbon);
+    ribbon.el.classList.toggle('wide', !L.landscape);
+    // Audrey and the crank
+    place(audrey, L.audrey);
+    const svg = audrey.querySelector('svg.fig');
+    svg.setAttribute('preserveAspectRatio', 'xMidYMax meet');
+    svg.style.width = '100%';
+    svg.style.height = '100%';
+    const cr = L.crank;
+    crankWrap.style.cssText = `left:${cr.cx - cr.r}px;top:${cr.cy - cr.r}px;width:${cr.r * 2}px;height:${cr.r * 2}px`;
+    const gd = L.globe.d;
+    globeWrap.style.cssText = `left:${L.globe.cx - gd / 2}px;top:${L.globe.cy - gd / 2}px;width:${gd}px;height:${gd * 160 / 140}px`;
+    globeWrap.querySelector('svg').setAttribute('width', gd);
+    globeWrap.querySelector('svg').setAttribute('height', gd * 160 / 140);
+    place(wren, { x: L.wren.x, y: L.wren.y, w: L.wren.w, h: L.wren.h });
+    // lamps / tools
+    place(lampsRow, L.lamps);
+    lampsRow.classList.toggle('two', L.compact && lampDefs().length > 2);
+    buildLamps();
+    // plate
+    board.el.remove();
+    board.layout(L);
+    root.insertBefore(board.el, controlsLayer);
+    // controls
+    for (const k of Object.keys(ctl)) if (![...controlKeys(), 'play'].includes(k)) { ctl[k].remove(); delete ctl[k]; }
+    for (const c of L.controls) { const b = makeControl(c.key); if (b) { place(b, { x: c.x, y: c.y, w: c.s, h: c.s }); b.style.width = `${c.s}px`; b.style.height = `${c.s}px`; } }
+    const pb = makeControl('play');
+    place(pb, { x: L.play.x, y: L.play.y, w: L.play.s, h: L.play.s });
+    // next pill takes the dish, undo and help slots when she has solved it
+    const slot = L.controls[0];
+    if (L.landscape && slot) place(nextBtn, { x: slot.x, y: slot.y, w: 3 * 84 + 20 });
+    else place(nextBtn, { x: L.play.x - 12 - 170, y: L.play.y, w: 170 });
+    nextBtn.style.minWidth = '0';
+    refreshControls();
+    updateLamps({ silent: true });
+    board.render();
+    refreshThreads();
+    updateFollowerRail();
+  }
+
+  function refreshControls() {
+    const c = ctl.comb;
+    if (c) {
+      const moon = comb() === 'moon';
+      c.querySelector('.lb').textContent = moon ? 'Moon' : 'Sun';
+      c.setAttribute('aria-label', moon ? 'Moon comb' : 'Sun comb');
+      c.querySelector('svg.ic').outerHTML = icon(moon ? 'moon' : 'sun', 36);
+    }
+    const words = !freeMode ? !!save.story.solved['2.1'] || (P.id === '2.1' && solvedNow) || P.ch > 2 || (P.ch === 2 && P.id !== '2.1') : false;
+    for (const t of [18, 12, 8]) {
+      const b = ctl[`gear-${t}`];
+      if (!b) continue;
+      b.classList.toggle('on', GEARS[GEAR_OF[t]] && gearOf() === GEAR_OF[t]);
+      b.querySelector('.lb').textContent = words ? `${t} ${GEAR_WORD[GEAR_OF[t]]}` : String(t);
+    }
+    const g = ctl['gear-12'];
+    if (g && freeMode) { /* the free gear button cycles; labelled below */ }
+    const play = ctl.play;
+    if (play) {
+      play.querySelector('.lb').textContent = player.playing ? 'Stop' : 'Play';
+      play.querySelector('svg.ic').outerHTML = icon(player.playing ? 'stop' : 'play', 36);
+      play.setAttribute('aria-label', player.playing ? 'Stop' : 'Play');
+      play.dataset.test = player.playing ? 'stop' : 'play';
+      play.classList.toggle('playing', player.playing);
+    }
+    ctl.dish?.classList.toggle('held', handMode);
+    if (ctl.undo) ctl.undo.classList.toggle('dim', undo.length === 0);
+    root.dataset.comb = comb();
+  }
+
+  // ----- the follower rail (4.1) -----
+  let rail = null;
+  function updateFollowerRail() {
+    if (rail) { rail.remove(); rail = null; }
+    if (freeMode || !META[P.id].ui.includes('follower')) return;
+    rail = el('div', 'rail');
+    rail.dataset.test = 'follower';
+    rail.setAttribute('role', 'slider');
+    rail.setAttribute('aria-label', 'Follower comb');
+    rail.setAttribute('aria-valuemin', '1');
+    rail.setAttribute('aria-valuemax', String(P.n - 1));
+    rail.tabIndex = 0;
+    const lamp = lampEls[0]?.el;
+    const lampW = lamp ? 150 : 0;
+    const x0 = lampW + 14;
+    const w = L.lamps.w - x0;
+    const notches = P.n - 1;
+    const pitch = w / notches;
+    rail.style.cssText = `left:${x0}px;top:0;width:${w}px;height:100%`;
+    rail.innerHTML = `<div class="rod"></div>${Array.from({ length: notches }, (_, i) => `<button type="button" class="notch" data-test="notch-${i + 1}" data-n="${i + 1}" aria-label="${i + 1} beats behind" style="left:${(i + 0.5) * pitch - 30}px"><i></i><span>${i + 1}</span></button>`).join('')}<div class="handle" style="left:${(Math.max(1, st.follow) - 0.5) * pitch - 20}px" ${st.follow ? '' : 'hidden'}><svg viewBox="0 0 40 44" aria-hidden="true"><rect x="2" y="4" width="8" height="36" rx="3" fill="#8E9CE6"/>${[0, 1, 2, 3, 4].map((i) => `<rect x="10" y="${6 + i * 7}" width="${24 - i}" height="4.4" rx="2" fill="#DCE6F7" stroke="#BFD8F2"/>`).join('')}</svg></div>`;
+    rail.querySelectorAll('.notch').forEach((b) => {
+      const n = Number(b.dataset.n);
+      press(ctx, b, () => setFollow(n));
+      b.classList.toggle('on', st.follow === n);
+    });
+    // dragging the comb along the rail
+    rail.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.notch')) return;
+      const r = rail.getBoundingClientRect();
+      const go = (ev) => setFollow(Math.max(1, Math.min(notches, Math.round((ev.clientX - r.left) / pitch + 0.5))));
+      go(e);
+      const move = (ev) => go(ev);
+      const up = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); };
+      window.addEventListener('pointermove', move, true);
+      window.addEventListener('pointerup', up, true);
+    });
+    lampsRow.append(rail);
+  }
+
+  // ----- the board and the player -----
+  const player = createPlayer(ctx, {
+    audio: ctx.audio,
+    n: nCols,
+    msPerStep: () => GEARS[gearOf()].ms / (ctx.testSpeed || 1),
+    rowsAt: (c) => rowsAt(c),
+    comb,
+    followers: () => (follow() ? Array.from({ length: voices() - 1 }, () => ({ d: follow() })) : []),
+    onFrame: (pos, fp) => {
+      board.setBars(pos, fp);
+      if (pos != null) turn(pos);
+    },
+    onColumn: ({ col, rows, voice }) => {
+      if (voice === 0) { board.pluck(rows.filter((r) => r >= rowBase() && r < rowBase() + 8), { col }); sway(); } else board.pluck(rows.filter((r) => r >= rowBase() && r < rowBase() + 8), {});
+    },
+    onEnd: ({ completed, dirty }) => {
+      refreshControls();
+      setPoseA('idle');
+      globeWrap.classList.remove('spinning');
+      if (completed) lapDone(dirty);
+    },
+  });
+  ctx.testSpeed = ctx.testSpeed || 1;
+
+  board = createBoard(ctx, {
+    n: nCols,
+    comb,
+    rowBase,
+    getColumns: columns,
+    dimples: () => (!freeMode && P.dimples ? P.dimples.map((r) => (r === null || r === undefined ? [] : [r])) : null),
+    locked,
+    dish: () => ctl.dish,
+    actions: {
+      seat: (col, row, o) => seatPin(col, row, o),
+      lift: (col, row) => liftPin(col, row),
+      move: (c1, r1, c2, r2) => movePin(c1, r1, c2, r2),
+      tapInked: (col, row) => { playNotes(ctx.audio, [row], { comb: comb() }); board.pluck([row], { col }); if (!said.has('sys.inked')) { said.add('sys.inked'); ribbon.say('sys.inked'); } },
+      dishTap: () => { handMode = !handMode; refreshControls(); },
+      viewed: () => { if (!freeMode) saveWork(); },
+    },
+  });
+
+  const snow = createSnow(snowCanvas, { count: placeName === 'pond' ? 30 : 70, wind: placeName === 'hill' ? 'gusts' : 'none', seed: 3 });
+
+  // ----- editing -----
+  const pushUndo = () => {
+    undo.push(clone(freeMode ? { pins: fs.pins, n: fs.n } : { pins: st.pins, comb: st.comb, gear: st.gear, follow: st.follow }));
+    if (undo.length > 30) undo.shift();
+  };
+  function changed({ fresh = [] } = {}) {
+    player.touch();
+    if (!freeMode) { st.heard = false; saveWork(); }
+    else ctx.store.update(() => {});
+    board.render({ fresh });
+    refreshThreads();
+    refreshControls();
+    updateLamps();
+    scheduleIdle();
+    hintRung = 0;
+    board.setGhost(null);
+  }
+  function seatPin(col, row) {
+    if (col < 0 || col >= nCols()) return;
+    if (!freeMode && lockedSet(P).has(col)) return;
+    if (!freeMode && st.pins[col] === row) return;
+    pushUndo();
+    if (freeMode) {
+      const rows = fs.pins[col];
+      if (rows.includes(row)) return;
+      if (rows.length >= 3) { cue(ctx.audio, 'slack'); undo.pop(); return; }
+      rows.push(row);
+      rows.sort((a, b) => a - b);
+    } else {
+      st.pins[col] = row;
+      placed = placed.filter((c) => c !== col);
+      placed.push(col);
+    }
+    cue(ctx.audio, 'pinSeat');
+    playNotes(ctx.audio, [row], { comb: comb(), delay: 0.02 });
+    board.pluck([row], { col });
+    sway();
+    changed({ fresh: [{ col, row }] });
+    handMode = handMode && true;
+  }
+  function liftPin(col, row) {
+    if (!freeMode && lockedSet(P).has(col)) return;
+    pushUndo();
+    if (freeMode) fs.pins[col] = fs.pins[col].filter((r) => r !== row);
+    else { st.pins[col] = null; placed = placed.filter((c) => c !== col); }
+    cue(ctx.audio, 'pinLift');
+    playNotes(ctx.audio, [row], { comb: comb(), delay: 0.01 });
+    changed();
+  }
+  function movePin(c1, r1, c2, r2) {
+    if (!freeMode && (lockedSet(P).has(c1) || lockedSet(P).has(c2))) return;
+    pushUndo();
+    if (freeMode) {
+      fs.pins[c1] = fs.pins[c1].filter((r) => r !== r1);
+      if (!fs.pins[c2].includes(r2) && fs.pins[c2].length < 3) { fs.pins[c2].push(r2); fs.pins[c2].sort((a, b) => a - b); }
+    } else {
+      st.pins[c1] = null;
+      st.pins[c2] = r2;
+      placed = placed.filter((c) => c !== c1 && c !== c2);
+      placed.push(c2);
+    }
+    cue(ctx.audio, 'pinSeat');
+    playNotes(ctx.audio, [r2], { comb: comb(), delay: 0.02 });
+    changed({ fresh: [{ col: c2, row: r2 }] });
+  }
+  function doUndo() {
+    const prev = undo.pop();
+    if (!prev) return;
+    if (freeMode) { fs.pins = prev.pins; }
+    else { st.pins = prev.pins; st.comb = prev.comb; st.gear = prev.gear; st.follow = prev.follow; }
+    cue(ctx.audio, 'pinLift');
+    board.rebuild();
+    changed();
+    updateFollowerRail();
+  }
+  function toggleComb() {
+    pushUndo();
+    const next = comb() === 'sun' ? 'moon' : 'sun';
+    if (freeMode) fs.comb = next; else st.comb = next;
+    cue(ctx.audio, 'combSwap');
+    board.rebuild();
+    changed();
+    previewComb();
+  }
+  function previewComb() {
+    playNotes(ctx.audio, [0], { comb: comb(), delay: 0.05 });
+    playNotes(ctx.audio, [2], { comb: comb(), delay: 0.25 });
+    playNotes(ctx.audio, [4], { comb: comb(), delay: 0.45 });
+  }
+  function setGear(g) {
+    if (gearOf() === g) return;
+    pushUndo();
+    if (freeMode) fs.gear = g; else st.gear = g;
+    cue(ctx.audio, 'gearMesh');
+    const b = ctl[`gear-${GEARS[g].teeth}`];
+    b?.classList.add('mesh');
+    setTimeout(() => b?.classList.remove('mesh'), 620);
+    changed();
+  }
+  function setFollow(n) {
+    if (st.follow === n) return;
+    pushUndo();
+    st.follow = n;
+    cue(ctx.audio, 'combSwap');
+    changed();
+    updateFollowerRail();
+  }
+
+  function threadsFor() {
+    if (freeMode) return [];
+    const r = P.rules.find((x) => x.k === 'round');
+    if (!r) return [];
+    const d = r.d ?? st.follow;
+    const v = r.voices ?? 2;
+    if (!d) return [];
+    const N = P.n;
+    const seen = new Set();
+    const out = [];
+    for (let c = 0; c < N; c += 1) {
+      for (let k = 1; k < v; k += 1) {
+        const c2 = (c + k * d) % N;
+        const a = st.pins[c];
+        const b = st.pins[c2];
+        if (a === null || b === null || a === undefined || b === undefined || c === c2) continue;
+        const key = c < c2 ? `${c}-${c2}` : `${c2}-${c}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({ c1: c, r1: a, c2, r2: b, snug: snug(st.comb, a, b), wrap: c + k * d >= N });
+      }
+    }
+    return out;
+  }
+  function refreshThreads() {
+    const list = threadsFor();
+    board.setThreads(list);
+    if (list.length && !said.has('sys.slack') && list.some((t) => !t.snug)) { /* spoken only when she asks */ }
+  }
+
+  // ----- play -----
+  function togglePlay() {
+    if (player.playing) { player.stop(); return; }
+    if (!freeMode && st.pins.every((p) => p === null) && !P.tiles) { ribbon.say('sys.empty'); return; }
+    if (freeMode && fs.pins.every((c) => !c.length)) { ribbon.say('sys.empty'); return; }
+    ctx.audio?.unlockFromGesture?.();
+    player.setSpeed(ctx.testSpeed || 1);
+    player.play();
+    globeWrap.classList.add('spinning');
+    setPoseA('cranking');
+    refreshControls();
+  }
+  function lapDone(dirty) {
+    if (freeMode) return;
+    st.played[st.comb] = true;
+    if (!dirty) st.heard = true;
+    saveWork();
+    updateLamps({ silent: true });
+    const allOk = P.rules.every((r) => ruleTest(r, st).ok);
+    if (allOk && st.heard && !solvedNow) solve();
+  }
+  function hum() {
+    const target = (P.rules.find((r) => r.tag === 'hum' || r.tag === 'dimples') || {}).target;
+    if (!target) return;
+    player.hum(target, { onColumn: (i) => { void i; sway(); } });
+  }
+
+  // ----- crank -----
+  let crankPos = 0;
+  let crankAng = null;
+  let crankVel = 0;
+  let spinStop = null;
+  let crankDrag = false;
+  const turnTo = (a) => { crankWrap.querySelector('.wheel').style.transform = `rotate(${a}rad)`; };
+  let wheelAngle = 0;
+  function turn(pos) { wheelAngle = (pos / 8) * Math.PI * 2; turnTo(wheelAngle); globeWrap.querySelector('.turn').style.transform = `scaleX(1) rotate(${(pos / nCols()) * 360}deg)`; }
+  crankWrap.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
+    ctx.audio?.unlockFromGesture?.();
+    e.preventDefault();
+    if (player.playing) player.stop();
+    const r = crankWrap.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    crankAng = pointerAngle(cx, cy, e.clientX, e.clientY);
+    crankDrag = true;
+    spinStop?.();
+    spinStop = null;
+    setPoseA('cranking');
+    const id = e.pointerId;
+    let last = performance.now();
+    const move = (ev) => {
+      if (ev.pointerId !== id) return;
+      const a = pointerAngle(cx, cy, ev.clientX, ev.clientY);
+      const d = angleDelta(crankAng, a);
+      crankAng = a;
+      const next = moveByAngle(crankPos, d);
+      const now = performance.now();
+      crankVel = ((next - crankPos) / Math.max(16, now - last)) * 1000;
+      last = now;
+      moveCrank(next);
+    };
+    const up = (ev) => {
+      if (ev.pointerId !== id) return;
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', up, true);
+      crankDrag = false;
+      spinFree();
+    };
+    window.addEventListener('pointermove', move, true);
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', up, true);
+  });
+  crankWrap.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); moveCrank(crankPos + 0.5); spinFree(); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); moveCrank(crankPos - 0.5); spinFree(); }
+  });
+  let tickAng = 0;
+  function moveCrank(next) {
+    const prev = crankPos;
+    crankPos = next;
+    player.crank(prev, next);
+    board.setBars(crankPos, follow() ? Array.from({ length: voices() - 1 }, (_, i) => crankPos - (i + 1) * follow()).map((p) => (p >= 0 ? p : null)) : []);
+    turn(crankPos);
+    crankWrap.setAttribute('aria-valuenow', String(Math.round(crankPos * 10) / 10));
+    if (Math.floor(crankPos * 8 / 1) !== tickAng) { tickAng = Math.floor(crankPos * 8); cue(ctx.audio, 'ratchet'); }
+  }
+  function spinFree() {
+    let v = crankVel;
+    let fade = 0;
+    spinStop?.();
+    spinStop = loop((dt) => {
+      v = dragSpin(v, dt);
+      if (v) { const next = followPosition(crankPos, crankPos + v * (dt / 1000), dt, 90); moveCrank(next); fade = 0; } else { fade += dt; if (fade > 700) { spinStop?.(); spinStop = null; if (!player.playing) { board.setBars(null, []); setPoseA('idle'); } } }
+    });
+  }
+
+  // ----- Audrey, Wren, globe -----
+  const audreyFig = () => audrey.querySelector('svg.fig');
+  function setPoseA(pose) { setPose(audreyFig(), pose); }
+  function sway() {
+    const fgl = globeWrap.querySelector('.gfig');
+    if (!fgl) return;
+    globeWrap.classList.remove('stir');
+    void globeWrap.offsetWidth;
+    globeWrap.classList.add('stir');
+  }
+
+  const wrenEl = () => wren.querySelector('svg.wren');
+  function wrenState(s, ms = 0) {
+    const w = wrenEl();
+    if (!w) return;
+    w.dataset.state = s;
+    if (ms) setTimeout(() => { if (w.dataset.state === s) w.dataset.state = 'perch'; }, ms);
+  }
+  /** Wren flies to a client point and back. */
+  function wrenTo(pt, { stay = 1800, then = null } = {}) {
+    const r = wren.getBoundingClientRect();
+    const dx = pt.x - (r.left + r.width / 2);
+    const dy = pt.y - (r.top + r.height / 2) - 44;
+    wrenState('fly');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const anim = wren.animate([
+      { transform: 'translate(0,0)' },
+      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 40}px)`, offset: 0.5 },
+      { transform: `translate(${dx}px, ${dy}px)` },
+    ], { duration: reduce ? 50 : 900, easing: 'ease-in-out', fill: 'forwards' });
+    cue(ctx.audio, 'chirp');
+    anim.onfinish = () => {
+      wrenState('point');
+      then?.();
+      setTimeout(() => {
+        wrenState('fly');
+        const back = wren.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0,0)' }], { duration: reduce ? 50 : 900, easing: 'ease-in-out', fill: 'forwards' });
+        back.onfinish = () => { wren.getAnimations().forEach((a) => a.cancel()); wrenState('perch'); };
+      }, stay);
+    };
+  }
+  const centerOf = (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+
+  function scheduleIdle() {
+    clearTimeout(idleTimer);
+    if (freeMode || solvedNow || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    idleTimer = setTimeout(() => {
+      if (wiggles >= 2 || solvedNow || player.playing) return;
+      wiggles += 1;
+      cue(ctx.audio, 'wiggle');
+      wrenState('wiggle', 1200);
+      scheduleIdleLong();
+    }, 25000);
+  }
+  function scheduleIdleLong() {
+    clearTimeout(idleTimer);
+    if (wiggles >= 2) return;
+    idleTimer = setTimeout(() => {
+      if (wiggles >= 2 || solvedNow || player.playing) return;
+      wiggles += 1;
+      cue(ctx.audio, 'wiggle');
+      wrenState('wiggle', 1200);
+    }, 45000);
+  }
+  root.addEventListener('pointerdown', () => { if (!solvedNow) scheduleIdle(); }, true);
+
+  // ----- hints -----
+  function firstUnlit() {
+    for (const l of lampEls) if (!l.el.classList.contains('lit')) return l;
+    return null;
+  }
+  function help() {
+    if (freeMode || solvedNow) return;
+    const now = performance.now();
+    if (now - hintAt > 60000) hintRung = 0;
+    hintAt = now;
+    const first = !said.has('sys.hint.take');
+    if (first) { said.add('sys.hint.take'); ribbon.say('sys.hint.take'); }
+    hintRung = Math.min(3, hintRung + 1);
+    const rung = hintRung;
+    const hints = META[P.id].hints;
+    const say = () => ribbon.say(null, { text: hints[Math.min(2, rung - 1)], who: 'narrator' });
+    if (first) setTimeout(say, 1800); else say();
+    setPoseA('thinking');
+    setTimeout(() => setPoseA('idle'), 2400);
+    const sol = suggest(P, { ...st, order: st.order }, { placed });
+    const steps = stepsTo(P, st, sol);
+    if (rung === 1) lookHere(steps);
+    else if (rung === 2) partial(steps);
+    else showMe(steps, sol);
+  }
+  function lookHere(steps) {
+    const target = (() => {
+      const ui = META[P.id].ui;
+      if (P.id === '2.4') {
+        const dark = scarfEl.querySelector('.stripe:not(.lit)');
+        return dark || scarfEl;
+      }
+      if (ui.includes('follower') && st.follow === 0) return rail;
+      const unlit = firstUnlit();
+      if (P.dimples && steps.find((s) => s.type === 'pin')) { const s = steps.find((x) => x.type === 'pin'); const c = board.cellXY(s.col, s.row); if (c) { board.glowCell(s.col, s.row, 3000); return { __pt: c }; } }
+      if (P.hum) return ctl.hum;
+      if (steps[0]?.type === 'comb') return ctl.comb;
+      if (steps[0]?.type === 'gear') return ctl['gear-12'];
+      if (unlit) return unlit.el;
+      return ctl.play;
+    })();
+    if (!target) return;
+    const pt = target.__pt || centerOf(target);
+    wrenTo(pt, { stay: 3000, then: () => { if (target.classList) { target.classList.add('look'); setTimeout(() => target.classList.remove('look'), 3000); } } });
+  }
+  function partial(steps) {
+    const s = steps[0];
+    if (!s) return;
+    if (s.type === 'pin') { board.ensureVisible(s.col); board.setGhost({ col: s.col, row: s.row }); board.glowCell(s.col, s.row, 4000); const c = board.cellXY(s.col, s.row); if (c) wrenTo(c, { stay: 1400 }); } else if (s.type === 'lift') { const c = board.cellXY(s.col, s.row); if (c) wrenTo(c, { stay: 1400 }); board.glowCell(s.col, s.row, 3000); } else {
+      const t = s.type === 'comb' ? ctl.comb : s.type === 'gear' ? ctl[`gear-${GEARS[s.to].teeth}`] : rail?.querySelector(`.notch[data-n="${s.to}"]`);
+      if (t) { wrenTo(centerOf(t), { stay: 1800 }); t.classList.add('look'); setTimeout(() => t.classList.remove('look'), 3400); }
+    }
+  }
+  function showMe(steps, sol) {
+    void sol;
+    let i = 0;
+    const next = () => {
+      const s = steps[i];
+      i += 1;
+      if (!s) { wrenState('glad', 900); setPoseA('pointing'); ribbon.say(null, { text: LINES['sys.play.first'].text, who: 'narrator' }); return; }
+      if (s.type === 'pin') { board.ensureVisible(s.col); seatPin(s.col, s.row); } else if (s.type === 'lift') liftPin(s.col, s.row);
+      else if (s.type === 'comb') { if (st.comb !== s.to) toggleComb(); } else if (s.type === 'gear') setGear(s.to);
+      else if (s.type === 'follow') setFollow(s.to);
+      setTimeout(next, 450);
+    };
+    wrenState('fly', 600);
+    next();
+  }
+
+  // ----- solving -----
+  function solve() {
+    solvedNow = true;
+    clearTimeout(idleTimer);
+    cue(ctx.audio, 'solve');
+    root.classList.add('solved');
+    globeWrap.classList.add('well');
+    setPoseA('glad');
+    wrenState('glad', 1200);
+    ctx.store.update((s) => {
+      s.story.solved[P.id] = { pins: st.pins.slice(), comb: st.comb, gear: st.gear, follow: st.follow, order: st.order.slice() };
+      s.work = null;
+    });
+    refreshControls();
+    // the friend's reply and the lines of this puzzle, one for each tap of Next
+    linesLeft = solvedLines(P.id).filter((id) => LINES[id]);
+    ctx.test.solvedAt = performance.now();
+    const first = linesLeft.shift();
+    if (first) ribbon.say(first);
+    for (const k of ['dish', 'undo', 'help']) if (ctl[k]) ctl[k].hidden = true;
+    nextBtn.hidden = false;
+  }
+  function advance() {
+    if (linesLeft.length) { ribbon.say(linesLeft.shift()); return; }
+    ctx.finishPuzzle(P.id);
+  }
+
+  // ----- mounting -----
+  const unResize = ctx.onResize(() => doLayout());
+  function boot() {
+    doLayout();
+    if (freeMode) { ribbon.say(said.has('sys.freeplay') ? null : 'sys.freeplay'); said.add('sys.freeplay'); } else {
+      const asks = askLines(P.id);
+      const resumed = save.work && save.work.puzzle === P.id && st.pins.some((v, i) => v !== P.preset[i]);
+      if (!resumed || true) ribbon.say(asks[0]);
+      if (asks[1]) setTimeout(() => { if (!solvedNow && ribbon.current.id === asks[0]) ribbon.say(asks[1]); }, 6500);
+      ctx.voice.prepare?.(solvedLines(P.id).map((id) => ({ text: LINES[id].text, who: LINES[id].who })).slice(0, 3));
+    }
+    if (P && st.heard && P.rules.every((r) => ruleTest(r, st).ok)) { /* a reload after hearing keeps the lamps lit */ }
+    snow.start();
+    scheduleIdle();
+  }
+
+  // the test hook
+  const api = {
+    scene: freeMode ? 'bench' : 'puzzle',
+    state: () => ({
+      puzzle: P?.id ?? null,
+      n: nCols(),
+      pins: freeMode ? fs.pins.map((c) => c.slice()) : st.pins.slice(),
+      comb: comb(), gear: gearOf(), follow: follow(),
+      heard: freeMode ? false : st.heard,
+      played: freeMode ? {} : { ...st.played },
+      order: freeMode ? [] : st.order.slice(),
+      lamps: freeMode ? [] : lampEls.map((l) => ({ tag: l.tag, ...lampValue(l), ok: l.el.classList.contains('lit') })),
+      ready: !!L,
+      view: board.view, W: board.W, playing: player.playing,
+      solvedNow,
+    }),
+    solution: () => (P ? { pins: P.solution.pins ?? [], comb: P.solution.comb ?? 'sun', gear: P.solution.gear ?? 'walk', follow: P.solution.follow ?? 0, order: P.solution.order ?? [] } : null),
+    steps: () => {
+      if (!P) return [];
+      const sol = api.solution();
+      const out = [];
+      const rect = (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+      for (const s of stepsTo(P, st, sol)) {
+        if (s.type === 'pin') { board.ensureVisible(s.col); const c = board.cellXY(s.col, s.row); out.push({ ...s, ...c }); } else if (s.type === 'lift') { const c = board.cellXY(s.col, s.row); out.push({ ...s, ...c }); } else if (s.type === 'comb') out.push({ ...s, ...rect(ctl.comb) });
+        else if (s.type === 'gear') out.push({ ...s, gear: s.to, ...rect(ctl[`gear-${GEARS[s.to].teeth}`]) });
+        else if (s.type === 'follow') out.push({ ...s, notch: s.to, ...rect(rail.querySelector(`.notch[data-n="${s.to}"]`)) });
+      }
+      out.push({ type: 'play', ...rect(ctl.play) });
+      return out;
+    },
+    cellXY: (c, r) => board.cellXY(c, r),
+    setSpeed: (k) => { ctx.testSpeed = k; player.setSpeed(k); },
+  };
+
+  return {
+    el: root,
+    api,
+    boot,
+    ribbon,
+    destroy() {
+      unResize();
+      snow.destroy();
+      player.destroy();
+      board.destroy();
+      clearTimeout(idleTimer);
+      spinStop?.();
+      stopSounds();
+      root.remove();
+    },
+    onVisible(v) { if (!v) { player.stop(); snow.stop(); } else snow.start(); },
+  };
+}

@@ -82,7 +82,7 @@ function cleanState(raw, p) {
   const d = plain(raw);
   if (!d) return null;
   const tiles = p.tiles ? Object.keys(p.tiles) : [];
-  const order = p.tiles && Array.isArray(d.order) ? d.order.filter((t, i, a) => tiles.includes(t) && a.indexOf(t) === i) : [];
+  const order = p.tiles && Array.isArray(d.order) ? d.order.slice(0, 4).map((t, i, a) => (tiles.includes(t) && a.indexOf(t) === i ? t : '')) : [];
   return {
     pins: p.tiles ? [] : cleanPins(d.pins, p),
     comb: p.comb === 'choose' ? oneOf(d.comb, ['sun', 'moon'], p.startComb ?? 'sun') : p.comb,

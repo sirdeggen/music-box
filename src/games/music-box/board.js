@@ -34,8 +34,9 @@ const frameSvg = (w, h, cell) => {
 <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="24" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="1.4"/>
 <rect x="3" y="3" width="${w - 6}" height="${h - 6}" rx="22" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2"/>
 <rect x="${FRAME}" y="${FRAME}" width="${COMB_W}" height="${h - FRAME * 2}" rx="8" fill="${C.mist}" stroke="${C.silver}" stroke-width="1"/>
-<rect x="${FRAME + COMB_W - 14}" y="${FRAME}" width="14" height="${h - FRAME * 2}" fill="url(#g-rose)"/>
-<rect x="${FRAME + COMB_W - 14}" y="${FRAME}" width="3" height="${h - FRAME * 2}" fill="#fff" opacity=".4"/>
+<rect x="${FRAME + 24}" y="${FRAME}" width="9" height="${h - FRAME * 2}" fill="url(#g-rose)"/>
+<rect x="${FRAME + 24}" y="${FRAME}" width="2.4" height="${h - FRAME * 2}" fill="#fff" opacity=".5"/>
+${[0.18, 0.5, 0.82].map((f) => `<circle cx="${FRAME + 28.5}" cy="${FRAME + (h - FRAME * 2) * f}" r="3" fill="${C.roseL}" stroke="${C.roseS}" stroke-opacity=".6"/>`).join('')}
 <rect x="${cx}" y="${FRAME}" width="${cw}" height="${h - FRAME * 2}" rx="6" fill="url(#g-plate)"/>
 <rect x="${cx}" y="${FRAME}" width="${cw}" height="${h - FRAME * 2}" rx="6" fill="#fff" filter="url(#f-brushed)" opacity=".5"/>
 ${bands}${lines}
@@ -99,7 +100,7 @@ export function createBoard(ctx, cfg) {
       const row = base + i;
       const flat = FLAT_ROWS[kind].includes(row);
       const t = el('div', `tooth${flat ? ' flat' : ''}`);
-      const len = 54 - 3 * (row % 8) + (flat ? 6 : 0);
+      const len = Math.round((26 - 1.7 * (row % 8) + (flat ? 3 : 0)));
       t.style.top = `${(ROWS - 1 - i) * state.cell}px`;
       t.style.height = `${state.cell}px`;
       t.innerHTML = `<b style="width:${len}px"><u></u></b><span>${esc(noteName(row, kind).replace('b', ''))}${flat ? '<svg viewBox="0 0 8 14" width="7" height="12" aria-hidden="true"><path d="M1.5 0 V12 Q7 10 7 6.6 Q7 3.6 1.5 6.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>' : ''}</span>`;

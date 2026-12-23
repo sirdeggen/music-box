@@ -137,8 +137,8 @@ export function personSvg(who, opts = {}) {
 ${opts.noProp ? '' : props}
 ${hairBack(look, who)}
 <g class="legs">
- <g class="leg l" style="transform-origin:84px 206px"><path d="M74 206 H94 L92 296 H76 Z" fill="${C.indigo}" opacity=".92"/><path d="M70 292 Q70 318 92 318 H96 V298 H76 Z" fill="${look.boots}"/><path d="M70 304 Q72 316 92 316" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/></g>
- <g class="leg r" style="transform-origin:116px 206px"><path d="M106 206 H126 L124 296 H108 Z" fill="${C.indigo}" opacity=".92"/><path d="M104 298 V318 H108 Q130 318 130 292 L124 292 Z" fill="${look.boots}"/><path d="M108 316 Q128 316 130 304" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/></g>
+ <g class="leg l" style="transform-origin:84px 206px"><path d="M72 206 H96 L94 296 H74 Z" fill="${shade(look.coat, -0.55)}"/><path d="M66 292 Q64 321 92 321 H98 V298 H74 Z" fill="${look.boots}"/><path d="M66 312 H98" stroke="${C.moon}" stroke-opacity=".5" stroke-width="3"/><path d="M70 304 Q72 316 92 316" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/></g>
+ <g class="leg r" style="transform-origin:116px 206px"><path d="M104 206 H128 L126 296 H106 Z" fill="${shade(look.coat, -0.55)}"/><path d="M102 298 V321 H108 Q136 321 134 292 L126 292 Z" fill="${look.boots}"/><path d="M102 312 H134" stroke="${C.moon}" stroke-opacity=".5" stroke-width="3"/><path d="M108 316 Q128 316 130 304" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/></g>
 </g>
 <g class="torso" style="transform-origin:100px 210px">
  <g class="breath" style="transform-origin:100px 210px">
@@ -192,4 +192,27 @@ export function setPose(svg, pose, over = {}) {
       if (head && nh) head.replaceWith(nh);
     }
   }
+}
+
+/** Mr. Orlo: a backlit silhouette in a long coat and scarf, round spectacles that glint, and no face (docs 6.5). */
+export function orloSvg({ pose = 'standing' } = {}) {
+  const walk = pose === 'walking';
+  return `<svg class="fig fig-orlo" data-who="orlo" data-pose="${pose}" viewBox="0 0 200 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mr. Orlo">
+<ellipse cx="100" cy="326" rx="60" ry="8" fill="${C.midnight}" opacity=".35"/>
+<g class="legs"><g class="leg l" style="transform-origin:90px 230px"><path d="M78 230 H100 L98 312 H80Z" fill="${C.midnight}"/><path d="M72 306 Q72 322 96 322 H100 V306Z" fill="${C.abyss}"/></g><g class="leg r" style="transform-origin:112px 230px"><path d="M104 230 H126 L124 312 H106Z" fill="${C.midnight}"/><path d="M102 306 V322 H108 Q130 322 130 306Z" fill="${C.abyss}"/></g></g>
+<g class="torso" style="transform-origin:100px 230px"><g class="breath" style="transform-origin:100px 230px">
+<path d="M62 118 Q100 100 138 118 L158 300 Q100 316 42 300Z" fill="${C.indigo}"/><path d="M62 118 Q78 112 92 114 L72 300 Q56 302 42 300Z" fill="${C.corn}" opacity=".35"/><path d="M110 112 Q132 114 138 118 L158 300 Q140 306 124 306Z" fill="${C.abyss}" opacity=".35"/>
+<path d="M100 120 V306" stroke="${C.midnight}" stroke-opacity=".5" stroke-width="2"/>
+<path d="M66 118 Q100 148 134 118 L140 138 Q100 172 60 138Z" fill="${C.lav}"/><path d="M112 140 L142 142 L150 250 L122 254Z" fill="${C.lav}"/><path d="M114 150 H142 M117 170 H145 M119 190 H146" stroke="${C.silver}" stroke-width="2" opacity=".8"/>
+<g class="arm lu" style="transform-origin:62px 128px"><path d="M52 124 Q46 190 54 232 H72 Q76 190 72 128Z" fill="${C.indigo}"/><ellipse cx="62" cy="238" rx="9" ry="11" fill="${C.midnight}"/></g>
+<g class="arm ru" style="transform-origin:138px 128px"><path d="M128 124 Q124 190 130 232 H148 Q154 190 148 128Z" fill="${C.indigo}"/><ellipse cx="139" cy="238" rx="9" ry="11" fill="${C.midnight}"/></g>
+<g class="head" style="transform-origin:100px 108px"><rect x="90" y="96" width="20" height="20" rx="6" fill="${C.midnight}"/>
+<path d="M66 70 Q66 30 100 28 Q134 30 134 70 Q134 104 100 112 Q66 104 66 70Z" fill="${C.midnight}"/>
+<path d="M54 52 H146 L136 38 Q130 12 100 10 Q70 12 64 38Z" fill="${C.indigo}"/><path d="M54 52 H146" stroke="${C.lav}" stroke-width="4"/>
+<g stroke="${C.silver}" stroke-width="2.4" fill="none"><circle cx="86" cy="74" r="11"/><circle cx="114" cy="74" r="11"/><path d="M97 74 H103"/></g>
+<path d="M78 66 L84 62 M106 66 L112 62" stroke="#fff" stroke-width="2.6" stroke-linecap="round" class="glint"/>
+<path d="M70 80 Q100 112 130 80" fill="none" stroke="${C.silver}" stroke-opacity=".5" stroke-width="3"/></g>
+</g></g>
+${walk ? '' : ''}
+</svg>`;
 }

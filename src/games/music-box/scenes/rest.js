@@ -1,0 +1,353 @@
+import { CAST } from '../../../cast.js';
+import { LINES } from '../lines.js';
+import { PUZZLES, META } from '../puzzles.js';
+import { GIFTS, FREE_FIGURINES, WARMTH, giftOf, warmthOf } from '../gifts.js';
+import { storyBoxes, PLACES, SCRIPT } from '../story.js';
+import { crackleSvg, C, GRAIN } from '../art/kit.js';
+import { figurineInner, figurineSvg, globeSvg, wrenSvg } from '../art/props.js';
+import { personSvg } from '../art/people.js';
+import { createRibbon } from '../ribbon.js';
+import { cue } from '../sound.js';
+import { playTune, colsOfPins } from '../tune.js';
+import { el, pill, place, sq, press } from '../ui.js';
+import { createStage, figureBox } from './stage.js';
+import { icon } from '../art/icons.js';
+
+const TILE_TUNES = { a: [0, 0, 0, 1], b: [2, null, 1, null], c: [0, 2, 1, 1], d: [0, null, null, null] };
+const GIVERS = { a: 'mia', b: 'hugh', c: 'olivia', d: 'bella' };
+
+/** The little porcelain case with its figurine, the lamp behind it, and the pins in its window. */
+export function boxSvg({ figurine, warmth = 1, cols = [], n = 8, w = 110 }) {
+  const h = (w * 150) / 110;
+  const dots = cols.map((rows, c) => rows.map((r) => `<circle cx="${22 + (c + 0.5) * (66 / Math.max(1, n))}" cy="${126 - (r % 12) * 2.6}" r="1.7" fill="${C.rose}"/>`).join('')).join('');
+  return `<svg class="boxart" viewBox="0 0 110 150" width="${w}" height="${h}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<circle cx="55" cy="52" r="${34 + warmth * 22}" fill="url(#g-lamp)" opacity="${(0.25 + warmth * 0.75).toFixed(2)}"/>
+<g transform="translate(25 14)"><svg width="60" height="70" viewBox="0 0 60 70" overflow="visible">${figurineInner(figurine)}</svg></g>
+<ellipse cx="55" cy="142" rx="46" ry="5" fill="${C.midnight}" opacity=".3"/>
+<path d="M10 92 H100 L104 132 Q104 140 94 140 H16 Q6 140 6 132Z" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="1.4"/>
+<path d="M6 92 H104" stroke="url(#g-rose)" stroke-width="7" stroke-linecap="round"/><path d="M12 90 H98" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="19" y="104" width="72" height="28" rx="5" fill="${C.mist}" stroke="${C.silver}"/>${dots}
+<ellipse cx="22" cy="100" rx="9" ry="2" fill="#fff" opacity=".6"/>
+</svg>`;
+}
+
+const cradleSvg = (w) => `<svg viewBox="0 0 110 150" width="${w}" height="${(w * 150) / 110}" aria-hidden="true"><ellipse cx="55" cy="126" rx="44" ry="12" fill="${C.midnight}" opacity=".22"/><ellipse cx="55" cy="124" rx="40" ry="9" fill="${C.mist}" opacity=".6" stroke="${C.silver}" stroke-opacity=".7"/></svg>`;
+
+/** The cabinet: every box she has made, Orlo's drawer, and (at the end of a chapter) three equal buttons. */
+export function mount(ctx, params) {
+  const save = ctx.store.save;
+  const story = save.story;
+  const ch = params.chapter ?? story.chapter;
+  const isRest = params.mode !== 'visit';
+  const ending = !!params.ending;
+  const stage = createStage(ctx, params.place || PLACES[ch] || 'attic', { count: 60, dim: 0.25 });
+  const root = stage.root;
+  root.classList.add('cabinetscene');
+  root.dataset.test = isRest ? 'rest' : 'cabinet';
+  const cab = el('div', 'cabinet');
+  const ribbon = createRibbon(ctx, { withSpeaker: true, cls: 'beat' });
+  const home = sq(ctx, { name: 'home', label: 'Home', test: 'home', size: 72, onPress: () => ctx.home() });
+  const back = sq(ctx, { name: 'back', label: 'Back', test: 'back', size: 72, onPress: () => (isRest ? ctx.go('title') : ctx.back()) });
+  const row = el('div', 'restrow');
+  const stay = pill(ctx, { name: 'stay', label: 'Stay and look', test: 'rest-stay', onPress: () => { row.classList.add('looking'); lookBack.hidden = false; } });
+  const nextCh = ch < 5 && !ending ? pill(ctx, { name: 'next', label: 'Next chapter', test: 'rest-next', primary: true, onPress: () => ctx.nextChapter() }) : null;
+  const free = pill(ctx, { name: 'free', label: 'Free play', test: 'rest-free', onPress: () => ctx.freePlay({ name: 'rest', params }) });
+  const again = ending ? pill(ctx, { name: 'again', label: 'Play a puzzle again', test: 'rest-again', onPress: () => picker() }) : null;
+  const lookBack = pill(ctx, { name: 'back', label: 'Back', test: 'look-back', h: 72, minW: 160, onPress: () => { row.classList.remove('looking'); lookBack.hidden = true; } });
+  lookBack.hidden = true;
+  row.append(stay, ...(nextCh ? [nextCh] : []), ...(ending ? [free, again] : [free]));
+  root.append(cab, row, lookBack, ribbon.el, ribbon.speaker, home, back);
+  const drawerEl = el('div', 'drawer');
+  const audrey = el('div', 'restaudrey');
+  const wren = el('div', 'wrenwrap');
+  wren.innerHTML = wrenSvg();
+  let overlay = null;
+
+  let boxes = storyBoxes(save);
+  const tiles = story.tiles;
+
+  function layoutCabinet() {
+    boxes = storyBoxes(ctx.store.save);
+    const { w, h, insets } = ctx.view;
+    const land = w > h;
+    stage.draw(w, h, { floor: 0.9, noShelves: false, focus: { x: w * 0.5, y: h * 0.3, r: Math.min(w, h) * 0.2 } });
+    const btnH = 84;
+    const rowH = isRest ? btnH + 14 : 0;
+    const ribbonH = 76;
+    const top = insets.top + 12;
+    const cw = Math.min(w - insets.left - insets.right - 24, land ? w * 0.92 : w * 0.94);
+    const ch2 = h - top - insets.bottom - rowH - ribbonH - 28;
+    const cx = (w - cw) / 2;
+    cab.style.cssText = `left:${cx}px;top:${top + 80}px;width:${cw}px;height:${ch2 - 70}px`;
+    cab.innerHTML = '';
+    const cabH = ch2 - 70;
+    const innerW = cw - 56;
+    const perRow = land ? 8 : 4;
+    const nMine = 8 / perRow;
+    const shH = (cabH - 22 - 84 - (1 + nMine) * 14 - 20) / (1 + nMine) - 6;
+    const sw = Math.max(64, Math.min(140, (innerW - 6 * 10) / 7, (shH * 110) / 150));
+    const mw = Math.max(64, Math.min(160, (innerW - (perRow - 1) * 12) / perRow, (shH * 110) / 150));
+    const frame = el('div', 'cabframe');
+    frame.innerHTML = `<svg class="cabsvg" viewBox="0 0 ${cw} ${cabH}" width="${cw}" height="${cabH}" aria-hidden="true"><defs><linearGradient id="cabglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.peri}" stop-opacity=".42"/><stop offset=".6" stop-color="${C.dusk}" stop-opacity=".25"/><stop offset="1" stop-color="${C.lav}" stop-opacity=".22"/></linearGradient><radialGradient id="cabwin" cx=".5" cy=".2" r=".6"><stop offset="0" stop-color="${C.frost}" stop-opacity=".5"/><stop offset="1" stop-color="${C.frost}" stop-opacity="0"/></radialGradient></defs><rect x="1" y="1" width="${cw - 2}" height="${cabH - 2}" rx="30" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="1.6"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="${C.midnight}" opacity=".62"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabglow)"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabwin)"/>${crackleSvg(cw, cabH, 11, 0.16)}<path d="M26 22 H${cw - 26}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></svg>`;
+    cab.append(frame, el('div', 'doorL'), el('div', 'doorR'));
+    const shelves = el('div', 'shelves');
+    // the workshop shelf: only boxes she has given
+    const sh1 = el('div', 'shelf story');
+    sh1.dataset.test = 'shelf-story';
+    boxes.forEach((b) => sh1.append(boxButton({ ...b, id: b.id, story: true }, sw)));
+    sh1.style.minHeight = `${sw * (150 / 110)}px`;
+    shelves.append(sh1, railEl());
+    const sh2 = el('div', 'mineshelf');
+    sh2.dataset.test = 'shelf-mine';
+    for (let r = 0; r < nMine; r += 1) {
+      const rowEl = el('div', 'shelf');
+      for (let i = r * perRow; i < r * perRow + perRow; i += 1) {
+        const b = save.boxes[i];
+        if (b) rowEl.append(boxButton({ id: b.id, figurine: b.figurine, state: b, story: false }, mw));
+        else { const c = el('div', 'cradle'); c.innerHTML = cradleSvg(mw); rowEl.append(c); }
+      }
+      sh2.append(rowEl, railEl());
+    }
+    shelves.append(sh2);
+    cab.append(shelves);
+    // Orlo's drawer (only once the first tile is given)
+    drawerEl.innerHTML = '';
+    if (tiles.length) {
+      const d = el('button', 'drawerfront');
+      d.type = 'button';
+      d.dataset.test = 'drawer';
+      d.setAttribute('aria-label', "Orlo's drawer");
+      d.innerHTML = `<span class="pull"></span>${['a', 'b', 'c', 'd'].map((t) => `<i class="dbead${tiles.includes(t) ? ' on' : ''}"></i>`).join('')}`;
+      press(ctx, d, () => openDrawer());
+      drawerEl.append(d);
+      drawerEl.style.cssText = `position:absolute;left:${cw * 0.25}px;right:${cw * 0.25}px;bottom:16px;height:56px`;
+      cab.append(drawerEl);
+    }
+    // the row of three equal buttons
+    if (isRest) {
+      const items = [...row.children];
+      const bw = Math.min(250, (w - insets.left - insets.right - 24 - (items.length - 1) * 14) / items.length);
+      row.style.cssText = `left:${(w - (bw * items.length + 14 * (items.length - 1))) / 2}px;top:${h - insets.bottom - 14 - btnH}px;width:${bw * items.length + 14 * (items.length - 1)}px;height:${btnH}px`;
+      items.forEach((b) => { b.style.position = 'relative'; b.style.width = `${bw}px`; b.style.minWidth = '0'; b.style.height = '84px'; b.style.padding = '0 12px'; });
+    }
+    place(lookBack, { x: (w - 160) / 2, y: h - insets.bottom - 14 - 72, w: 160 });
+    const ry = isRest ? h - insets.bottom - 14 - btnH - 10 - ribbonH : h - insets.bottom - 14 - ribbonH;
+    place(ribbon.el, { x: insets.left + 96, y: ry, w: w - insets.left - insets.right - 108, h: ribbonH });
+    ribbon.el.classList.add('slim');
+    place(ribbon.speaker, { x: insets.left + 12, y: ry + 2 });
+    place(home, { x: insets.left + 12, y: insets.top + 12 });
+    place(back, { x: insets.left + 96, y: insets.top + 12 });
+    // Audrey at the lower left corner, Wren on the cabinet's edge
+    audrey.innerHTML = '';
+    const ah = h * 0.28;
+    const af = figureBox(personSvg('audrey', { pose: boxes.length ? 'glad' : 'idle' }), { x: insets.left + ah * 0.35 + 8, bottom: h - ry - 8, h: ah });
+    audrey.append(af);
+    if (!audrey.parentNode) root.append(audrey);
+    wren.style.cssText = `position:absolute;left:${cx + cw - 110}px;top:${top + 80 - 52}px;width:78px;height:70px;z-index:3`;
+    if (!wren.parentNode) root.append(wren);
+  }
+  const railEl = () => { const r = el('div', 'shrail'); return r; };
+
+  function boxButton(b, width) {
+    const e = el('button', 'bx');
+    e.type = 'button';
+    e.dataset.test = `box-${b.id}`;
+    e.setAttribute('aria-label', b.story ? b.title : `My box ${b.id.replace('box-', '')}`);
+    const state = b.state;
+    const cols = b.story ? colsOfPins(state.pins) : state.pins;
+    const warmth = b.story ? (giftOf(b.figurine) ? warmthOf(b.figurine) : 1) : 1;
+    e.innerHTML = boxSvg({ figurine: b.figurine, warmth, cols, n: b.story ? state.pins.length : state.n, w: width });
+    e.style.width = `${width}px`;
+    if (b.dropIn) e.classList.add('dropin');
+    press(ctx, e, () => openCard(b), { quiet: true });
+    return e;
+  }
+
+  // ---- the box card ----
+  function openCard(b) {
+    closeOverlay();
+    cue(ctx.audio, 'press');
+    const wrap = el('div', 'overlay');
+    const panel = el('div', 'panel boxcard');
+    panel.dataset.test = 'boxcard';
+    const title = b.story ? b.title : 'My box';
+    let figId = b.figurine;
+    const state = b.story ? b.state : b.state;
+    const g = el('div', 'cardglobe');
+    const drawGlobe = () => { g.innerHTML = globeSvg(170, figurineInner(figId)); g.classList.add('spinning'); };
+    drawGlobe();
+    const head = el('h3', '', title);
+    const btns = el('div', 'cardbtns');
+    const hearIt = sq(ctx, { name: 'hear-it', label: 'Hear it', test: 'hear-it', size: 84, onPress: () => hearBox(b) });
+    const change = sq(ctx, { name: 'change', label: 'Change', test: 'change', size: 84, onPress: () => drawer() });
+    const make = sq(ctx, { name: 'again', label: 'Again', aria: 'Make it again', test: 'make-again', size: 84, onPress: () => makeAgain(b) });
+    const close = sq(ctx, { name: 'close', label: 'Close', test: 'close', size: 84, onPress: () => closeOverlay() });
+    [hearIt, change, make, close].forEach((x) => { x.style.position = 'relative'; });
+    btns.append(hearIt, change, make, close);
+    const tray = el('div', 'figdrawer');
+    tray.hidden = true;
+    function drawer() {
+      tray.hidden = !tray.hidden;
+      if (tray.hidden) return;
+      const options = b.story ? (b.gift ? [GIFTS[b.gift].fit, GIFTS[b.gift].near, GIFTS[b.gift].off] : []) : FREE_FIGURINES;
+      tray.innerHTML = '';
+      options.forEach((fid) => {
+        const o = el('button', `figopt${fid === figId ? ' on' : ''}`);
+        o.type = 'button';
+        o.dataset.test = `fig-${fid}`;
+        o.setAttribute('aria-label', fid);
+        o.innerHTML = figurineSvg(fid);
+        press(ctx, o, () => choose(fid), { quiet: true });
+        tray.append(o);
+      });
+    }
+    function choose(fid) {
+      if (fid === figId) return;
+      const was = figId;
+      figId = fid;
+      cue(ctx.audio, 'figure');
+      drawGlobe();
+      tray.querySelectorAll('.figopt').forEach((x) => x.classList.toggle('on', x.dataset.test === `fig-${fid}`));
+      if (b.story) {
+        const gk = b.gift;
+        const kind = giftOf(fid)?.fit;
+        ctx.store.update((s) => {
+          s.story.gifts[gk] = fid;
+          if (kind === 'fit' && giftOf(was)?.fit !== 'fit') {
+            cue(ctx.audio, 'mend');
+            if (!s.story.mended) { s.story.mended = true; setTimeout(() => ribbon.say('sys.mend'), 300); }
+          }
+        });
+        const speaker = b.friend && CAST[b.friend] ? b.friend : 'narrator';
+        const lineId = gk === 'luke' ? `4.tristan.open.${kind}` : gk === 'trio' ? `4.gift.trio.${kind}` : `${b.after.split('.')[0]}.gift.${gk}.${kind}`;
+        const ln = LINES[lineId];
+        if (ln) ribbon.say(lineId);
+        void speaker;
+      } else {
+        ctx.store.update((s) => { const bb = s.boxes.find((x) => x.id === b.id); if (bb) bb.figurine = fid; });
+      }
+      rebuild();
+    }
+    panel.append(head, g, btns, tray);
+    wrap.append(panel);
+    root.append(wrap);
+    wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) closeOverlay(); });
+    overlay = wrap;
+  }
+  function closeOverlay() { overlay?.remove(); overlay = null; }
+  function rebuild() { layoutCabinet(); }
+  function hearBox(b) {
+    const s = b.state;
+    if (b.story) {
+      const p = PUZZLES.find((x) => x.id === b.puzzle);
+      playTune(ctx.audio, { cols: colsOfPins(s.pins), comb: s.comb, gear: s.gear, follow: s.follow || 0, voices: p.voices || 2 });
+    } else playTune(ctx.audio, { cols: s.pins, comb: s.comb, gear: s.gear, follow: s.follow, voices: s.voices, timbre: s.tone === 'bells' ? 'bells' : null });
+  }
+  function makeAgain(b) {
+    closeOverlay();
+    if (b.story) ctx.go(b.puzzle === '5.1' ? 'tiles' : 'bench', { puzzleId: b.puzzle, replay: true }, { push: true });
+    else {
+      const bb = ctx.store.save.boxes.find((x) => x.id === b.id);
+      ctx.store.update((s) => { s.lastDraft = JSON.parse(JSON.stringify(s.free)); s.free = { ...JSON.parse(JSON.stringify(bb)), figurine: bb.figurine }; delete s.free.id; });
+      ctx.freePlay({ name: isRest ? 'rest' : 'cabinet', params });
+    }
+  }
+
+  // ---- Orlo's drawer ----
+  function openDrawer() {
+    closeOverlay();
+    const wrap = el('div', 'overlay');
+    const panel = el('div', 'panel drawerpanel');
+    panel.dataset.test = 'drawerpanel';
+    panel.innerHTML = '<h3>Orlo\'s drawer</h3>';
+    const felt = el('div', 'felt');
+    for (const t of ['a', 'b', 'c', 'd']) {
+      if (!tiles.includes(t)) continue;
+      const b = el('button', 'tilecard');
+      b.type = 'button';
+      b.dataset.test = `tile-${t}`;
+      b.setAttribute('aria-label', `A tune from ${CAST[GIVERS[t]].name}`);
+      b.innerHTML = `${tileSvg(t)}<span class="giver">${personSvg(GIVERS[t], { crop: 'waist', noProp: true, pose: 'idle' })}</span>`;
+      press(ctx, b, () => { playTune(ctx.audio, { cols: colsOfPins(TILE_TUNES[t]), comb: 'sun', gear: 'walk', timbre: 'bells', laps: 1 }); b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), 900); }, { quiet: true });
+      felt.append(b);
+    }
+    if (story.solved['5.1']) {
+      const b = el('button', 'tilecard long');
+      b.type = 'button';
+      b.dataset.test = 'tile-whole';
+      b.setAttribute('aria-label', 'Au Clair de la Lune');
+      b.innerHTML = `<span class="longlab">${icon('hear-it', 30)}<span>Au Clair de la Lune</span></span>`;
+      press(ctx, b, () => { const all = ['a', 'b', 'c', 'd'].flatMap((t) => TILE_TUNES[t]); playTune(ctx.audio, { cols: colsOfPins(all), comb: 'sun', gear: 'walk', timbre: 'bells', laps: 1 }); }, { quiet: true });
+      felt.append(b);
+    }
+    panel.append(felt);
+    const close = pill(ctx, { name: 'close', label: 'Close', test: 'close', h: 72, minW: 180, onPress: () => closeOverlay() });
+    close.style.position = 'relative';
+    panel.append(close);
+    wrap.append(panel);
+    root.append(wrap);
+    wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) closeOverlay(); });
+    overlay = wrap;
+    cue(ctx.audio, 'page');
+  }
+  const tileSvg = (t) => `<svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="10" fill="${C.mist}" filter="url(#f-paper)"/><rect x="4" y="4" width="88" height="88" rx="10" fill="none" stroke="${C.silver}"/>${TILE_TUNES[t].map((r, c) => (r === null ? '' : `<circle cx="${18 + c * 20}" cy="${74 - r * 8}" r="5" fill="url(#g-pin)"/>`)).join('')}</svg>`;
+
+  // ---- the puzzle picker (the ending) ----
+  function picker() {
+    closeOverlay();
+    const wrap = el('div', 'overlay');
+    const panel = el('div', 'panel pickpanel');
+    panel.dataset.test = 'picker';
+    panel.innerHTML = '<h3>Play a puzzle again</h3>';
+    const grid = el('div', 'pickgrid');
+    for (const chn of [1, 2, 3, 4, 5]) {
+      const rowEl = el('div', 'pickrow');
+      for (const p of PUZZLES.filter((x) => x.ch === chn)) {
+        if (!story.solved[p.id]) continue;
+        const b = el('button', 'pickbead');
+        b.type = 'button';
+        b.dataset.test = `pick-${p.id}`;
+        b.dataset.ch = chn;
+        b.setAttribute('aria-label', `Puzzle ${p.id}, ${META[p.id].title}`);
+        b.innerHTML = `<b>${p.id}</b>`;
+        press(ctx, b, () => { closeOverlay(); ctx.go(p.id === '5.1' ? 'tiles' : 'bench', { puzzleId: p.id, replay: true }, { push: true }); }, { quiet: true });
+        rowEl.append(b);
+      }
+      grid.append(rowEl);
+    }
+    panel.append(grid);
+    const close = pill(ctx, { name: 'close', label: 'Close', test: 'close', h: 72, minW: 180, onPress: () => closeOverlay() });
+    close.style.position = 'relative';
+    panel.append(close);
+    wrap.append(panel);
+    root.append(wrap);
+    overlay = wrap;
+  }
+
+  const un = ctx.onResize(layoutCabinet);
+  layoutCabinet();
+  return {
+    el: root,
+    ribbon,
+    boot() {
+      stage.snow.start();
+      if (isRest) {
+        const id = ending ? '5.end' : `${ch}.rest`;
+        setTimeout(() => ribbon.say(id), 350);
+        ctx.sitting.rests.add(ch);
+        if (!ending && ctx.sitting.rests.size >= 3 && !ctx.sitting.paused && ch === 3) {
+          ctx.sitting.paused = true;
+          setTimeout(() => ribbon.say('sys.pause'), 5200);
+        }
+        cue(ctx.audio, 'boxIn');
+        // the newest box drops in from above
+        const last = cab.querySelector('.shelf.story .bx:last-child');
+        if (last && !params.quiet) last.classList.add('dropin');
+      }
+    },
+    destroy() { un(); stage.destroy(); root.remove(); },
+    onVisible(v) { if (v) stage.snow.start(); else stage.snow.stop(); },
+    api: { state: () => ({ scene: isRest ? 'rest' : 'cabinet', boxes: boxes.length }), },
+  };
+}
+void SCRIPT; void WARMTH;
