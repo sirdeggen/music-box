@@ -224,8 +224,8 @@ Card: **Round the Frozen Pond** / *Deep night. A frozen pond under the moon. Mis
 | 4.arrive | narrator | Bella stands at the edge of the pond with a song sheet. |
 | 4.bella1 | bella | Our song should chase itself, like a round. It gets muddled. |
 | 4.bella2 | bella | Maybe the second voice should start later. How much later? |
-| 4.1.ask | narrator | Slide the second comb along its rail. Listen for snug. |
-| 4.1.done | narrator | One tune, chasing itself a few beats behind, is a round. |
+| 4.1.ask | narrator | Slide the second comb. Sit snug, and enter after one phrase. |
+| 4.1.done | narrator | One tune, chasing itself a phrase behind, is a round. |
 | 4.1.fact | narrator | A round is also called a canon. |
 | 4.1.bella | bella | Now we fit together! |
 | 4.arrive2 | narrator | On a log by the ice, Tristan draws alone. |
@@ -779,13 +779,13 @@ C   . . . . . . . o
 
 #### 4.1 Chase (chapter 4, d6, bella)
 
-- **New idea:** A round: the same tune follows itself a few beats later, and some delays sit snug.
-- **N:** 8. **Comb:** sun. **Gear:** walk. **Follower:** dial 1 to 7.
+- **New idea:** A round: the same tune follows itself one whole phrase later, and only some delays sit snug.
+- **N:** 8. **Comb:** sun. **Gear:** walk. **Follower:** dial 1 to 7. Notches 2, 4 and 6 are snug; only notch 4 waits one whole phrase (the phrase is three pins and a rest, four beats), so trying every notch is not enough: she has to count the phrase. (Review round 1: the first design accepted three notches.)
 - **Preset pins (inked: all):** 0:E(r2) 1:D(r1) 2:C(r0) 3:rest 4:E(r2) 5:D(r1) 6:C(r0) 7:rest
-- **Lamps:** Snug (snug)
-- **Rules (the engine's checks):** `snug` = {"k":"round","voices":2}
+- **Lamps:** A round (snug and afterPhrase, two beads: the first lights when the threads are taut, the second when the comb waits one whole phrase)
+- **Rules (the engine's checks):** `snug` = {"k":"round","voices":2}; `afterPhrase` = {"k":"followIs","d":4}
 - **Stored solution:** 0:E(r2) 1:D(r1) 2:C(r0) 3:rest 4:E(r2) 5:D(r1) 6:C(r0) 7:rest, follower 4
-- **Hints:** 1 "Watch the threads. Taut means snug."  2 "Try notch four."  3 "Watch. Wren slides the comb."
+- **Hints:** 1 "Taut threads are snug. A phrase is four beats."  2 "Try notch four."  3 "Watch. Wren slides the comb."
 
 ```
 C   . . . . . . . .
