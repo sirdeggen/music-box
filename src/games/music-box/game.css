@@ -500,6 +500,8 @@
 .cabinet .doorL, .cabinet .doorR { width: 3.5%; }
 .cabinet .doorL { left: -2%; } .cabinet .doorR { right: -2%; }
 .cabinet .shelves.single { justify-content: center; gap: 6px; }
+/* centred content that overflows loses its top edge, so a scrolling shelf always starts at the top */
+.cabinet .shelves.single.scrolls { justify-content: flex-start; }
 
 .hintchip { position: absolute; z-index: 9; display: flex; align-items: center; gap: 8px; padding: 8px 16px 8px 10px; border-radius: 24px; background: #FBFAFF; border: 2px solid #E3A59B; color: var(--indigo); font-weight: 700; font-size: 18px; box-shadow: 0 8px 18px rgba(21, 21, 58, .4), 0 0 18px rgba(255, 226, 176, .7); animation: sceneIn .3s both; pointer-events: none; }
 .hintchip svg { width: 28px; height: 28px; }

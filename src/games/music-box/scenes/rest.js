@@ -150,6 +150,7 @@ export function mount(ctx, params) {
       shelves.append(sh2);
     }
     shelves.classList.toggle('single', !save.boxes.length);
+    shelves.style.bottom = tiles.length ? '84px' : '26px';
     cab.append(shelves);
     requestAnimationFrame(() => { shelves.classList.toggle('scrolls', shelves.scrollHeight > shelves.clientHeight + 2); });
     // Orlo's drawer (only once the first tile is given)
