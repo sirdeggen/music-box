@@ -3,7 +3,7 @@ import { FREE_FIGURINES, GIFTS, GIFT_IDS } from './gifts.js';
 import { GEARS, solved } from './rules.js';
 import { PUZZLES } from './puzzles.js';
 
-/** The only `sparkle-` string in this game. The gate writes junk to every such key it finds. */
+/** The only storage key in this game. */
 export const SAVE_KEY = 'sparkle-music-box';
 export const VERSION = 3;
 export const SCENES = ['opening', 'card', 'beat', 'puzzle', 'gift', 'rest', 'ending'];
