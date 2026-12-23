@@ -15,6 +15,8 @@ export function panel1(w, h) {
   s += `<path d="M0 ${r1(h * 0.66)} H${r1(w)} V${r1(h)} H0Z" fill="${C.indigo}"/>`;
   s += `<path d="M${r1(w * 0.3)} ${r1(h * 0.66)} L${r1(w * 0.06)} ${r1(h)} H${r1(w * 0.94)} L${r1(w * 0.7)} ${r1(h * 0.66)}Z" fill="${C.mist}" opacity=".55"/>`;
   s += `<path d="M${r1(w * 0.46)} ${r1(h * 0.66)} L${r1(w * 0.4)} ${r1(h)} M${r1(w * 0.56)} ${r1(h * 0.66)} L${r1(w * 0.64)} ${r1(h)}" stroke="${C.frost}" stroke-opacity=".5" stroke-width="3" stroke-dasharray="14 10"/>`;
+  const ox2 = w * (land ? 0.82 : 0.78);
+  s += `<defs><linearGradient id="p1room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9C4"/><stop offset="1" stop-color="#F2B16A"/></linearGradient></defs>`;
   // the clock shop
   const sw = w * (land ? 0.34 : 0.7);
   const sx = w * (land ? 0.34 : 0.15);
@@ -27,6 +29,30 @@ export function panel1(w, h) {
   const wy = top + (base - top) * 0.5;
   for (const k of [0.1, 0.62]) s += `<rect x="${r1(sx + sw * k)}" y="${r1(wy)}" width="${r1(sw * 0.28)}" height="${r1((base - wy) * 0.7)}" rx="8" fill="${C.lamp}" opacity=".95"/><rect x="${r1(sx + sw * k)}" y="${r1(wy)}" width="${r1(sw * 0.28)}" height="${r1((base - wy) * 0.7)}" rx="8" fill="none" stroke="url(#g-porc)" stroke-width="6"/><path d="M${r1(sx + sw * (k + 0.14))} ${r1(wy)} V${r1(wy + (base - wy) * 0.7)}" stroke="${C.pearl}" stroke-width="4"/><rect x="${r1(sx + sw * k - 20)}" y="${r1(wy - 20)}" width="${r1(sw * 0.28 + 40)}" height="${r1((base - wy) * 0.7 + 40)}" fill="url(#g-lamp)" opacity=".28"/>`;
   s += `<rect x="${r1(sx + sw * 0.42)}" y="${r1(wy + (base - wy) * 0.1)}" width="${r1(sw * 0.16)}" height="${r1((base - wy) * 0.9)}" rx="10" fill="${C.indigo}" stroke="url(#g-porc)" stroke-width="4"/>`;
+  // the lit rooms: curtains, a shelf of little clocks, Orlo himself at the left window with his spectacles on
+  {
+    const wh = (base - wy) * 0.7;
+    for (const k of [0.1, 0.62]) {
+      const wx = sx + sw * k; const ww = sw * 0.28;
+      s += `<rect x="${r1(wx)}" y="${r1(wy)}" width="${r1(ww)}" height="${r1(wh)}" rx="8" fill="url(#p1room)"/>`;
+      s += `<path d="M${r1(wx)} ${r1(wy)} Q${r1(wx + ww * 0.18)} ${r1(wy + wh * 0.4)} ${r1(wx)} ${r1(wy + wh * 0.75)} Z M${r1(wx + ww)} ${r1(wy)} Q${r1(wx + ww * 0.82)} ${r1(wy + wh * 0.4)} ${r1(wx + ww)} ${r1(wy + wh * 0.75)} Z" fill="${C.rose}" opacity=".85"/>`;
+      s += `<path d="M${r1(wx + 8)} ${r1(wy + wh * 0.72)} H${r1(wx + ww - 8)}" stroke="${C.roseD}" stroke-width="4" stroke-linecap="round"/>`;
+      for (let c = 0; c < 3; c += 1) s += `<circle cx="${r1(wx + ww * (0.28 + c * 0.22))}" cy="${r1(wy + wh * 0.64)}" r="${r1(ww * 0.07)}" fill="${C.pearl}" stroke="${C.roseD}" stroke-width="1.6"/>`;
+    }
+    const ox = sx + sw * 0.24; const oy = wy + wh * 0.5; const u = sw * 0.028;
+    s += `<g><path d="M${r1(ox - u * 4.4)} ${r1(oy + u * 7)} Q${r1(ox - u * 4)} ${r1(oy + u * 2.6)} ${r1(ox)} ${r1(oy + u * 2.2)} Q${r1(ox + u * 4)} ${r1(oy + u * 2.6)} ${r1(ox + u * 4.4)} ${r1(oy + u * 7)}Z" fill="${C.indigo}"/><path d="M${r1(ox - u * 2.4)} ${r1(oy + u * 2.8)} Q${r1(ox)} ${r1(oy + u * 5)} ${r1(ox + u * 2.4)} ${r1(oy + u * 2.8)} L${r1(ox + u * 1.8)} ${r1(oy + u * 6)} H${r1(ox - u * 1.8)}Z" fill="${C.lav}"/><circle cx="${r1(ox)}" cy="${r1(oy)}" r="${r1(u * 2.5)}" fill="${C.skin}"/><path d="M${r1(ox - u * 2.4)} ${r1(oy + u * 0.8)} Q${r1(ox)} ${r1(oy + u * 4.2)} ${r1(ox + u * 2.4)} ${r1(oy + u * 0.8)} Q${r1(ox)} ${r1(oy + u * 1.6)} ${r1(ox - u * 2.4)} ${r1(oy + u * 0.8)}Z" fill="${C.pearl}"/><path d="M${r1(ox - u * 3.2)} ${r1(oy - u * 1.1)} H${r1(ox + u * 3.2)} L${r1(ox + u * 2.4)} ${r1(oy - u * 3.8)} H${r1(ox - u * 2.4)}Z" fill="${C.indigo}"/><g stroke="${C.steel}" stroke-width="1.2" fill="none"><circle cx="${r1(ox - u * 1.1)}" cy="${r1(oy - u * 0.1)}" r="${r1(u * 0.9)}"/><circle cx="${r1(ox + u * 1.1)}" cy="${r1(oy - u * 0.1)}" r="${r1(u * 0.9)}"/></g><path d="M${r1(ox - u * 0.9)} ${r1(oy + u * 1.5)} Q${r1(ox)} ${r1(oy + u * 2)} ${r1(ox + u * 0.9)} ${r1(oy + u * 1.5)}" stroke="#9C4A58" stroke-width="1.2" fill="none"/></g>`;
+  }
+  // roof snow, a chimney with smoke
+  s += `<path d="M${r1(sx - 14)} ${r1(top + (base - top) * 0.3)} L${r1(sx + sw / 2)} ${r1(top)} L${r1(sx + sw + 14)} ${r1(top + (base - top) * 0.3)}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".9"/><rect x="${r1(sx + sw * 0.78)}" y="${r1(top + (base - top) * 0.02)}" width="${r1(sw * 0.07)}" height="${r1((base - top) * 0.16)}" fill="${C.dusk}"/><rect x="${r1(sx + sw * 0.77)}" y="${r1(top)}" width="${r1(sw * 0.09)}" height="8" fill="#fff"/>${[0, 1, 2].map((q) => `<circle cx="${r1(sx + sw * (0.815 + q * 0.035))}" cy="${r1(top - 16 - q * 22)}" r="${r1(10 + q * 6)}" fill="${C.frost}" opacity="${0.4 - q * 0.1}"/>`).join('')}`;
+  // a picket fence across the yard, snow on every post, and a pool of lamplight
+  s += `<ellipse cx="${r1(w * 0.1)}" cy="${r1(h * 0.69)}" rx="${r1(w * 0.12)}" ry="${r1(h * 0.03)}" fill="url(#g-lamp)" opacity=".7"/>`;
+  for (const [fx0, fx1] of [[sx - 70, sx + sw * 0.34], [sx + sw * 0.66, sx + sw + 90]]) {
+    const fy = h * 0.745;
+    s += `<rect x="${r1(fx0)}" y="${r1(fy - 22)}" width="${r1(fx1 - fx0)}" height="6" fill="${C.pearl}"/><rect x="${r1(fx0)}" y="${r1(fy - 6)}" width="${r1(fx1 - fx0)}" height="5" fill="${C.pearl}"/>`;
+    for (let x = fx0; x < fx1; x += 22) s += `<path d="M${r1(x)} ${r1(fy + 8)} V${r1(fy - 30)} L${r1(x + 7)} ${r1(fy - 38)} L${r1(x + 14)} ${r1(fy - 30)} V${r1(fy + 8)}Z" fill="${C.mist}" stroke="${C.silver}" stroke-width="1"/><path d="M${r1(x - 1)} ${r1(fy - 30)} L${r1(x + 7)} ${r1(fy - 39)} L${r1(x + 15)} ${r1(fy - 30)}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+  }
+  // footprints from the door out along the lane
+  for (let q = 0; q < 9; q += 1) s += `<ellipse cx="${r1(sx + sw * 0.5 + q * (ox2 - sx - sw * 0.5) / 9 + (q % 2 ? 7 : -7))}" cy="${r1(base + 18 + q * (h * 0.08))}" rx="5" ry="9" fill="${C.indigo}" opacity=".35"/>`;
   // snow on the sill and a lamp post
   s += `<path d="M${r1(sx - 10)} ${r1(base)} H${r1(sx + sw + 10)}" stroke="${C.frost}" stroke-width="10" stroke-linecap="round" opacity=".7"/>`;
   s += `<circle cx="${r1(w * 0.1)}" cy="${r1(h * 0.4)}" r="${r1(h * 0.1)}" fill="url(#g-lamp)"/><path d="M${r1(w * 0.1)} ${r1(h * 0.68)} V${r1(h * 0.42)}" stroke="${C.pewter}" stroke-width="6"/><path d="M${r1(w * 0.1 - 12)} ${r1(h * 0.42)} H${r1(w * 0.1 + 12)} L${r1(w * 0.1 + 8)} ${r1(h * 0.36)} H${r1(w * 0.1 - 8)}Z" fill="${C.lamp}" stroke="${C.pewter}" stroke-width="2"/>`;

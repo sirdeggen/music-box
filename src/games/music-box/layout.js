@@ -91,7 +91,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
     const beside = roomR >= cr * 2 + 40;
     L.crank = beside ? { cx: lastX + roomR / 2, cy: cy + BTN / 2 + 4, r: cr } : { cx: left + 50, cy: colBottom - 52, r: 44 };
     L.audrey = beside ? box(left, colBottom - 300, LEFT_COL + 64, 300) : box(left + 70, colBottom - 290, LEFT_COL + 4, 290);
-    const globeD = Math.max(110, Math.min(140, L.audrey.y - (L.ribbon.y + L.ribbon.h) - 8 + 60));
+    const globeD = Math.max(110, Math.min(156, L.audrey.y - (L.ribbon.y + L.ribbon.h) - 8 + 60));
     L.globe = { cx: left + LEFT_COL - globeD / 2 - 8, cy: L.ribbon.y + L.ribbon.h + 10 + globeD / 2, d: globeD };
     L.scene = box(0, 0, width, height);
     L.wren = box(L.globe.cx - 12, L.globe.cy - L.globe.d / 2 + L.globe.d * 0.07 - 56, 68, 62);
@@ -139,7 +139,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   // On a phone Audrey peeks over the top of the ribbon; the ribbon hides her waist.
   const aH = compact ? 100 : Math.min(260, bandH - 4);
   L.audrey = box(i.left + (compact ? 10 : 4), L.ribbon.y + (compact ? 28 : -4) - aH, compact ? 116 : 220, aH);
-  const globeD = compact ? 90 : Math.min(150, Math.max(100, bandH - 100));
+  const globeD = compact ? 90 : Math.min(170, Math.max(100, bandH - 100));
   L.globe = { cx: width - i.right - 12 - globeD / 2 - 10, cy: bandTop + 14 + globeD / 2 + (compact ? 0 : 6), d: globeD };
   // Phones keep Play in the button row and no crank; wider screens put the crank in the right column below the buttons.
   L.crank = compact ? { cx: -200, cy: -200, r: 40, hidden: true } : { cx: L.audrey.x + 290, cy: L.ribbon.y - 4 - 52, r: 46 };

@@ -64,7 +64,7 @@ export function mount(ctx) {
   if (hasStory) {
     // Continue says where she was, inside the button: a small round glass of the place and the chapter or puzzle
     primary.classList.add('tall');
-    primary.querySelector('.lb').outerHTML = `<span class="two"><span class="lb">Continue</span><span class="sub">${cont.label}</span></span>`;
+    primary.querySelector('.lb').outerHTML = `<span class="two"><span class="lb">Continue</span><span class="sub">${cont.label.replace(": ", "<br>")}</span></span>`;
     primary.insertAdjacentHTML('afterbegin', '<i class="thumb"></i>');
     primary.style.height = '112px';
   }

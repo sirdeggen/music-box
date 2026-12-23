@@ -59,7 +59,8 @@
 .sq svg.ic { width: 34px; height: 34px; flex: none; }
 .sq.s72 svg.ic { width: 32px; height: 32px; }
 .sq.down, .pill.down { transform: translateY(3px); box-shadow: 0 0 0 1.5px rgba(227, 165, 155, .75), 0 4px 8px rgba(21, 21, 58, .3), inset 0 2px 0 #fff, inset 0 -4px 8px rgba(142, 156, 230, .2); }
-.sq.off { opacity: .7; } .sq.off svg.ic { opacity: .55; }
+.sq.off { opacity: .85; } .sq.off svg.ic { opacity: .5; }
+.sq.off::after { content: ''; position: absolute; left: 50%; top: 14px; width: 4px; height: 40px; margin-left: -2px; border-radius: 2px; background: #B8706A; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .9); transform: rotate(45deg); pointer-events: none; }
 .sq.dim { opacity: .6; }
 .sq.on { background: linear-gradient(160deg, rgba(255, 246, 223, .98), rgba(255, 226, 176, .75)); box-shadow: 0 0 0 2px var(--rose), 0 0 22px rgba(255, 201, 138, .65), 0 10px 20px rgba(21, 21, 58, .3), inset 0 2px 0 #fff; }
 .sq.held { box-shadow: 0 0 0 3px var(--peri), 0 0 22px rgba(142, 156, 230, .8), 0 10px 20px rgba(21, 21, 58, .3); }
@@ -485,3 +486,13 @@
 
 .hintchip { position: absolute; z-index: 9; display: flex; align-items: center; gap: 8px; padding: 8px 16px 8px 10px; border-radius: 24px; background: #FBFAFF; border: 2px solid #E3A59B; color: var(--indigo); font-weight: 700; font-size: 18px; box-shadow: 0 8px 18px rgba(21, 21, 58, .4), 0 0 18px rgba(255, 226, 176, .7); animation: sceneIn .3s both; pointer-events: none; }
 .hintchip svg { width: 28px; height: 28px; }
+
+.burst { position: absolute; z-index: 8; width: 9px; height: 9px; margin: -4px; border-radius: 50%; background: radial-gradient(circle, #FFF6DF 0 40%, rgba(255, 201, 138, .6) 60%, rgba(255, 201, 138, 0)); pointer-events: none; opacity: 0; animation: burst 1.8s ease-out both; }
+@keyframes burst { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.3); } }
+.tooth.plucked b { box-shadow: 0 0 10px 3px rgba(255, 226, 176, .95), 0 1px 2px rgba(0, 0, 20, .5); }
+@media (prefers-reduced-motion: reduce) { .burst { display: none; } }
+
+/* porcelain: a painted cobalt rim and a hairline of gold on the line, the lamps and the panels; the lamps sit on solid pearl */
+.lamp { position: relative; background: linear-gradient(160deg, rgba(251, 250, 255, .94), rgba(226, 235, 250, .9)); border: 1.5px solid #3F55B8; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ribbon::after, .slab::after { content: ''; position: absolute; inset: 5px; border-radius: inherit; border: 2px dotted rgba(63, 85, 184, .5); pointer-events: none; }
+.ribbon, .slab { box-shadow: 0 10px 30px rgba(38, 37, 79, .25), inset 0 1px 0 #fff, inset 0 -8px 14px rgba(142, 156, 230, .14), 0 0 0 1px rgba(217, 168, 106, .75); }

@@ -1027,6 +1027,9 @@ export function mountBench(ctx, params) {
     cue(ctx.audio, 'solve');
     root.classList.add('solved');
     globeWrap.classList.add('well');
+    // a few soft motes lift from the globe: the figurine's lamp is lit
+    { const g = globeWrap.getBoundingClientRect(); const rr = root.getBoundingClientRect();
+      for (let k = 0; k < 9; k += 1) { const m = el('i', 'burst'); m.style.cssText = `left:${g.left - rr.left + g.width * (0.2 + Math.random() * 0.6)}px;top:${g.top - rr.top + g.height * 0.45}px;--dx:${(Math.random() - 0.5) * 70}px;--dy:${-60 - Math.random() * 80}px;animation-delay:${k * 90}ms`; root.append(m); setTimeout(() => m.remove(), 2600); } }
     setPoseA('glad');
     wrenState('glad', 1200);
     ctx.store.update((s) => {

@@ -7,6 +7,9 @@ import { el, pill, place, placeBottom, sq } from '../ui.js';
 import { phoneStrip } from '../layout.js';
 import { createStage, figureBox } from './stage.js';
 
+/** The friends who stand beside the speaker do not all stand the same way. */
+const ALT_POSE = ['thinking', 'listening'];
+
 /** Arrivals and dialogue: the place, Audrey at the left, the friend at the right, the ribbon along the bottom. Lines advance only on Next. */
 export function mount(ctx, params) {
   const step = SCRIPT[params.chapter][params.beat];
@@ -63,11 +66,11 @@ export function mount(ctx, params) {
         figs.append(f); friends.push({ who: nm, el: f });
         return;
       }
-      const pose = k === 0 ? step.pose : 'idle';
+      const pose = k === 0 ? step.pose : ALT_POSE[(k - 1) % ALT_POSE.length];
       const x = names.length === 1 ? w * (land ? 0.62 : 0.7) : w * (land ? 0.55 + k * 0.17 : 0.45 + k * 0.22);
       const f = figureBox(personSvg(nm, { pose }), { x, bottom: fb, h: hF * (k === 0 ? 1 : 0.94), cls: 'friendfig' });
       figs.append(f);
-      friends.push({ who: nm, el: f });
+      friends.push({ who: nm, el: f, alt: k === 0 ? null : ALT_POSE[(k - 1) % ALT_POSE.length] });
     });
     if (step.lines.includes('3.arrive')) { /* Olivia's lantern pole is part of her figure */ }
     show(i, true);
@@ -82,7 +85,7 @@ export function mount(ctx, params) {
     friends.forEach((f) => f.el.classList.toggle('speaking', f.who === speaker));
     audrey?.classList.toggle('speaking', false);
     // the speaker lifts their head, the others listen
-    friends.forEach((f) => { const svg = f.el.querySelector('svg.fig'); if (svg && f.who !== 'orlo') setPose(svg, f.who === speaker ? (step.pose === 'worried' || step.pose === 'hurt' || step.pose === 'sorry' || step.pose === 'muddled' || step.pose === 'eager' ? step.pose : 'idle') : (f.who === who ? step.pose : 'idle')); });
+    friends.forEach((f) => { const svg = f.el.querySelector('svg.fig'); if (svg && f.who !== 'orlo') setPose(svg, f.who === speaker ? (step.pose === 'worried' || step.pose === 'hurt' || step.pose === 'sorry' || step.pose === 'muddled' || step.pose === 'eager' ? step.pose : 'idle') : (f.who === who ? step.pose : (f.alt || 'idle'))); });
   }
   function next() {
     ctx.voice.cancel();
