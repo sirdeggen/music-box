@@ -84,9 +84,14 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
     L.controlsRow = box(areaX, cy, rowW, BTN);
     L.ribbon = box(left + 12, i.top + 12 + BTN_SMALL + 10, LEFT_COL - 20, 192);
     const colBottom = height - i.bottom;
-    L.crank = { cx: left + 78, cy: colBottom - 70, r: 60 };
-    L.audrey = box(left + 4, colBottom - 290, LEFT_COL - 8, 290);
-    const globeD = Math.max(120, Math.min(170, L.audrey.y - (L.ribbon.y + L.ribbon.h) - 8 + 40));
+    // The crank is part of the machine: it stands to the right of the buttons. Audrey keeps the whole left column.
+    const lastX = Math.max(...L.controls.map((c) => c.x), L.play.x) + BTN;
+    const cr = 52;
+    const roomR = width - i.right - lastX;
+    const beside = roomR >= cr * 2 + 40;
+    L.crank = beside ? { cx: lastX + roomR / 2, cy: cy + BTN / 2 + 4, r: cr } : { cx: left + 50, cy: colBottom - 52, r: 44 };
+    L.audrey = beside ? box(left, colBottom - 300, LEFT_COL + 64, 300) : box(left + 70, colBottom - 290, LEFT_COL + 4, 290);
+    const globeD = Math.max(110, Math.min(140, L.audrey.y - (L.ribbon.y + L.ribbon.h) - 8 + 60));
     L.globe = { cx: left + LEFT_COL - globeD / 2 - 8, cy: L.ribbon.y + L.ribbon.h + 10 + globeD / 2, d: globeD };
     L.scene = box(0, 0, width, height);
     L.wren = box(L.globe.cx - 12, L.globe.cy - L.globe.d / 2 + L.globe.d * 0.07 - 56, 68, 62);
@@ -105,7 +110,8 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   const px = i.left + Math.max(12, (width - i.left - i.right - groupW) / 2);
   L.plate = box(px, bottomEdge - plateH, plateW, plateH);
   let yCursor = L.plate.y;
-  const sz = compact ? 56 : BTN_SMALL;
+  const crowd = side ? Math.floor((plateH - 4 * (keys.length - 1)) / keys.length) : BTN_SMALL;
+  const sz = compact ? 64 : Math.max(MIN_TAP, Math.min(BTN_SMALL, crowd));
   const items = [...keys];
   if (side) {
     L.controls = [];
@@ -130,11 +136,13 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   const bandH = Math.max(120, L.ribbon.y - 4 - bandTop);
   L.band = box(0, bandTop, width, bandH);
   L.scene = box(0, 0, width, height);
-  const aH = Math.min(compact ? 120 : 260, bandH - 4);
-  L.audrey = box(i.left + 4, L.ribbon.y - 4 - aH, compact ? 120 : 220, aH);
+  // On a phone Audrey peeks over the top of the ribbon; the ribbon hides her waist.
+  const aH = compact ? 100 : Math.min(260, bandH - 4);
+  L.audrey = box(i.left + (compact ? 10 : 4), L.ribbon.y + (compact ? 28 : -4) - aH, compact ? 116 : 220, aH);
   const globeD = compact ? 90 : Math.min(150, Math.max(100, bandH - 100));
   L.globe = { cx: width - i.right - 12 - globeD / 2 - 10, cy: bandTop + 14 + globeD / 2 + (compact ? 0 : 6), d: globeD };
-  L.crank = { cx: i.left + (compact ? 60 : 78), cy: L.ribbon.y - 4 - (compact ? 40 : 66), r: compact ? 40 : 60 };
+  // Phones keep Play in the button row and no crank; wider screens put the crank in the right column below the buttons.
+  L.crank = compact ? { cx: -200, cy: -200, r: 40, hidden: true } : { cx: L.audrey.x + 290, cy: L.ribbon.y - 4 - 52, r: 46 };
   L.play = L.playInRow || { key: 'play', x: width - i.right - 12 - BTN, y: Math.min(L.ribbon.y - 8 - BTN, L.globe.cy + globeD / 2 + 8), s: BTN };
   L.W = cols;
   L.tools = box(L.lamps.x, L.lamps.y, L.lamps.w, L.lamps.h);

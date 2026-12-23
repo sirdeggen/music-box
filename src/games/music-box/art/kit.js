@@ -134,7 +134,7 @@ export function defsSvg() {
   </symbol>
   <symbol id="inked" viewBox="0 0 40 40">
     <ellipse cx="21" cy="31.5" rx="9" ry="3.5" fill="${C.indigo}" fill-opacity=".35"/>
-    <circle cx="20" cy="20" r="12.5" fill="none" stroke="${C.indigo}" stroke-width="2.5"/>
+    <circle cx="20" cy="20" r="12.5" fill="none" stroke="#F4F1F8" stroke-width="2.5"/><circle cx="20" cy="20" r="14" fill="none" stroke="${C.midnight}" stroke-opacity=".5" stroke-width="1"/>
     <circle cx="20" cy="20" r="10" fill="url(#g-ink)" stroke="${C.pewter}" stroke-width=".8"/>
     <circle cx="16" cy="15" r="2.6" fill="#fff" fill-opacity=".85"/>
   </symbol>

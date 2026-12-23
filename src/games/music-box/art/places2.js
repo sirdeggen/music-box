@@ -156,8 +156,7 @@ export function pond(w, h, opts = {}) {
   s += `<g stroke="#fff" stroke-opacity=".55" stroke-width="1.2" fill="none" stroke-linecap="round">${Array.from({ length: 18 }, () => { const x = rnd() * w; const y = shore + 24 + rnd() * (h - shore - 30); let d = `M${r1(x)} ${r1(y)}`; let cx = x; let cy = y; for (let k = 0; k < 5; k += 1) { cx += (rnd() - 0.3) * 50; cy += (rnd() - 0.5) * 22; d += `L${r1(cx)} ${r1(cy)}`; } return `<path d="${d}"/>`; }).join('')}</g>`;
   // reeds
   for (let i = 0; i < 22; i += 1) { const x = (i < 11 ? rnd() * w * 0.2 : w * 0.82 + rnd() * w * 0.18); const y = shore + 20 + rnd() * 40; const hh = 60 + rnd() * 90; s += `<path d="M${r1(x)} ${r1(y + 90)} Q${r1(x + (rnd() - 0.5) * 20)} ${r1(y + 40)} ${r1(x + (rnd() - 0.3) * 18)} ${r1(y - hh * 0.4)}" stroke="${C.pewter}" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="${r1(x + 6)}" cy="${r1(y - hh * 0.45)}" rx="3" ry="9" fill="${C.steel}"/>`; }
-  // the fallen log at the left, a lamp post at the right edge
-  s += `<g><rect x="${r1(-10)}" y="${r1(h * 0.78)}" width="${r1(Math.min(w * 0.3, 260))}" height="46" rx="23" fill="${shade(C.dusk, -0.4)}"/><ellipse cx="${r1(Math.min(w * 0.3, 260) - 10)}" cy="${r1(h * 0.78 + 23)}" rx="12" ry="23" fill="${C.dusk}"/><path d="M0 ${r1(h * 0.78 + 8)} H${r1(Math.min(w * 0.3, 260) - 12)}" stroke="${C.frost}" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/></g>`;
+  // a lamp post at the right edge
   s += lampPost(w * 0.97, h * 0.72, h * 0.3);
   s += `<ellipse cx="${r1(w * 0.5)}" cy="${r1(shore + 10)}" rx="${r1(w * 0.7)}" ry="${r1(h * 0.05)}" fill="${C.mist}" opacity=".35"/>`;
   s += motes(w, h, 16, C.ice, 6);

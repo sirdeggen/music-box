@@ -52,6 +52,7 @@ export function mountBench(ctx, params) {
   const placeName = freeMode ? (params.place || 'attic') : CHAPTER_PLACE[P.ch];
   root.dataset.place = placeName;
   root.dataset.test = 'bench';
+  root.dataset.ch = freeMode ? 'free' : String(P.ch);
   const art = el('div', 'art');
   const mist = el('div', 'mist');
   mist.innerHTML = '<i></i><i></i><i></i>';
@@ -444,7 +445,7 @@ export function mountBench(ctx, params) {
     svg.style.width = '100%';
     svg.style.height = '100%';
     const cr = L.crank;
-    crankWrap.style.cssText = `left:${cr.cx - cr.r}px;top:${cr.cy - cr.r}px;width:${cr.r * 2}px;height:${cr.r * 2}px`;
+    crankWrap.style.cssText = `${cr.hidden ? 'display:none;' : ''}left:${cr.cx - cr.r}px;top:${cr.cy - cr.r}px;width:${cr.r * 2}px;height:${cr.r * 2}px`;
     const gd = L.globe.d;
     globeWrap.style.cssText = `left:${L.globe.cx - gd / 2}px;top:${L.globe.cy - gd / 2}px;width:${gd}px;height:${gd * 160 / 140}px`;
     globeWrap.querySelector('svg').setAttribute('width', gd);

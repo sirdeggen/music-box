@@ -26,22 +26,26 @@ const pinSvg = (inked) => `<svg viewBox="0 0 40 40" aria-hidden="true"><use href
 const frameSvg = (w, h, cell) => {
   const cx = FRAME + COMB_W;
   const cw = w - cx - FRAME;
-  const bands = Array.from({ length: ROWS }, (_, r) => (r % 2 ? `<rect x="${cx}" y="${FRAME + r * cell}" width="${cw}" height="${cell}" fill="${C.indigo}" opacity=".045"/>` : '')).join('');
+  const bands = Array.from({ length: ROWS }, (_, r) => (r % 2 ? `<rect x="${cx}" y="${FRAME + r * cell}" width="${cw}" height="${cell}" fill="#fff" opacity=".05"/>` : '')).join('');
   const cols = Math.floor(cw / cell);
-  const lines = Array.from({ length: Math.floor(cols / 4) }, (_, k) => `<path d="M${cx + (k + 1) * 4 * cell} ${FRAME} V${h - FRAME}" stroke="${C.silver}" stroke-width="1.4"/>`).join('');
+  const lines = Array.from({ length: Math.floor(cols / 4) }, (_, k) => `<path d="M${cx + (k + 1) * 4 * cell} ${FRAME} V${h - FRAME}" stroke="${C.lamp}" stroke-opacity=".28" stroke-width="1.4" stroke-dasharray="2 6" stroke-linecap="round"/>`).join('');
   return `<svg class="frame" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">
 <rect x="0" y="6" width="${w}" height="${h - 2}" rx="26" fill="${C.midnight}" opacity=".35" filter="url(#f-soft2)"/>
 <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="24" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="1.4"/>
 <rect x="3" y="3" width="${w - 6}" height="${h - 6}" rx="22" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2"/>
-<rect x="${FRAME}" y="${FRAME}" width="${COMB_W}" height="${h - FRAME * 2}" rx="8" fill="${C.mist}" stroke="${C.silver}" stroke-width="1"/>
+<rect x="5.2" y="5.2" width="${w - 10.4}" height="${h - 10.4}" rx="20" fill="none" stroke="#3F55B8" stroke-opacity=".85" stroke-width="2.6" stroke-dasharray="0.1 6.2" stroke-linecap="round"/>
+<rect x="1.8" y="1.8" width="${w - 3.6}" height="${h - 3.6}" rx="23.2" fill="none" stroke="#D9A86A" stroke-opacity=".9" stroke-width="1"/>
+<rect x="${FRAME}" y="${FRAME}" width="${COMB_W}" height="${h - FRAME * 2}" rx="8" fill="${C.indigo}" stroke="${C.roseD}" stroke-opacity=".7" stroke-width="1.2"/>
 <rect x="${FRAME + 24}" y="${FRAME}" width="9" height="${h - FRAME * 2}" fill="url(#g-rose)"/>
 <rect x="${FRAME + 24}" y="${FRAME}" width="2.4" height="${h - FRAME * 2}" fill="#fff" opacity=".5"/>
 ${[0.18, 0.5, 0.82].map((f) => `<circle cx="${FRAME + 28.5}" cy="${FRAME + (h - FRAME * 2) * f}" r="3" fill="${C.roseL}" stroke="${C.roseS}" stroke-opacity=".6"/>`).join('')}
-<rect x="${cx}" y="${FRAME}" width="${cw}" height="${h - FRAME * 2}" rx="6" fill="url(#g-plate)"/>
-<rect x="${cx}" y="${FRAME}" width="${cw}" height="${h - FRAME * 2}" rx="6" fill="#fff" filter="url(#f-brushed)" opacity=".5"/>
+<defs><linearGradient id="g-bed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--bed1,#3A4390)"/><stop offset="1" style="stop-color:var(--bed2,#1F2460)"/></linearGradient><radialGradient id="g-bedlight" cx=".3" cy="0" r="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<rect x="${cx}" y="${FRAME}" width="${cw}" height="${h - FRAME * 2}" rx="6" fill="url(#g-bed)"/>
+<rect x="${cx}" y="${FRAME}" width="${cw}" height="${h - FRAME * 2}" rx="6" fill="#fff" filter="url(#f-brushed)" opacity=".16"/>
+<rect x="${cx}" y="${FRAME}" width="${cw}" height="${h - FRAME * 2}" rx="6" fill="url(#g-bedlight)"/>
 ${bands}${lines}
-<rect x="${cx}" y="${FRAME}" width="${cw}" height="${h - FRAME * 2}" rx="6" fill="none" stroke="${C.midnight}" stroke-opacity=".22" stroke-width="2"/>
-<path d="M${cx + 2} ${FRAME + 1} H${cx + cw - 2}" stroke="${C.indigo}" stroke-opacity=".22" stroke-width="2.4"/>
+<rect x="${cx}" y="${FRAME}" width="${cw}" height="${h - FRAME * 2}" rx="6" fill="none" stroke="${C.midnight}" stroke-opacity=".5" stroke-width="2.4"/>
+<path d="M${cx + 2} ${FRAME + 1} H${cx + cw - 2}" stroke="${C.midnight}" stroke-opacity=".5" stroke-width="2.4"/>
 ${[[14, 14], [w - 14, 14], [14, h - 14], [w - 14, h - 14]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="url(#g-rose)" stroke="${C.roseS}" stroke-opacity=".5"/><path d="M${x - 2.4} ${y + 1} L${x + 2.4} ${y - 1}" stroke="${C.roseS}" stroke-opacity=".6" stroke-width="1"/>`).join('')}
 <g>${crackleSvg(w, h, 3, 0.14)}</g>
 </svg>`;
