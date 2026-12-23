@@ -85,8 +85,9 @@ function hairFront(look, who) {
   else if (style === 'short') extra = `${cap}<path d="M70 44 Q90 32 118 40" fill="none" stroke="${d}" stroke-width="2" opacity=".45"/>`;
   else if (style === 'bun') extra = `<path d="M58 70 Q56 32 100 30 Q144 32 142 70 Q130 44 100 44 Q72 46 58 70 Z" fill="${h}"/>`;
   else extra = `<path d="M58 72 Q54 26 100 24 Q146 26 142 72 Q136 46 114 42 Q98 56 78 44 Q64 54 58 72 Z" fill="${h}"/>`;
-  if (look.hat) return `${extra}${hatSvg(look)}`;
-  return `${extra}<ellipse cx="86" cy="36" rx="17" ry="5" fill="${l}" opacity=".55" transform="rotate(-14 86 36)"/><path d="M66 56 Q72 38 90 32" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.2" stroke-linecap="round"/>`;
+  const strand = `<path d="M74 46 Q92 32 124 40" fill="none" stroke="${l}" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M80 52 Q98 42 122 48" fill="none" stroke="${d}" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>`;
+  if (look.hat) return `${extra}${strand}${hatSvg(look)}`;
+  return `${extra}${strand}<ellipse cx="86" cy="36" rx="17" ry="5" fill="${l}" opacity=".55" transform="rotate(-14 86 36)"/><path d="M66 56 Q72 38 90 32" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.2" stroke-linecap="round"/>`;
 }
 
 /** Hats and hoods change the silhouette of the head: a pompom, a beanie, earmuffs or a hood. */
@@ -162,6 +163,8 @@ ${hairBack(look, who)}
   <path d="M118 120 Q130 120 132 122 L146 214 Q132 220 122 220 Z" fill="${C.indigo}" opacity=".18"/>
   <path d="M54 214 Q100 226 146 214 L145 207 Q100 219 55 207 Z" fill="${C.indigo}" opacity=".22"/>
   <path d="M100 128 V218" stroke="${C.indigo}" stroke-opacity=".22" stroke-width="1.6"/>
+  <path d="M136 126 Q146 170 146 211" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M72 128 Q62 168 58 206" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>
   ${buttons}
   ${scarfSvg(look)}
   ${pendant}
@@ -169,11 +172,12 @@ ${hairBack(look, who)}
   ${arm('l', look)}${arm('r', look)}
   <g class="head" style="transform-origin:100px 108px">
    <rect x="91" y="98" width="18" height="18" rx="6" fill="${SKIN}"/><rect x="91" y="104" width="18" height="12" fill="${C.skinD}" opacity=".5"/>
-   <ellipse cx="62" cy="76" rx="6.5" ry="9" fill="${SKIN}"/><ellipse cx="138" cy="76" rx="6.5" ry="9" fill="${SKIN}"/>
+   <ellipse cx="62" cy="76" rx="6.5" ry="9" fill="${SKIN}"/><ellipse cx="138" cy="76" rx="6.5" ry="9" fill="${SKIN}"/><ellipse cx="62.6" cy="77" rx="2.6" ry="5" fill="${C.skinD}" opacity=".55"/><ellipse cx="137.4" cy="77" rx="2.6" ry="5" fill="${C.skinD}" opacity=".55"/>
    <path d="M60 66 Q58 34 100 32 Q142 34 140 66 Q142 90 128 104 Q114 116 100 116 Q86 116 72 104 Q58 90 60 66 Z" fill="${SKIN}"/>
    <path d="M128 100 Q138 88 140 66 Q142 90 128 104 Q114 116 100 116 Q112 108 128 100 Z" fill="${C.skinD}" opacity=".55"/>
+   <path d="M139 58 Q143 78 133 98" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
    <ellipse cx="76" cy="90" rx="9" ry="6" fill="${C.cheek}" opacity=".45"/><ellipse cx="124" cy="90" rx="9" ry="6" fill="${C.cheek}" opacity=".45"/>
-   <path d="M99 80 Q97 86 101 87" fill="none" stroke="${C.skinD}" stroke-width="1.6" stroke-linecap="round"/>
+   <path d="M99 79 Q96.5 86 101.5 87.2" fill="none" stroke="#C98E70" stroke-width="2.2" stroke-linecap="round"/><circle cx="98.4" cy="81.5" r="1.1" fill="#fff" opacity=".7"/>
    <g class="face">
     <g class="eyes">${eyes}</g>
     <g class="brows" fill="none" stroke="${shade(hairC, -0.25)}" stroke-width="2.2" stroke-linecap="round"><path d="${b[0]}"/><path d="${b[1]}"/></g>

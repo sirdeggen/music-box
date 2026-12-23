@@ -40,7 +40,7 @@ export function mount(ctx) {
   const home = sq(ctx, { name: 'home', label: 'Home', test: 'home', size: 72, onPress: () => ctx.home() });
   const voiceBtn = sq(ctx, { name: 'voice', label: 'Voice', aria: 'Voice', test: 'voice-toggle', size: 72, onPress: () => { ctx.setVoice(!ctx.store.save.settings.voice); sync(); } });
   const soundBtn = sq(ctx, { name: 'sound', label: 'Sound', aria: 'Sound', test: 'sound-toggle', size: 72, onPress: () => { ctx.setSound(!ctx.store.save.settings.sound); sync(); } });
-  const grown = sq(ctx, { name: 'grown', label: 'Grown-ups', aria: 'Grown-ups', test: 'grownups', size: 72, onPress: () => grownups(ctx, root) });
+  const grown = sq(ctx, { name: 'grown', label: 'Grown-ups', aria: 'Adults: a note for grown-ups', test: 'grownups', size: 72, onPress: () => grownups(ctx, root) });
   grown.querySelector('.lb').textContent = 'Adults';
   const sync = () => {
     voiceBtn.classList.toggle('off', !ctx.store.save.settings.voice);
@@ -85,20 +85,21 @@ export function mount(ctx) {
     world.style.cssText = `width:${w}px;height:${h}px`;
     // the window, the moon, the bench
     const win = land ? { x: w * 0.355, y: h * 0.4, r: Math.min(h * 0.46, w * 0.34) } : { x: w * 0.5, y: h * 0.33, r: Math.min(w * 0.49, h * 0.28) };
-    win.moonPos = land ? [1.5, 0.62, 0.23] : [1.52, 0.78, 0.2];
+    win.moonPos = land ? [1.66, 0.9, 0.19] : [1.52, 0.78, 0.2];
     art.innerHTML = placeSvg('attic', w, h, { focus: win, floor: land ? 0.78 : 0.76, props: true, noShelves: true, noCross: true, noGears: true, lamp: land ? 0.5 : 0.9 });
     snow.resize(w, h);
     const benchY = h * (land ? 0.78 : 0.76);
     // the title, lettered in frost on the pane
     const phone = w < 600;
-    frost.classList.toggle('stack', phone);
-    frost.querySelectorAll('.t1, .t2').forEach((e) => { e.innerHTML = phone ? 'Music<br>Box' : 'Music Box'; });
-    const tSize = land ? 128 : phone ? Math.min(104, Math.round(w * 0.27)) : 104;
-    frost.style.cssText = phone ? `left:${Math.max(insets.left, 0) + 8}px;top:${insets.top + 92}px;font-size:${tSize}px` : land ? `left:${Math.max(insets.left + 12, w * 0.105)}px;top:${h * 0.115 + insets.top / 2}px;font-size:${tSize}px` : `left:${w * 0.1}px;top:${h * 0.07 + insets.top}px;font-size:${tSize}px`;
+    // on a phone the name is one line under the buttons, scaled to the width, never wrapped
+    frost.classList.remove('stack');
+    frost.querySelectorAll('.t1, .t2').forEach((e) => { e.textContent = 'Music Box'; });
+    const tSize = land ? 128 : phone ? Math.floor((w - 32) / 4.55) : 104;
+    frost.style.cssText = phone ? `left:${Math.max(insets.left, 0) + 12}px;top:${insets.top + 100}px;font-size:${tSize}px` : land ? `left:${Math.max(insets.left + 12, w * 0.105)}px;top:${h * 0.115 + insets.top / 2}px;font-size:${tSize}px` : `left:${w * 0.1}px;top:${h * 0.07 + insets.top}px;font-size:${tSize}px`;
     // the big box on the bench
     const bw = land ? Math.min(500, w * 0.5) : Math.min(520, w * 0.78);
     const bh = bw * 290 / 460;
-    boxWrap.style.cssText = `left:${land ? w * 0.18 : (w - bw) / 2 + w * 0.06}px;top:${benchY - bh * 0.86}px;width:${bw}px;height:${bh}px`;
+    boxWrap.style.cssText = `left:${land ? w * 0.18 : (w - bw) / 2 + (phone ? 0 : w * 0.06)}px;top:${benchY - bh * 0.86}px;width:${bw}px;height:${bh}px`;
     const gd = bw * 0.4;
     globe.style.cssText = `left:${parseFloat(boxWrap.style.left) + bw * 0.5 - gd / 2}px;top:${benchY - bh * 0.86 + bh * 0.3 - gd * 1.12}px;width:${gd}px;height:${gd * 160 / 140}px`;
     globe.querySelector('svg').setAttribute('width', gd);
@@ -106,7 +107,7 @@ export function mount(ctx) {
     const ah = land ? Math.min(h * 0.43, 340) : phone ? Math.min(h * 0.27, 230) : Math.min(h * 0.35, 360);
     aud.style.cssText = `left:${land ? Math.max(insets.left, 10) : w * 0.0}px;top:${benchY - ah * 0.78}px;height:${ah}px;width:${ah * 200 / 340}px`;
     aud.querySelector('svg').style.cssText = 'width:100%;height:100%';
-    const wl = parseFloat(boxWrap.style.left) + bw * 0.83;
+    const wl = parseFloat(boxWrap.style.left) + bw * (phone ? 0.68 : 0.83);
     wrenWrap.style.cssText = `left:${wl}px;top:${benchY - bh * 0.86 + bh * 0.2 - 54}px;width:78px;height:70px`;
     // buttons
     place(home, { x: T.home.x, y: T.home.y });

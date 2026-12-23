@@ -92,7 +92,7 @@ export const PUZZLES = [
 
 export const TAGS = {
   dimples: ['dimple', 'Dimples'], hum: ['ear', 'Hum'], quick: ['hare', 'Quick'], slow: ['turtle', 'Slow'], moon: ['moon', 'Moon comb'],
-  bothCombs: ['combs', 'Both combs'], notes6: ['dots', 'Six notes'], notes5: ['dots', 'Five notes'], jumps2: ['leap', 'Two jumps'],
+  dusk: ['moon', 'Dusk'], bothCombs: ['combs', 'Both combs'], notes6: ['dots', 'Six notes'], notes5: ['dots', 'Five notes'], jumps2: ['leap', 'Two jumps'],
   distinct3: ['palette', '3 different'], distinct4: ['palette', '4 different'], noRepeat: ['nodup', 'No repeats'],
   smooth: ['steps', 'Smooth'], smooth2: ['steps', 'Small steps'], smooth3: ['steps', 'Gentle'], home: ['house', 'Ends home'],
   round: ['again', 'A round'], afterPhrase: ['again', 'After a phrase'], pattern: ['wave', 'Pattern'], filled: ['row', 'Every beat'], again: ['again', 'A again'], newB: ['spark', 'B is new'],
@@ -126,7 +126,8 @@ export const LAMPS = {
   '1.1': [['dimples', ['dimples']]], '1.2': [['dimples', ['dimples']]], '1.3': [['dimples', ['dimples']]], '1.4': [['hum', ['hum']]],
   '2.1': [['quick', ['quick']]],
   '2.2': [['quick', ['quick']], ['notes6', ['notes6']], ['jumps2', ['jumps2']], ['tune', ['distinct4', 'noRepeat']]],
-  '2.3': [['bothCombs', ['bothCombs']], ['moon', ['moon']], ['slow', ['slow']]],
+  // Hugh wants dusk: the lamp names the feeling, not the comb and the gear she has to find
+  '2.3': [['bothCombs', ['bothCombs']], ['dusk', ['moon', 'slow']]],
   '2.4': null,
   '3.1': [['pattern', ['pattern']]],
   '3.2': [['filled', ['filled']], ['again', ['again']], ['newB', ['newB']], ['tune', ['distinct3', 'noRepeat']], ['home', ['home']]],
@@ -136,6 +137,7 @@ export const LAMPS = {
   '4.2': [['filled', ['filled']], ['snug', ['snug']], ['tune', ['distinct3', 'noRepeat', 'smooth3']]],
   '4.3': [['filled', ['filled']], ['snug3', ['snug3']], ['tune', ['distinct4', 'noRepeat', 'smooth2']]],
   '5.1': [['hum', ['hum']]],
-  '5.2': [['filled', ['filled']], ['moon', ['moon']], ['snug3', ['snug3']], ['keeps6', ['keeps6']], ['tune', ['noRepeat', 'distinct4', 'smooth2']]],
+  // the comb is asked for in the line, not named by a lamp: its bead sits inside All snug, which stays dark until the comb is right
+  '5.2': [['filled', ['filled']], ['snug3', ['snug3', 'moon']], ['keeps6', ['keeps6']], ['tune', ['noRepeat', 'distinct4', 'smooth2']]],
   '5.3': [['filled', ['filled']], ['form', ['again', 'return']], ['mirror', ['mirror']], ['home', ['home', 'bridgeAway']], ['distinct4', ['distinct4']]],
 };

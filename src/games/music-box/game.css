@@ -360,7 +360,7 @@
 .cardglobe svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .cardbtns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 .figdrawer { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; padding: 8px; border-radius: 20px; background: rgba(233, 234, 246, .8); animation: sceneIn .3s both; max-width: 100%; }
-.figopt { width: 76px; height: 88px; display: grid; place-items: center; border-radius: 16px; background: rgba(255, 255, 255, .5); border: 2px solid rgba(255, 255, 255, .85); }
+.figopt { width: 76px; height: 88px; display: grid; place-items: center; border-radius: 16px; background: linear-gradient(180deg, #C9D0F2, #AEB8EC); border: 2px solid rgba(255, 255, 255, .9); box-shadow: inset 0 2px 6px rgba(94, 107, 196, .3); }
 .figopt svg { width: 56px; height: 66px; overflow: visible; }
 .figopt.on { box-shadow: 0 0 0 3px var(--peri), 0 0 16px rgba(255, 226, 176, .8); }
 .drawerpanel, .pickpanel { width: 640px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
@@ -504,3 +504,12 @@
 .friendfig[hidden] { display: none; }
 
 .cabinet .shelf { gap: 18px; }
+
+/* the grown-ups note scrolls inside its own panel on a phone or a short screen, and never runs off it */
+.notepanel { max-height: calc(100% - 24px); }
+.notepanel .note { min-height: 0; }
+@media (max-width: 640px), (max-height: 640px) {
+  .notepanel { padding: 14px 18px 14px; }
+  .notepanel h2 { font-size: 24px; }
+  .notepanel .note { column-count: 1; font-size: 19px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+}
