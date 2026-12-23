@@ -11,7 +11,7 @@ import { createSnow } from '../art/snow.js';
 import { placeSvg } from '../art/places.js';
 import { personSvg, setPose } from '../art/people.js';
 import { crankSvg, figurineInner, globeSvg, wrenSvg } from '../art/props.js';
-import { icon } from '../art/icons.js';
+import { icon, glyph } from '../art/icons.js';
 import { GRAIN } from '../art/kit.js';
 import { el, lampEl, pill, place, press, setLamp, sq } from '../ui.js';
 import { stepsTo, suggest } from '../hints.js';
@@ -162,10 +162,11 @@ export function mountBench(ctx, params) {
       b.classList.add('gearbtn');
       b.querySelector('svg.ic').outerHTML = `<svg class="gearart g${teeth}" viewBox="0 0 100 100" aria-hidden="true"><use href="#gear${teeth}" width="100" height="100"/></svg>`;
     } else if (key === 'gearcycle') {
-      b = sq(ctx, { name: 'gear', label: '12', aria: 'Gear', test: 'gear', size: 72, onPress: () => cycleGear() });
+      b = sq(ctx, { name: 'gear', label: 'Walk', aria: 'Gear', test: 'gear', size: 72, onPress: () => cycleGear() });
       b.classList.add('gearbtn');
+      b.querySelector('svg.ic').outerHTML = '<svg class="gearart g12" viewBox="0 0 100 100" aria-hidden="true"><use href="#gear12" width="100" height="100"/></svg>';
     } else if (key === 'chase') {
-      b = sq(ctx, { name: 'follower', label: 'Chase', aria: 'Chase', test: 'chase', size: 72, onPress: () => cycleChase() });
+      b = sq(ctx, { name: 'follower', label: '2nd comb', aria: 'Second comb', test: 'chase', size: 72, onPress: () => cycleChase() });
     } else if (key === 'play') {
       b = sq(ctx, { name: 'play', label: 'Play', test: 'play', size: s, onPress: () => togglePlay() });
       b.classList.add('playbtn');
@@ -499,13 +500,18 @@ export function mountBench(ctx, params) {
     }
     if (ctl.gearcycle || ctl.gear) {
       const gb = ctl.gearcycle;
-      if (gb) { const t = GEARS[fs.gear].teeth; gb.querySelector('.lb').textContent = String(t); gb.setAttribute('aria-label', `Gear, ${GEAR_WORD[fs.gear]}`); }
+      if (gb) {
+        const t = GEARS[fs.gear].teeth;
+        gb.querySelector('.lb').textContent = GEAR_WORD[fs.gear];
+        gb.querySelector('svg.gearart')?.setAttribute('class', `gearart g${t}`);
+        gb.querySelector('svg.gearart use')?.setAttribute('href', `#gear${t}`);
+        gb.setAttribute('aria-label', `Gear, ${GEAR_WORD[fs.gear]}`);
+      }
     }
     if (ctl.chase) {
-      const badge = fs.follow ? `${fs.follow}` : 'off';
-      ctl.chase.querySelector('.lb').textContent = fs.follow ? `Chase ${badge}` : 'Chase';
+      ctl.chase.querySelector('.lb').textContent = fs.follow ? `Comb +${fs.follow}` : '2nd comb';
       ctl.chase.classList.toggle('on', !!fs.follow);
-      ctl.chase.setAttribute('aria-label', fs.follow ? `Chase, ${fs.follow} beats behind` : 'Chase, off');
+      ctl.chase.setAttribute('aria-label', fs.follow ? `Second comb, ${fs.follow} beats behind` : 'Second comb, off');
     }
     const play = ctl.play;
     if (play) {
@@ -635,7 +641,7 @@ export function mountBench(ctx, params) {
     if (freeMode) {
       const rows = fs.pins[col];
       if (rows.includes(row)) return;
-      if (rows.length >= 3) { cue(ctx.audio, 'slack'); undo.pop(); return; }
+      if (rows.length >= 3) { cue(ctx.audio, 'slack'); undo.pop(); ribbon.say('sys.column'); return; }
       rows.push(row);
       rows.sort((a, b) => a - b);
     } else {
@@ -974,7 +980,23 @@ export function mountBench(ctx, params) {
     const pt = target.__pt || centerOf(target);
     wrenTo(pt, { stay: 3000, then: () => { if (target.classList) { target.classList.add('look'); setTimeout(() => target.classList.remove('look'), 3000); } } });
   }
+  /** The rule a dark stripe wants, as picture and word, near the scarf for a few seconds. */
+  function ruleChip() {
+    const stripes = scarfStripes();
+    const dark = stripes.findIndex((tags) => !tags.every((t) => liveTest(P.rules.find((r) => r.tag === t), st).ok));
+    if (dark < 0) return;
+    const tag = stripes[dark].find((t) => !liveTest(P.rules.find((r) => r.tag === t), st).ok);
+    const [g, label] = TAGS[tag];
+    const chip = el('div', 'hintchip');
+    chip.innerHTML = `${glyph(g, 28)}<b>${label}</b>`;
+    const r = scarfEl.querySelector(`.stripe[data-stripe="${dark + 1}"]`).getBoundingClientRect();
+    const rr = root.getBoundingClientRect();
+    chip.style.cssText = `left:${Math.max(8, Math.min(r.left - rr.left - 40, rr.width - 190))}px;top:${Math.max(8, r.top - rr.top - 62)}px`;
+    root.append(chip);
+    setTimeout(() => chip.remove(), 4200);
+  }
   function partial(steps) {
+    if (P.id === '2.4') ruleChip();
     const s = steps[0];
     if (!s) return;
     if (s.type === 'pin') { board.ensureVisible(s.col); board.setGhost({ col: s.col, row: s.row }); board.glowCell(s.col, s.row, 4000); const c = board.cellXY(s.col, s.row); if (c) wrenTo(c, { stay: 1400 }); } else if (s.type === 'lift') { const c = board.cellXY(s.col, s.row); if (c) wrenTo(c, { stay: 1400 }); board.glowCell(s.col, s.row, 3000); } else {

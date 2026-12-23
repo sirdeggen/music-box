@@ -140,6 +140,7 @@ export const LINES = {
   "sys.hint.take": { who: "narrator", text: "Take your time. The box can wait." },
   "sys.play.first": { who: "narrator", text: "Now play it once, all the way through." },
   "sys.extra": { who: "narrator", text: "This pin has no dimple. Tap it to lift it." },
+  "sys.column": { who: "narrator", text: "Three pins fit in a column." },
   "sys.empty": { who: "narrator", text: "Press a pin in first. Then it can sing." },
   "sys.inked": { who: "narrator", text: "Orlo inked that pin. It stays." },
   "sys.slack": { who: "narrator", text: "A slack thread means two notes are rubbing." },

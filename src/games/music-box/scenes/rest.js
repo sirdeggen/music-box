@@ -193,7 +193,7 @@ export function mount(ctx, params) {
     const hearIt = sq(ctx, { name: 'hear-it', label: 'Hear it', test: 'hear-it', size: 84, onPress: () => hearBox(b) });
     const canChange = !b.story || !!b.gift;
     const change = sq(ctx, { name: 'change', label: 'Change', test: 'change', size: 84, onPress: () => drawer() });
-    const make = sq(ctx, { name: 'again', label: 'Again', aria: 'Make it again', test: 'make-again', size: 84, onPress: () => makeAgain(b) });
+    const make = sq(ctx, { name: 'again', label: b.story ? 'Replay' : 'Edit', aria: b.story ? 'Play the puzzle again' : 'Edit this tune in free play', test: 'make-again', size: 84, onPress: () => makeAgain(b) });
     const close = sq(ctx, { name: 'close', label: 'Close', test: 'close', size: 84, onPress: () => closeOverlay() });
     [hearIt, change, make, close].forEach((x) => { x.style.position = 'relative'; });
     btns.append(hearIt, ...(canChange ? [change] : []), make, close);

@@ -194,7 +194,7 @@ export function createBoard(ctx, cfg) {
     pinsEl.querySelectorAll('.ghost').forEach((g) => g.remove());
     const g = state.ghost;
     if (!g || !visible(g.col, g.row)) return;
-    const e = el('div', 'pin ghost', '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="none" stroke="#8E9CE6" stroke-width="2.4" stroke-dasharray="3.5 3.5"/></svg>');
+    const e = el('div', 'pin ghost', '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="#F7D3C9" fill-opacity=".42" stroke="#FFEDE6" stroke-width="2.6" stroke-dasharray="4 3.5"/><circle cx="16.5" cy="15.5" r="2.4" fill="#fff" fill-opacity=".7"/></svg>');
     e.style.cssText = pinStyle(g.col, g.row);
     pinsEl.append(e);
   }
