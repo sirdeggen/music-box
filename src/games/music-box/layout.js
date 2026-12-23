@@ -104,7 +104,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
     if (spec.friend) {
       const fh = figH * 0.94;
       const fw = (fh * 200) / 340;
-      L.friend = box(left + LEFT_COL - fw + 14, feet - fh, fw, fh);
+      L.friend = box(left + LEFT_COL - fw - 4, feet - fh, fw, fh);
     }
     L.figH = figH;
     L.scene = box(0, 0, width, height);
@@ -152,7 +152,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   L.scene = box(0, 0, width, height);
   // On a phone Audrey peeks over the top of the ribbon; the ribbon hides her waist. Wider screens stand her whole,
   // with the puzzle's friend beside her, in the band above the ribbon.
-  const aH = compact ? 100 : Math.min(262, bandH - 6);
+  const aH = compact ? 100 : Math.min(Math.round(height * 0.27), bandH - 6);
   const aW = compact ? 98 : (aH * 200) / 340;
   // on a phone the top row is Home, Hear and Back at the left: Audrey peeks over the ribbon at the right, the globe beside her
   L.audrey = compact ? box(width - i.right - 6 - aW, L.ribbon.y + 26 - aH, aW, aH) : box(i.left + 10, L.ribbon.y - 2 - aH, aW, aH);

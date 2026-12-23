@@ -56,3 +56,31 @@ test('the pin dish leaves nothing on window when the scene goes', () => {
   for (const ev of new Set(adds)) assert.ok(removes.filter((x) => x === ev).length >= adds.filter((x) => x === ev).length, `every window ${ev} listener has a remover`);
   assert.doesNotMatch(src, /window\.addEventListener\(t,/);
 });
+
+import { IPAD_VIEWS, benchLayout } from '../src/games/music-box/layout.js';
+const KEYS8 = ['dish', 'undo', 'help', 'comb', 'gear-18', 'gear-12', 'gear-8'];
+const hit = (a, b) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
+
+for (const [w, h, ins] of IPAD_VIEWS) {
+  test(`bench ${w}x${h} (top ${ins.top}): Audrey and the friend stand whole, on the screen, clear of the plate and the buttons`, () => {
+    for (const n of [4, 8, 9, 12]) {
+      const L = benchLayout(w, h, ins, { n, controls: KEYS8, lamps: 3, friend: true });
+      assert.ok(L.friend, 'a friend has a place');
+      for (const f of [L.audrey, L.friend]) {
+        assert.ok(f.x >= (ins.left || 0) - 1 && f.x + f.w <= w - (ins.right || 0) + 14 && f.y >= (ins.top || 0) && f.y + f.h <= h - (ins.bottom || 0) + 1, 'the figure is inside the safe area');
+        assert.ok(!hit(f, L.plate), 'figure off the plate');
+        assert.ok(!hit(f, L.ribbon), 'figure off the ribbon');
+        for (const c of [...L.controls, L.play]) assert.ok(!hit(f, { x: c.x, y: c.y, w: c.s, h: c.s }), `figure off ${c.key}`);
+      }
+      assert.ok(L.audrey.h >= (w > h ? 190 : 200), `Audrey is about a quarter of the height or more (${L.audrey.h})`);
+      assert.ok(L.audrey.h / h >= 0.2, 'at least a fifth of the screen');
+    }
+  });
+}
+
+test('a phone keeps Audrey visible beside Back and the globe steps aside', () => {
+  const L = benchLayout(390, 844, {}, { n: 8, controls: KEYS8.slice(0, 4), lamps: 2, friend: true });
+  assert.equal(L.friend, undefined);
+  assert.ok(L.audrey.x > 232, 'Audrey is clear of Home, Hear and Back');
+  assert.ok(L.globe.hidden);
+});

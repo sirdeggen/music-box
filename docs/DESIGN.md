@@ -1774,9 +1774,9 @@ Written while building and playing it. Each item is a place where the spec could
 19. **Wren perches on the snow globe** (on top of it, left of the ribbon in landscape, left of the globe in portrait), not beside Hear: Home, Hear and Back fill the top of the left column.
 20. **A lamp stays dark until there is something to judge.** Several rules are true of an empty plate (a repeated empty phrase, steps that are all small, no repeated neighbours). The rules engine is unchanged; the bench does not light a lamp or a scarf stripe for those on an empty plate, and the puzzle still cannot be solved by doing nothing.
 21. **Play a puzzle again** (from the cabinet or the ending's picker) opens the puzzle in replay: it starts from the inked pins, does not move the story forward or touch her saved work, replaces the stored solution when she solves it, and ends back at the cabinet.
-22. **Audrey on the bench is a waist-up bust** cut by the picture's own edge (the legs are not drawn past it), so the same rig serves the bench, the title (full figure) and the beats.
+22. **Audrey on the bench stands whole** (review round 2) on tablets, with the puzzle's friend beside her; only the phone keeps the waist-up bust peeking over the ribbon, because nothing else fits in 390 x 844.
 23. **Help prefers the designed solution** whenever it agrees with the pins she has put down; the search is only used when it does not. The words of rung 2 ("Try notch four") and what Wren does always agree.
-24. **Phones (390 x 844)** are usable, not composed for beauty: cells are 52 px, controls wrap, Play joins the control rows, the cabinet's story shelf wraps to two rows.
+24. **Phones (390 x 844)** are usable, not composed for beauty: cells are 52 px (eight rows of 64 plus the controls do not fit 844 px, so a phone is the one place a cell is under 64), controls wrap, Play joins the control rows, the cabinet's story shelf wraps to two rows. Phone landscape (844 x 390) is not a supported view.
 25. **Gate and script.** The gate needed no change. `scripts/play.mjs` waits for a button that appears a moment after its scene (the card's Next), reads the newest visible copy of a control while one scene fades into the next, and waits for the half-second debounce before reloading.
 
 26. **Gear train picture.** There is no separate gear-train drawing in a mechanism bay. The three gear buttons are the gears: the chosen one spins and glows, and tapping one rolls it (a 600 ms turn) with the `gearMesh` sound. The words Slow, Walk and Quick stay hidden until 2.1 is solved, as designed.
@@ -1808,3 +1808,33 @@ What was left as designed: every puzzle, rule, lamp, hint, line and solution cou
   - The three resting buttons have equal weight.
   - Free play says Slow, Walk or Quick with the gear picture, and "2nd comb"; a fourth pin in a column says three fit.
 - The plate keeps 24 px from the screen edge, so a 12-beat plate shows 10 columns at 1024 wide and scrolls.
+
+
+## Review round 2: what changed after the two critics
+
+Both reviews were reproduced first; what was wrong was fixed, and one claim is answered below.
+
+**Play and code**
+- **Leak.** The pin dish added an anonymous `window` pointerup and pointercancel listener on every build. It now ends the press on the button itself (pointer capture, `lostpointercapture`) and leaves nothing on `window`. Checked in Chrome: 6 title to puzzle round trips leave 23 window listeners and 739 nodes, as at the start. `test/round2.test.js` counts adds against removes in `bench.js`.
+- **A full pass by crank is a pass.** `taps.js` (`crankPass`) records every column crossed forward since the last edit; when the whole lap (two laps with a follower) has been wound, it finishes exactly as Play does (`lapDone`). Verified with a real drag round the wheel: `heard` and solved, Next shown.
+- **Double tap.** `seatGuard` ignores a tap that lands on a pin seated less than 350 ms ago. A deliberate drag to the dish is not guarded.
+- **Dimples lamp.** The `fill` rule counts only the pins the tune asks for (a rest is not progress) and an extra pin takes a bead away; one wrong pin in 1.1 now shows 0 of 1.
+- **Help rung 2** says what the screen shows: the ghost-pin line only when the next step is a pin, otherwise "Tap the glowing gear / comb / notch" or "Lift the glowing pin".
+- **2.3 show-me** ends with `sys.both` ("Play it on both combs. Flip the comb, and play again.") and pulses the comb button, because the demonstration only sets the comb it ends on. Played through: solved after the flip.
+- **Keep** now opens the cabinet at once with `say: 'sys.keep'` (the old 900 ms delay was cut off by `go()`), and every cabinet visit opens with a line (`sys.boxes`), so its ribbon is never an empty bar.
+- **Lamps no longer name the answer.** 2.3 shows "Both combs" and "Dusk" (moon and slow together); in 5.2 the moon comb is a bead inside "All snug", which stays dark until the comb is right. 4.1 keeps one "A round" lamp with a bead for each condition (snug, after a phrase), so a dark bead says which is missing.
+- **Labels.** The visible word on the title button is "Adults", so its accessible name now starts with it ("Adults: a note for grown-ups"). The 72 px squircles use 16 px labels that may wrap to two lines; the cabinet plaques are at most 100 percent of the box, two lines high, with an 18 px gap.
+- **Grown-ups note** scrolls inside its own panel on a phone or a short screen (one column) and the Close button stays in view.
+
+**Look**
+- **High-key.** The attic, the shop and the hill are now pale: a pearl-lavender panelled wall and frosted bench, a blue-hour sky behind the shop window, a lavender moonrise on the hill. The night stays where night belongs (the round window, the pond, the square, the 5.1 square). The plate bed is a periwinkle enamel with a gloss band (a different tint for each chapter), the dimples are deep periwinkle, the snow on pale walls is white with a cool rim. Figures have a rim light, inner ears, a nose, and hair strands.
+- **The bench is a scene with people in it.** Audrey and the puzzle's friend (Mia, Hugh, Olivia, Luke, Bella, Tristan, Orlo) stand whole in the left column on tablets, or in the band above the ribbon in portrait; the friend takes the pose of their story beat, listens while the comb plays, and is glad when the tune fits. The instruction hangs on a round window of its own (the ring is concentric with the card, so it is never half hidden), the snow globe stands on its sill and its figurine turns while the comb sweeps or the crank winds.
+- **Phone**: Audrey peeks over the ribbon at the right, Wren beside her; the globe steps aside.
+- **Rest scene**: the cabinet is a lit display case as wide and as tall as the boxes in it (one box stands large), with a pale lit interior; the window moves to the right when the case is narrow.
+- **Title**: no cross over the lettering, the moon clear of the name, no hanging gears behind the buttons, no slab behind the buttons, on a phone the name is one line under the buttons and the box and bird stay inside the width.
+- **Chapter cards**: the figures stand below the last line of the plaque, whatever the title's length, and the chapter's first friend stands beside Audrey.
+- **5.1**: a pale cylinder strip with four frosted cards, Audrey and Orlo at its two ends, an opaque pearl tray; on a phone two by two with the tray clear below. **Gift**: opaque pearl tray. **Opening**: panel 2 and 3 are the pale workshop, with Audrey beside the key and note.
+
+**Not changed, and why**
+- Cells on a phone stay 52 px: eight rows of 64 px plus the controls need more than 844 px (note 24). Phone landscape is not a supported view.
+- No "shelf pager thumb on top of the dots" exists in this build (no pager is drawn); the cabinet's two shelves use rails only.
