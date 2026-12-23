@@ -69,8 +69,8 @@ People come from `src/cast.js` (names, pronouns, hair colours and `SKIN`). They 
 | **Luke** | `CAST.luke` (dark brown, swept) | He called Tristan's drawing silly, and cannot find the words to say sorry | `luke` (M1) |
 | **Tristan** | `CAST.tristan` (sandy, short) | Hurt by Luke's remark, he sits alone by the pond with his sketchbook | `tristan` (M1) |
 | **Bella** | `CAST.bella` (chestnut, long) | Her group's round turns into a muddle when the voices chase each other | `bella` (F5) |
-| **Mommy, Daddy** | `CAST.mommy`, `CAST.daddy` | Neighbours in the crowd on Lantern Night. They have **no lines** | none |
-| **Mr. Orlo** | invented, fictional | The box-maker. Seen only as a coat on a peg, a handwriting, and on Lantern Night as a figure in a long scarf (backlit, spectacles glinting, no face drawn). His lines are read by the **narrator** | `narrator` |
+| **Mommy** | `CAST.mommy` | Stands with the friends in the finale (line 5.fin6). She has **no lines** | none |
+| **Mr. Orlo** | invented, fictional | The box-maker. Seen only as a coat on a peg, a handwriting, and on Lantern Night as a figure in a long scarf (a long coat, round spectacles that glint, white whiskers and a kind face, drawn in the same lit style as the children). His lines are read by the **narrator** | `narrator` |
 | **Wren** | invented | A porcelain and clockwork wren who lives on the lid. The helper. Chirps (sound), never speaks | none |
 | Narrator | `NARRATORS['music-box']` | add `'music-box': { voice: 'F3', speed: 0.8, pitch: 1 }` in `src/voice/speakers.js` (the only allowed edit there) | F3 |
 
@@ -1112,7 +1112,7 @@ All sizes are for 1024 x 768 (landscape) and 768 x 1024 (portrait); scale by `mi
 2. **Shop front** (blue evening): the shop window glass seen from inside, big (full width), with the street beyond: lamp posts glowing Lamp, snow falling fast (near band dense), the friend outside the window pressing a mitten to the glass, frost fern patterns in the corners of the pane; inside: the bench edge and the box. Light: street lamps (Lamp halos) and the blue evening.
 3. **Lantern hill** (moonrise): the crest of a hill at the left, strings of paper lanterns (Lamp and Rose gold light, 12 of them, swaying 3 px) between three posts, a big moon rising at the right (200 px, focal), scarves streaming sideways, snow flurries in gusts; the box case on a stump. Light: moon from the lower right, lanterns warm.
 4. **Frozen pond** (deep night): the pond fills the lower half, ice Frost with reflected moon and cracks (white hairlines), mist bands low on the ice, bare reeds in Pewter, a fallen log at the left; the moon high at the top right (focal); fewer flakes. Light: moon, cold; lamp on a lantern post at the right edge.
-5. **Village square** (midnight): the clock-tower at the back left (face lit Lamp), snowy rooftops, a ring of villagers as simple silhouettes (Mommy and Daddy among them, lit by lanterns), 20 lanterns rising on thin threads in three sizes, the empty chair, the box on a table in the foreground; snow stops. Light: lanterns, the clock face, the moon above the tower.
+5. **Village square** (midnight): the clock-tower at the back left (face lit Lamp), snowy rooftops, a crowd of eight unnamed neighbours, children and grown-ups, who each have a face, hands, a scarf, a hat or hood and most a lantern, and who look up at the rising lanterns (`art/villagers.js`; tested: every neighbour drawn has a face; the cabinet scenes leave the crowd out, because the cabinet hides their heads; nobody stands on the empty chair), 20 lanterns rising on thin threads in three sizes, the empty chair, the box on a table in the foreground; snow stops. Light: lanterns, the clock face, the moon above the tower.
 
 **Puzzle bench** (all puzzle screens; the place of the chapter is the backdrop seen **above and behind** the machine; the left column and top strip are the place's illustration, the plate area is a pearl workbench set in front of it).
 - *Landscape 1024 x 768* as drawn in section 3.1: left column x 0 to 236: Home and Hear (top), the ribbon panel, the snow globe (170, the friend's miniature on the turntable) and Audrey (270 tall, waist up, hand on the crank wheel 120 px at the left column's bottom edge). The right area: the lamp row (64 high, lamps of 150 px, in a row on a strip of the place's sky), the plate, and the controls row on a frosted glass shelf. The place shows through the gaps: its sky above the lamps, its ground line behind the controls. Light: the place's.
@@ -1126,7 +1126,7 @@ All sizes are for 1024 x 768 (landscape) and 768 x 1024 (portrait); scale by `mi
 
 **Free play bench**: the puzzle bench with a tools row where the lamps were (layout in section 5.3); the left column's ribbon shows the line once and then the current tune's name; the globe holds the last figurine. Controls never shrink below 72 px and the plate never loses rows.
 
-**Ending**: the square at midnight, wide, the camera slowly pulling back (a 14 s scale from 1.0 to 0.82 on the illustration layer) over Mia dancing (she is a small figure but 120 px tall), Hugh with chin up, Olivia counting on her fingers, Luke and Tristan side by side, Bella singing, Mommy and Daddy among the villagers, Orlo with the box held to his ear. Then the cabinet, lit, with the card "The cabinet stays open." in Quicksand 700 44.
+**Ending**: the square at midnight, wide, the camera slowly pulling back from 1.12 to 1.0 (14 s, on one layer which holds the art and every figure, so the picture always fills the window and never shows its own edge; reduced motion shows the final 1.0) over a group picture. Audrey and Orlo stand in the middle (about a third of the height). Mia dancing, Hugh with chin up and Olivia counting arrive on the left with line 5.fin5; Luke and Tristan side by side, Bella singing and Mommy arrive on the right with line 5.fin6. The friends are about 0.9 of Audrey's height, in a front and a back row (the back row 12 percent smaller and a little higher) so that every face is clear of every other; their feet are above the ribbon. All of this is `scenes/ending-layout.js`, a pure function tested at twelve window shapes. Then the cabinet, lit, with the card "The cabinet stays open." in Quicksand 700 44.
 
 **Grown-ups note**: a frosted glass panel (620 x 560 landscape, full width minus 48 portrait) over the dimmed title art, a **Close** button (84) at its bottom; the text 22 px; the credits at the foot in 17 px. **New game ask**: a frosted panel with a picture (a closed storybook with a snowflake, beside Wren asleep), the line `sys.newGameAsk` (spoken and shown) and two 84 px buttons, **Start again** and **Keep my story**.
 
@@ -1144,8 +1144,9 @@ All sizes are for 1024 x 768 (landscape) and 768 x 1024 (portrait); scale by `mi
 | **Luke** (dark brown swept hair) | Blue coat, Silver mittens, hands behind his back | idle (kicking snow), glad (relief, shoulders drop), thinking (looking down), **sorry** (head bowed, mittens together) |
 | **Tristan** (sandy short hair) | Moss coat, sketchbook and a pencil, sitting on a log | idle (drawing), glad (looks up, a small smile), thinking (pencil at his mouth), **hurt** (turned away, shoulders in) |
 | **Bella** (chestnut long hair) | Cornflower-teal coat, Rose gold buttons, a song sheet | idle (humming, swaying), glad (sings with her mouth open), thinking (tapping her chin with the sheet), **muddled** (hands over her ears, laughing) |
-| **Orlo** | Backlit silhouette: a long Indigo coat, a long Lavender scarf, a hat, round spectacles that glint; no face is drawn | walking (a slow stride), standing, listening (head bowed to the box) |
-| **Mommy, Daddy** | Crowd figures in the square only: lantern in hand, soft smile, 120 px tall | idle |
+| **Orlo** | A long Indigo coat, a long Lavender scarf, a hat, round spectacles that glint, white whiskers and a kind smiling face (seen close in the finale, so he has one) | walking (a slow stride), standing, listening (head bowed to the box) |
+| **Mommy** | In the finale only, with the friends: the same rig as the children, a little taller | idle |
+| **Neighbours** | Unnamed small figures in the square (`art/villagers.js`): eyes with a glint, blush, a soft mouth, a coat, scarf, hat or hood, boots, one hand holding a lantern | still; the lanterns rise behind them |
 
 Faces: the eyes lead; **glad** raises the cheeks and curves the eyes; **thinking** lifts one brow and looks up and aside; the mouth never opens wider than a soft O. Hair, eyes and skin always come from `CAST` (the `HAIR` colours and `SKIN`) so each person looks like themselves.
 
@@ -1369,6 +1370,7 @@ Taps use the 12 CSS-px safe area: never tap within 8 px of an edge. The script r
 | `sweep.test.js`, `crank.test.js` | the kept maths (crossing columns forward and backward, angle wrap, `armWindow` lookahead, crank weight) adapted from the old tests |
 | `sound.test.js` | timbre tables (partials), `strikeAt` schedules every partial on the same time, the moon comb's frequencies, cue recipes exist |
 | `tunes.test.js` | the five tunes note for note (letters in section 5.3), rows below 12 |
+| `villagers.test.js`, `ending-layout.test.js`, `wall.test.js`, `cabinet-trim.test.js` | the finale's crowd has faces; the finale's group picture at twelve window shapes; the wall beside a narrow plate; the cabinet's trim (section 10) |
 | kept | `press.test.js`, `kit-motion.test.js`, `kit-touch.test.js`, voice tests (unchanged) |
 
 Browser checks (not in `npm test`): `node ../sparkle-studio/qa/gate.mjs music-box` (the gate) and the text-fit step inside `play.mjs`.
@@ -1838,3 +1840,17 @@ Both reviews were reproduced first; what was wrong was fixed, and one claim is a
 **Not changed, and why**
 - Cells on a phone stay 52 px: eight rows of 64 px plus the controls need more than 844 px (note 24). Phone landscape is not a supported view.
 - No "shelf pager thumb on top of the dots" exists in this build (no pager is drawn); the cabinet's two shelves use rails only.
+
+## 10. Review round after the first release (what changed, and the rules it added)
+
+Found by looking at every screen at 1024x768, 768x1024, 390x844 and 844x390, and fixed at the cause. Each rule below has a test.
+
+- **The finale** (6.4, Ending): the neighbours have faces (`art/villagers.js`, `test/villagers.test.js`), the friends are staged by `scenes/ending-layout.js` (`test/ending-layout.test.js`), the camera never shows the picture's edge.
+- **Narrow plates** (6.4, Puzzle bench): when the plate is narrower than the room, `wallGaps()` hands the free wall on each side to the place; the workshop fills it with shelves of unfinished boxes, a pin jar, a loose gear and a hanging gear (`test/wall.test.js`). Portrait dresses the left side only (Orlo's coat hangs on the right).
+- **Tune tiles, 5.1** (6.4, Tile puzzle): the slots show the dimples of the cylinder section they carry, the cylinder has riveted end caps, each tile names its giver, and in portrait Audrey and Orlo stand on the ground at the cylinder's two sides.
+- **The cabinet** (6.4, Cabinet): `cabinetTrim()` adds a crown with a bead gallery and finial, fluted boards and bun feet (`test/cabinet-trim.test.js`). `storyShelfPlan()` picks one to three rows from the frame (`test/layout.test.js`); when even three do not fit, the shelves scroll inside the frame.
+- **Title on a short window**: `titleSlab()` keeps the buttons below the Voice, Sound and Adults squares (a column when it fits, else a grid), and the lettering scales with the window height.
+- **Chapter card on a short window**: `cardMetrics()` sizes the title and the place line from the window; the plaque takes no pointer events, so it can never cover Next.
+- **Phone bench**: three or more tags are 48 px high, three to a row (`L.tight`); the ribbon is 84 px then; the plate's cells shrink (to 36 px at the least) before the ribbon would cover Home, Hear and Back.
+- **Known gap**: a phone on its side (844x390) cannot show a whole 8-row plate at 64 px cells; the bench there is not composed for it yet.
+
