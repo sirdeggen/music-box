@@ -67,10 +67,9 @@ export function pill(ctx, { name, label, aria, test, h = 84, onPress, primary = 
 }
 
 /** A lamp tag: bead, glyph and word. `beads` is the little progress row. */
-export function lampEl({ tag, glyphName, label, beads = 0, lit = 0, w = 150 }) {
+export function lampEl({ tag, glyphName, label, beads = 0, lit = 0 }) {
   const e = el('div', 'lamp');
   e.dataset.test = `lamp-${tag}`;
-  e.style.width = `${w}px`;
   e.innerHTML = `<i class="bead">${glyph(glyphName, 22)}</i><span class="lt"><span class="lw">${esc(label)}</span><span class="beads"></span></span>`;
   setLamp(e, { ok: false, beads, lit, label });
   return e;
@@ -85,3 +84,15 @@ export function setLamp(e, { ok, beads, lit, label }) {
   if (bs) bs.innerHTML = beads > 1 ? Array.from({ length: beads }, (_, i) => `<u class="${i < lit ? 'on' : ''}"></u>`).join('') : '';
   return ok && !was;
 }
+
+/** A box that grows upward from a fixed bottom edge, so a long line never runs off the bottom of the screen. */
+export const placeBottom = (e, { x, bottom, w, minH }) => {
+  e.style.left = `${x}px`;
+  e.style.bottom = `${bottom}px`;
+  e.style.top = 'auto';
+  e.style.width = `${w}px`;
+  e.style.height = 'auto';
+  e.style.minHeight = `${minH}px`;
+  e.style.maxHeight = '60vh';
+  return e;
+};

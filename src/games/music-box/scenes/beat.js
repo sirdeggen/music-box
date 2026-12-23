@@ -3,7 +3,7 @@ import { SCRIPT, PLACES, resolveLine } from '../story.js';
 import { createRibbon } from '../ribbon.js';
 import { personSvg, orloSvg, setPose } from '../art/people.js';
 import { cue } from '../sound.js';
-import { el, pill, place, sq } from '../ui.js';
+import { el, pill, place, placeBottom, sq } from '../ui.js';
 import { createStage, figureBox } from './stage.js';
 
 /** Arrivals and dialogue: the place, Audrey at the left, the friend at the right, the ribbon along the bottom. Lines advance only on Next. */
@@ -34,7 +34,7 @@ export function mount(ctx, params) {
     const ribbonH = land ? 130 : 150;
     const bottomEdge = h - insets.bottom - 12;
     const ribbonY = bottomEdge - ribbonH;
-    place(ribbon.el, { x: insets.left + 12 + 84, y: ribbonY, w: w - insets.left - insets.right - 24 - 84 - 12 - 170, h: ribbonH });
+    placeBottom(ribbon.el, { x: insets.left + 12 + 84, bottom: h - bottomEdge, w: w - insets.left - insets.right - 24 - 84 - 12 - 170, minH: ribbonH });
     place(ribbon.speaker, { x: insets.left + 12, y: ribbonY + (ribbonH - 72) / 2 });
     place(nextBtn, { x: w - insets.right - 12 - 170, y: ribbonY + (ribbonH - 84) / 2, w: 170 });
     place(home, { x: insets.left + 12, y: insets.top + 12 });

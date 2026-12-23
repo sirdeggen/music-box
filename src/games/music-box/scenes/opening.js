@@ -6,7 +6,7 @@ import { bigBoxSvg, wrenSvg } from '../art/props.js';
 import { createSnow } from '../art/snow.js';
 import { GRAIN } from '../art/kit.js';
 import { cue } from '../sound.js';
-import { el, pill, place, sq } from '../ui.js';
+import { el, pill, place, placeBottom, sq } from '../ui.js';
 import { figureBox } from './stage.js';
 
 const PANELS = [{ lines: ['op1', 'op2'], art: panel1 }, { lines: ['op3', 'op4', 'op5'], art: panel2 }, { lines: ['op6', 'op7'], art: panel3 }];
@@ -37,7 +37,7 @@ export function mount(ctx) {
     extras.innerHTML = '';
     const ribbonH = w > h ? 130 : 150;
     const ry = h - insets.bottom - 12 - ribbonH;
-    place(ribbon.el, { x: insets.left + 96, y: ry, w: w - insets.left - insets.right - 24 - 96 - 170, h: ribbonH });
+    placeBottom(ribbon.el, { x: insets.left + 96, bottom: insets.bottom + 12, w: w - insets.left - insets.right - 24 - 96 - 170, minH: ribbonH });
     place(ribbon.speaker, { x: insets.left + 12, y: ry + (ribbonH - 72) / 2 });
     place(nextBtn, { x: w - insets.right - 12 - 170, y: ry + (ribbonH - 84) / 2, w: 170 });
     place(skip, { x: w - insets.right - 12 - 72, y: insets.top + 12 });

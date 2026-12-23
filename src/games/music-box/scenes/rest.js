@@ -9,7 +9,7 @@ import { personSvg } from '../art/people.js';
 import { createRibbon } from '../ribbon.js';
 import { cue } from '../sound.js';
 import { playTune, colsOfPins } from '../tune.js';
-import { el, pill, place, sq, press } from '../ui.js';
+import { el, pill, place, placeBottom, sq, press } from '../ui.js';
 import { createStage, figureBox } from './stage.js';
 import { icon } from '../art/icons.js';
 
@@ -120,7 +120,7 @@ export function mount(ctx, params) {
       d.innerHTML = `<span class="pull"></span>${['a', 'b', 'c', 'd'].map((t) => `<i class="dbead${tiles.includes(t) ? ' on' : ''}"></i>`).join('')}`;
       press(ctx, d, () => openDrawer());
       drawerEl.append(d);
-      drawerEl.style.cssText = `position:absolute;left:${cw * 0.25}px;right:${cw * 0.25}px;bottom:16px;height:56px`;
+      drawerEl.style.cssText = `position:absolute;left:${cw * 0.25}px;right:${cw * 0.25}px;bottom:16px;height:64px`;
       cab.append(drawerEl);
     }
     // the row of three equal buttons
@@ -132,7 +132,7 @@ export function mount(ctx, params) {
     }
     place(lookBack, { x: (w - 160) / 2, y: h - insets.bottom - 14 - 72, w: 160 });
     const ry = isRest ? h - insets.bottom - 14 - btnH - 10 - ribbonH : h - insets.bottom - 14 - ribbonH;
-    place(ribbon.el, { x: insets.left + 96, y: ry, w: w - insets.left - insets.right - 108, h: ribbonH });
+    placeBottom(ribbon.el, { x: insets.left + 96, bottom: h - (ry + ribbonH), w: w - insets.left - insets.right - 108, minH: ribbonH });
     ribbon.el.classList.add('slim');
     place(ribbon.speaker, { x: insets.left + 12, y: ry + 2 });
     place(home, { x: insets.left + 12, y: insets.top + 12 });

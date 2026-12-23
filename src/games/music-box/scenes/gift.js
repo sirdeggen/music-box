@@ -6,7 +6,7 @@ import { createRibbon } from '../ribbon.js';
 import { personSvg, setPose } from '../art/people.js';
 import { bigBoxSvg, figurineInner, figurineSvg, globeSvg } from '../art/props.js';
 import { cue } from '../sound.js';
-import { el, pill, place, press, sq } from '../ui.js';
+import { el, pill, place, placeBottom, press, sq } from '../ui.js';
 import { createStage, figureBox } from './stage.js';
 
 const PROMPT = { mia: '2.gift.mia', hugh: '2.gift.hugh', olivia: '3.gift.oli', luke: '3.gift.luke', trio: '4.gift.trio' };
@@ -64,7 +64,7 @@ export function mount(ctx, params) {
     const ribbonH = land ? 120 : 140;
     const bottom = h - insets.bottom - 12;
     const ry = bottom - ribbonH;
-    place(ribbon.el, { x: insets.left + 96, y: ry, w: w - insets.left - insets.right - 108 - 190, h: ribbonH });
+    placeBottom(ribbon.el, { x: insets.left + 96, bottom: h - bottom, w: w - insets.left - insets.right - 108 - 190, minH: ribbonH });
     place(ribbon.speaker, { x: insets.left + 12, y: ry + (ribbonH - 72) / 2 });
     place(giveBtn, { x: w - insets.right - 12 - 170, y: ry + (ribbonH - 84) / 2, w: 170 });
     place(nextBtn, { x: w - insets.right - 12 - 170, y: ry + (ribbonH - 84) / 2, w: 170 });
@@ -80,7 +80,8 @@ export function mount(ctx, params) {
     globeEl.dataset.d = String(gd);
     globeEl.style.cssText = `position:absolute;left:${tx + tw / 2 - gd / 2}px;top:${ty + 70 + (tw * 290) / 460 * 0.28 - gd * 1.08}px;width:${gd}px;height:${(gd * 160) / 140}px`;
     drawGlobe(picked);
-    const trayW = 3 * 124 + 2 * 14 + 28;
+    const fw = Math.min(124, Math.floor((w - 28 - 28 - 28) / 3));
+    const trayW = 3 * fw + 2 * 14 + 28;
     const trayY = ty + 70 + (tw * 290) / 460 + 18;
     tray.style.cssText = `position:absolute;left:${(w - trayW) / 2}px;top:${Math.min(trayY, ry - 150 - 28)}px;width:${trayW}px;height:${150 + 20}px;pointer-events:auto`;
     tray.innerHTML = '';
@@ -89,6 +90,7 @@ export function mount(ctx, params) {
       b.type = 'button';
       b.dataset.test = `fig-${fid}`;
       b.setAttribute('aria-label', fid);
+      b.style.width = `${fw}px`;
       b.innerHTML = figurineSvg(fid);
       press(ctx, b, () => choose(fid), { quiet: true });
       tray.append(b);

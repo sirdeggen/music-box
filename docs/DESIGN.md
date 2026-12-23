@@ -1747,3 +1747,28 @@ sols.sort((a,b)=>score(a)-score(b)||new Set(b).size-new Set(a).size);
 const ranked=sols.map(m=>({m,s:score(m),dist:new Set(m).size})).sort((a,b)=>b.dist-a.dist||a.s-b.s);
 console.log(ranked.slice(0,6).map(r=>JSON.stringify(r.m)+' motion '+r.s+' distinct '+r.dist).join('\n'));
 ```
+
+## 10. Build notes: where the build corrected this design
+
+Written while building and playing it. Each item is a place where the spec could not be followed as written, or where playing it showed a better answer. The rule stayed; the data or the layout changed.
+
+1. **Free tunes are six, not five.** Sections 9.1 and 9.4 say five; 5.3 lists six. There are six (`tunes.js`, `tunes.test.js`).
+2. **The kept sweep maths are not 32-column and clamped.** `stepsCrossed`, `armWindow` and `clampPos` hard-coded `STEPS = 32`. The cylinder goes round, so a position is now an absolute count of columns and a column is `k mod n` (`sweep.js`). A round plays two laps, so the follower reads the tail of the roll at the start of lap two.
+3. **The follower rail (4.1) had no room.** Landscape had 12 px between plate and controls, portrait 10. It lives in the lamp row, right of the Snug lamp: seven notches, 60 px apart (the lamp row is 64 px high), with a handle that slides on a rose-gold rod. Notches are evenly spaced, not aligned to plate columns, because the lamp takes the first two column positions.
+4. **The lamp row is the width of the whole area, and a lamp is as wide as its word.** Five lamps of 150 px cannot sit beside the left column at 1024 px, and `4 different` does not fit 150 px. Lamps are `width: auto`; the longest set (5.3) is about 700 px.
+5. **Hear, Back and Home share the top of the left column** (72 px each, 4 px apart), because the story screens need a Back that goes to the title and the play script taps it. Wren perches on the corner of the ribbon instead of beside Hear.
+6. **The ribbon grows downward** in landscape (a minimum of 192 px) rather than holding a fixed 192 px: the longest line with a speaker's name needs seven lines. In portrait the name tag sits on the same row as the text so two lines are enough.
+7. **The chapter card's text is Indigo on the pearl plaque.** Moon-white text on pearl porcelain cannot be read; the Indigo shadow in the spec became a white lift under the letters.
+8. **Cabinet shelves.** In landscape *my shelf* is one row of eight (boxes of about 120 px), in portrait two rows of four. Two rows of four in landscape made boxes 70 px wide in a 920 px cabinet. The story shelf draws only boxes she has given.
+9. **The moon on the title is not under the lettering.** The spec put the moon at the window's upper right and the title across the same pane; they collided. The moon sits right of the globe, lower in the glass, and the lettering stays on the upper pane.
+10. **Continue holds its caption** (`Chapter 2: Snow at the Window`, `Puzzle 1.3`) inside the button, so the gate can read where she was from the button's own text; the thumbnail is a small round glass.
+11. **`steps()` scrolls the plate only for the first pin it lists**; later steps report where their cell is now, or null. Calling it again after each action is how the play scripts follow a panning plate (5.3).
+12. **Tile order keeps empty slots as empty strings** so a half-placed 5.1 comes back on reload with each tile in its own slot.
+13. **After a puzzle is solved** each tap of Next shows the next line of that puzzle (friend's reply, done, fact) and the last tap moves the story on. The dish, Undo and Help give their three slots to a wide Next; the plate and Play stay live.
+14. **Rungs.** The first Help of a sitting speaks `sys.hint.take` and the first rung 1.8 s later. 5.3's second ask line appears by itself after 6.5 s.
+15. **A cabinet button on the title** (My boxes) appears once any box exists, so the cabinet can be visited at any time without going through free play.
+16. **Hint search** is limited to 60 000 nodes a try (200 000 in the design) and finishes four deliberately bad states in under 200 ms for every puzzle.
+17. **The follower's second voice** is the same follower comb read at 2d (section 3.3). With two laps the second lap starts every voice in the middle of the tune, which is what the round rule checks.
+18. **Reduced motion** keeps plucks, the sweep, the crank and the turntable and stops snow, mist, hanging gears, the glint, hop and the pull-back.
+
+What was left as designed: every puzzle, rule, lamp, hint, line and solution count (tests prove it); the save schema and its migration; the palette; the sound recipes.

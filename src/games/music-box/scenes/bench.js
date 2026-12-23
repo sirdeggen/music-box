@@ -189,7 +189,7 @@ export function mountBench(ctx, params) {
     for (const [tag, tags] of lamps) {
       const [g, label] = TAGS[tag];
       const rules = tags.map((t) => P.rules.find((r) => r.tag === t));
-      const e = lampEl({ tag, glyphName: g, label, beads: 0, lit: 0, w: Math.max(100, Math.min(180, 72 + Math.ceil(label.length * 9.4))) });
+      const e = lampEl({ tag, glyphName: g, label, beads: 0, lit: 0 });
       lampsRow.append(e);
       lampEls.push({ tag, tags, rules, el: e, label });
     }
@@ -217,7 +217,7 @@ export function mountBench(ctx, params) {
   const memory = { pins: [] };
   let tuneName = null;
   function buildTools() {
-    const mk = (name, label, test, fn, aria) => { const b = sq(ctx, { name, label, aria: aria || label, test, size: 72, onPress: fn }); b.style.position = 'relative'; b.style.flex = 'none'; lampsRow.append(b); return b; };
+    const mk = (name, label, test, fn, aria) => { const b = sq(ctx, { name, label, aria: aria || label, test, size: L.compact ? 56 : 72, onPress: fn }); if (L.compact) b.classList.add('mini'); b.style.position = 'relative'; b.style.flex = 'none'; lampsRow.append(b); return b; };
     mk('tunes', 'Tunes', 'tunes', () => openTunes(ctx, root, (t) => loadTune(t)));
     mk('keep', 'Keep', 'keep', () => keepBox());
     mk('fresh', 'Fresh', 'fresh', () => freshCylinder(), 'Fresh cylinder');
@@ -452,7 +452,7 @@ export function mountBench(ctx, params) {
       const b = ctl[`gear-${t}`];
       if (!b) continue;
       b.classList.toggle('on', GEARS[GEAR_OF[t]] && gearOf() === GEAR_OF[t]);
-      b.querySelector('.lb').textContent = words ? `${t} ${GEAR_WORD[GEAR_OF[t]]}` : String(t);
+      b.querySelector('.lb').textContent = words && !L.compact ? `${t} ${GEAR_WORD[GEAR_OF[t]]}` : String(t);
     }
     if (ctl.gearcycle || ctl.gear) {
       const gb = ctl.gearcycle;
@@ -490,7 +490,7 @@ export function mountBench(ctx, params) {
     rail.setAttribute('aria-valuemax', String(P.n - 1));
     rail.tabIndex = 0;
     const lamp = lampEls[0]?.el;
-    const lampW = lamp ? 150 : 0;
+    const lampW = lamp ? lamp.offsetWidth || 150 : 0;
     const x0 = lampW + 14;
     const w = L.lamps.w - x0;
     const notches = P.n - 1;
@@ -973,6 +973,7 @@ export function mountBench(ctx, params) {
     if (P && st.heard && P.rules.every((r) => ruleTest(r, st).ok)) { /* a reload after hearing keeps the lamps lit */ }
     snow.start();
     scheduleIdle();
+    document.fonts?.ready?.then(() => { if (!freeMode && META[P.id].ui.includes('follower')) updateFollowerRail(); });
   }
 
   // the test hook

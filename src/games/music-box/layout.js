@@ -114,14 +114,15 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
     for (const key of items) { L.controls.push({ key, x: px + plateW + 12, y: cy, s: sz }); cy += step; }
   } else {
     const perRow = Math.max(1, Math.floor((width - i.left - i.right - 16) / (sz + 6)));
-    const rows = Math.ceil((items.length + 1) / perRow);
+    if (compact) items.push('play');
+    const rows = Math.ceil((items.length + (compact ? 0 : 1)) / perRow);
     const rowsH = rows * (sz + 6);
     L.controls = [];
-    items.forEach((key, k) => L.controls.push({ key, x: i.left + 8 + (k % perRow) * (sz + 6), y: yCursor - rowsH + Math.floor(k / perRow) * (sz + 6), s: sz }));
+    items.forEach((key, k) => { const c = { key, x: i.left + 8 + (k % perRow) * (sz + 6), y: yCursor - rowsH + Math.floor(k / perRow) * (sz + 6), s: sz }; if (key === 'play') L.playInRow = c; else L.controls.push(c); });
     yCursor -= rowsH + 4;
   }
   const lampsH = spec.free ? BTN_SMALL : MIN_TAP;
-  const lampRows = compact && lampCount > 2 ? 2 : 1;
+  const lampRows = compact && (lampCount > 2 || spec.free) ? 2 : 1;
   L.lamps = box(i.left + 12, yCursor - 8 - lampsH * lampRows - (lampRows - 1) * 6, width - i.left - i.right - 24, lampsH * lampRows + (lampRows - 1) * 6);
   const ribbonH = compact ? 96 : 72;
   L.ribbon = box(i.left + 12, L.lamps.y - 4 - ribbonH, width - i.left - i.right - 24, ribbonH);
@@ -134,7 +135,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   const globeD = compact ? 90 : Math.min(150, Math.max(100, bandH - 100));
   L.globe = { cx: width - i.right - 12 - globeD / 2 - 10, cy: bandTop + 14 + globeD / 2 + (compact ? 0 : 6), d: globeD };
   L.crank = { cx: i.left + (compact ? 60 : 78), cy: L.ribbon.y - 4 - (compact ? 40 : 66), r: compact ? 40 : 60 };
-  L.play = { key: 'play', x: width - i.right - 12 - BTN, y: Math.min(L.ribbon.y - 8 - BTN, L.globe.cy + globeD / 2 + 8), s: BTN };
+  L.play = L.playInRow || { key: 'play', x: width - i.right - 12 - BTN, y: Math.min(L.ribbon.y - 8 - BTN, L.globe.cy + globeD / 2 + 8), s: BTN };
   L.W = cols;
   L.tools = box(L.lamps.x, L.lamps.y, L.lamps.w, L.lamps.h);
   L.wren = box(i.left + 8 + 3 * (BTN_SMALL + 4) + 6, i.top + 14, 68, 62);

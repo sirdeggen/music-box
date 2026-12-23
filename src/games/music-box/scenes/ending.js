@@ -5,7 +5,7 @@ import { bigBoxSvg, crankSvg, figurineSvg } from '../art/props.js';
 import { cue } from '../sound.js';
 import { playTune, colsOfPins } from '../tune.js';
 import { angleDelta, moveByAngle, pointerAngle } from '../sweep.js';
-import { el, pill, place, sq } from '../ui.js';
+import { el, pill, place, placeBottom, sq } from '../ui.js';
 import { createStage, figureBox } from './stage.js';
 
 const LINES_SEQ = ['5.fin1', '5.fin2', '5.fin3', '5.fin4', '5.fin5', '5.fin6', '5.fin7', '5.fin8'];
@@ -46,7 +46,7 @@ export function mount(ctx) {
     if (art.parentNode !== cam) cam.prepend(art);
     const ribbonH = land ? 120 : 140;
     const ry = h - insets.bottom - 12 - ribbonH;
-    place(ribbon.el, { x: insets.left + 96, y: ry, w: w - insets.left - insets.right - 108 - 190, h: ribbonH });
+    placeBottom(ribbon.el, { x: insets.left + 96, bottom: insets.bottom + 12, w: w - insets.left - insets.right - 108 - 190, minH: ribbonH });
     place(ribbon.speaker, { x: insets.left + 12, y: ry + (ribbonH - 72) / 2 });
     place(nextBtn, { x: w - insets.right - 12 - 170, y: ry + (ribbonH - 84) / 2, w: 170 });
     place(home, { x: insets.left + 12, y: insets.top + 12 });

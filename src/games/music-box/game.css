@@ -249,7 +249,7 @@
 /* ----- the title ----- */
 .title .slab { position: absolute; border-radius: 34px; padding: 16px; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
 .title .slab .pill { position: relative; width: 100%; }
-.title .slab.row { flex-direction: row; align-items: center; justify-content: center; padding: 12px; }
+.title .slab.row { flex-direction: row; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 12px; padding: 12px; }
 .title .slab.row .where { display: none; }
 .title .slab.row .pill { padding: 0 14px; gap: 8px; font-size: 18px; }
 .title .slab .where { display: flex; align-items: center; gap: 12px; padding: 4px 6px 6px; min-height: 56px; font-size: 17px; line-height: 20px; font-weight: 700; color: var(--indigo); }
@@ -429,3 +429,12 @@
 .keeppanel .bx { width: 96px; }
 .bench.free .lamprow { gap: 10px; pointer-events: none; }
 .sq.dish.over, .sq.dish.held { box-shadow: 0 0 0 3px var(--peri), 0 0 24px rgba(142, 156, 230, .9); }
+
+.lamp { width: auto; min-width: 0; padding: 0 16px 0 8px; }
+.sq.mini { border-radius: 20px; gap: 2px; }
+.sq.mini .lb { font-size: 15px; }
+.sq.mini svg.ic { width: 26px; height: 26px; }
+
+.title .slab.row .pill.narrow { gap: 6px; padding: 0 8px; font-size: 16px; }
+.title .slab.row .pill.narrow .lb { font-size: 16px; }
+.title .slab.row .pill.narrow svg.ic { width: 26px; height: 26px; }

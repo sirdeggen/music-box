@@ -113,20 +113,21 @@ export function mount(ctx) {
     place(home, { x: T.home.x, y: T.home.y });
     [soundBtn, voiceBtn, grown].forEach((b, i) => place(b, { x: T.top[i].x, y: T.top[i].y }));
     const sh = (hasStory ? 112 + 72 + 72 + 3 * 12 + 32 : 84 + 72 + 3 * 12 + 32) + (cabBtn ? 84 : 0);
+    const others = [newBtn, freeBtn, cabBtn].filter(Boolean);
     if (land) {
       slab.style.cssText = `left:${T.slab.x}px;top:${h - insets.bottom - 24 - sh}px;width:${T.slab.w}px;height:${sh}px`;
       slab.classList.remove('row');
+      [primary, ...others].forEach((b) => { b.style.minWidth = '0'; b.style.width = `${T.slab.w - 32}px`; });
     } else {
-      slab.style.cssText = `left:${T.slab.x}px;top:${h - insets.bottom - 20 - 130}px;width:${T.slab.w}px;height:130px`;
+      // portrait: the big button on its own row, the others side by side below it
+      const innerW = T.slab.w - 24;
+      const rowH = (hasStory ? 112 : 84) + 12 + 72 + 24;
+      slab.style.cssText = `left:${T.slab.x}px;top:${h - insets.bottom - 20 - rowH}px;width:${T.slab.w}px;height:${rowH}px`;
       slab.classList.add('row');
-    }
-    // fit the pills to the slab
-    const buttons = [primary, newBtn, freeBtn, cabBtn].filter(Boolean);
-    if (!land) {
-      const bwid = Math.floor((T.slab.w - 24 - 12 * (buttons.length - 1)) / buttons.length);
-      buttons.forEach((b) => { b.style.minWidth = '0'; b.style.width = `${bwid}px`; });
-    } else {
-      buttons.forEach((b) => { b.style.minWidth = '0'; b.style.width = `${T.slab.w - 32}px`; });
+      primary.style.minWidth = '0';
+      primary.style.width = `${innerW}px`;
+      const ow = Math.floor((innerW - 12 * (others.length - 1)) / others.length);
+      others.forEach((b) => { b.style.minWidth = '0'; b.style.width = `${ow}px`; b.classList.toggle('narrow', ow < 190); });
     }
   }
   const un = ctx.onResize(layout);
