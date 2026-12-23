@@ -50,8 +50,9 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   const cell = compact ? 52 : landscape ? cellFor(width - LEFT_COL) : CELL;
   const plateH = ROWS * cell + FRAME * 2;
   const L = { landscape, compact, cell, n };
-  L.home = box(i.left + 12, i.top + 12, BTN_SMALL, BTN_SMALL);
-  L.hear = box(i.left + 12 + BTN_SMALL + 12, i.top + 12, BTN_SMALL, BTN_SMALL);
+  L.home = box(i.left + 8, i.top + 12, BTN_SMALL, BTN_SMALL);
+  L.hear = box(i.left + 8 + BTN_SMALL + 4, i.top + 12, BTN_SMALL, BTN_SMALL);
+  L.back = box(i.left + 8 + 2 * (BTN_SMALL + 4), i.top + 12, BTN_SMALL, BTN_SMALL);
   if (landscape) {
     const left = i.left;
     const areaX = left + LEFT_COL;
@@ -90,7 +91,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
     L.scene = box(0, 0, width, height);
     L.W = cols;
     L.tools = L.lamps;
-    L.wren = box(left + LEFT_COL - 76, i.top + 8, 68, 62);
+    L.wren = box(left + LEFT_COL - 82, L.ribbon.y - 46, 68, 62);
     return finish(L, cell);
   }
   // Portrait and phones: a scene band on top, then ribbon, lamps, plate, and the controls beside or above the plate.
@@ -136,7 +137,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   L.play = { key: 'play', x: width - i.right - 12 - BTN, y: Math.min(L.ribbon.y - 8 - BTN, L.globe.cy + globeD / 2 + 8), s: BTN };
   L.W = cols;
   L.tools = box(L.lamps.x, L.lamps.y, L.lamps.w, L.lamps.h);
-  L.wren = box(i.left + 12 + 2 * (BTN_SMALL + 12) + 8, i.top + 14, 68, 62);
+  L.wren = box(i.left + 8 + 3 * (BTN_SMALL + 4) + 6, i.top + 14, 68, 62);
   return finish(L, cell);
 }
 

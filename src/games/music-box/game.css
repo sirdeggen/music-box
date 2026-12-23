@@ -406,3 +406,12 @@
 .cabinet .mineshelf { display: flex; flex-direction: column; }
 .cabinet .shrail { margin: 0 -4px 6px; }
 .cabinet .cradle { flex: none; }
+
+.pill.tall { padding: 0 16px 0 14px; gap: 10px; }
+.pill .two { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; white-space: normal; min-width: 0; }
+.pill .two .lb { font-size: 19px; line-height: 21px; }
+.pill .two .sub { font-size: 15px; line-height: 17px; font-weight: 600; color: var(--pewter); }
+.pill .thumb { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--rose); background: radial-gradient(circle at 62% 28%, #FBFAFF 0 10%, transparent 11%), linear-gradient(180deg, #4B4682, #8E9CE6 70%, #F2D8C2); }
+.title .slab.row .pill.tall { height: 100px !important; }
+.ribbon.wide { padding: 6px 16px; }
+.ribbon.wide .rtext { font-size: 24px; line-height: 29px; }

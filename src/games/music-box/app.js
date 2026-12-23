@@ -204,7 +204,9 @@ export function createApp(root, api) {
     steps: () => current?.api?.steps?.() ?? [],
     cellXY: (c, r) => current?.api?.cellXY?.(c, r) ?? null,
     rect(id) {
-      const e = document.querySelector(`[data-test="${id}"]`);
+      // while one scene fades into the next, both are in the page: the newest visible one is the one she sees
+      const all = [...document.querySelectorAll(`[data-test="${id}"]`)].filter((x) => x.getBoundingClientRect().width > 0);
+      const e = all[all.length - 1] || document.querySelector(`[data-test="${id}"]`);
       if (!e) return null;
       const r = e.getBoundingClientRect();
       return { x: r.left, y: r.top, width: r.width, height: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };

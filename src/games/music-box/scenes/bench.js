@@ -275,10 +275,11 @@ export function mountBench(ctx, params) {
     snow.resize(view.w, view.h);
     // fixed pieces
     place(home, L.home);
-    place(back, L.back || { x: L.home.x, y: L.home.y + L.home.h + 12 });
-    back.hidden = true;
+    place(back, L.back);
     ribbon.speaker && place(ribbon.speaker, L.hear);
-    place(ribbon.el, L.ribbon);
+    place(ribbon.el, L.landscape ? { x: L.ribbon.x, y: L.ribbon.y, w: L.ribbon.w } : L.ribbon);
+    ribbon.el.style.minHeight = L.landscape ? `${L.ribbon.h}px` : '';
+    ribbon.el.style.height = L.landscape ? 'auto' : `${L.ribbon.h}px`;
     ribbon.el.classList.toggle('wide', !L.landscape);
     // Audrey and the crank
     place(audrey, L.audrey);

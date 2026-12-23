@@ -64,9 +64,11 @@ export function mount(ctx) {
   const newBtn = hasStory ? pill(ctx, { name: 'again', label: 'New game', test: 'new-game', h: 72, minW: 228, onPress: () => newGameAsk(ctx, root, { onConfirm: () => { ctx.newGame(); ctx.go('title'); } }) }) : null;
   const freeBtn = pill(ctx, { name: 'free', label: 'Free play', test: 'free-play', h: 72, minW: 228, onPress: () => ctx.freePlay({ name: 'title', params: {} }) });
   if (hasStory) {
-    const where = el('div', 'where');
-    where.innerHTML = `<i class="thumb"></i><span>${cont.label}</span>`;
-    slab.append(where);
+    // Continue says where she was, inside the button: a small round glass of the place and the chapter or puzzle
+    primary.classList.add('tall');
+    primary.querySelector('.lb').outerHTML = `<span class="two"><span class="lb">Continue</span><span class="sub">${cont.label}</span></span>`;
+    primary.insertAdjacentHTML('afterbegin', '<i class="thumb"></i>');
+    primary.style.height = '112px';
   }
   slab.append(primary);
   if (newBtn) slab.append(newBtn);
@@ -107,7 +109,7 @@ export function mount(ctx) {
     // buttons
     place(home, { x: T.home.x, y: T.home.y });
     [soundBtn, voiceBtn, grown].forEach((b, i) => place(b, { x: T.top[i].x, y: T.top[i].y }));
-    const sh = hasStory ? 84 + 72 + 72 + 56 + 4 * 12 + 24 : 84 + 72 + 3 * 12 + 24;
+    const sh = hasStory ? 112 + 72 + 72 + 3 * 12 + 32 : 84 + 72 + 3 * 12 + 32;
     if (land) {
       slab.style.cssText = `left:${T.slab.x}px;top:${h - insets.bottom - 24 - sh}px;width:${T.slab.w}px;height:${sh}px`;
       slab.classList.remove('row');
