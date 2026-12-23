@@ -1,23 +1,27 @@
 import { withMix } from '../../sound.js';
 
 /**
- * The comb, the bars, the bells, and the wooden row.
- * Every note is scheduled on the mixer's audio clock (`time` from withMix),
- * and every partial of one pluck starts on that same sample.
- * No second AudioContext.
+ * Glass, steel and felt in a quiet snowy room (docs 7). The comb is the instrument; every cue is soft.
+ * Everything runs on the mixer's audio clock, and every partial of one pluck starts on the same sample.
+ * Nothing is above gain 0.07 a voice, and nothing is a buzzer.
  */
 
 const noises = new WeakMap();
 const active = [];
-const MAX_NOTES = 10;
+const MAX_NOTES = 24;
 
-/**
- * Partials measured the way a steel tooth behaves: a long fundamental,
- * a slightly sharp octave, and a short bright mode up near the fifth harmonic.
- * Bells use the classic 2.76 inharmonic. Marimba keeps the fourth.
- */
+/** Semitones above C4 for rows 0..11 on the sun comb (diatonic, C4 up to G5). */
+export const SEMI_SUN = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19];
+/** The moon comb lowers E, A and B (and E in the high octave) by a semitone. */
+export const SEMI_MOON = [0, 2, 3, 5, 7, 8, 10, 12, 14, 15, 17, 19];
+
+export const rowFreq = (row, comb = 'sun') => {
+  const semis = comb === 'moon' ? SEMI_MOON : SEMI_SUN;
+  return 261.63 * 2 ** ((semis[row] ?? 0) / 12);
+};
+
 export const TIMBRES = {
-  comb: {
+  sun: {
     peak: 0.07,
     partials: [
       { ratio: 1, gain: 1, decay: 1.16, attack: 0.003 },
@@ -26,16 +30,18 @@ export const TIMBRES = {
     ],
     click: { type: 'bandpass', freq: 1900, q: 1.3, dur: 0.018, gain: 0.2 },
   },
-  marimba: {
-    peak: 0.078,
+  moon: {
+    peak: 0.066,
     partials: [
-      { ratio: 1, gain: 1, decay: 0.56, attack: 0.004 },
-      { ratio: 3.97, gain: 0.26, decay: 0.13, attack: 0.002 },
+      { ratio: 1, gain: 1, decay: 1.28, attack: 0.004 },
+      { ratio: 2.003, gain: 0.09, decay: 0.7, attack: 0.003 },
+      { ratio: 4.97, gain: 0.02, decay: 0.2, attack: 0.003 },
     ],
-    click: { type: 'bandpass', freq: 620, q: 1.1, dur: 0.028, gain: 0.28 },
+    filter: { type: 'lowpass', freq: 3400 },
+    click: { type: 'bandpass', freq: 1500, q: 1.1, dur: 0.018, gain: 0.12 },
   },
   bells: {
-    peak: 0.058,
+    peak: 0.052,
     partials: [
       { ratio: 1, gain: 0.9, decay: 1.4, attack: 0.005 },
       { ratio: 2.01, gain: 0.3, decay: 1.02, attack: 0.004 },
@@ -43,24 +49,10 @@ export const TIMBRES = {
     ],
     click: { type: 'highpass', freq: 2400, q: 0.7, dur: 0.016, gain: 0.1 },
   },
-  organ: {
-    peak: 0.052,
-    partials: [
-      { ratio: 1, gain: 0.86, decay: 0.8, attack: 0.04, type: 'triangle' },
-      { ratio: 2, gain: 0.26, decay: 0.74, attack: 0.045 },
-      { ratio: 3, gain: 0.07, decay: 0.48, attack: 0.05 },
-    ],
-    filter: { type: 'lowpass', freq: 1700 },
-  },
 };
 
-export function timbreOf(comb) {
-  return TIMBRES[comb] || TIMBRES.comb;
-}
-
-export function partialRatios(comb) {
-  return timbreOf(comb).partials.map((partial) => partial.ratio);
-}
+export const timbreOf = (id) => TIMBRES[id] || TIMBRES.sun;
+export const partialRatios = (id) => timbreOf(id).partials.map((p) => p.ratio);
 
 function track(nodes) {
   active.push(nodes);
@@ -72,10 +64,7 @@ function silence(nodes) {
   let when = 0;
   for (const node of nodes) {
     const time = node?.context?.currentTime;
-    if (Number.isFinite(time)) {
-      when = time;
-      break;
-    }
+    if (Number.isFinite(time)) { when = time; break; }
   }
   for (const node of nodes) {
     try {
@@ -85,14 +74,8 @@ function silence(nodes) {
         node.gain.setValueAtTime(Math.max(0.0001, Number.isFinite(level) ? level : 0.0001), when);
         node.gain.exponentialRampToValueAtTime(0.0001, when + 0.045);
       }
-    } catch {
-      // A finished envelope can refuse another ramp.
-    }
-    try {
-      node.stop?.(when ? when + 0.05 : undefined);
-    } catch {
-      // Already ended.
-    }
+    } catch { /* a finished envelope can refuse another ramp */ }
+    try { node.stop?.(when ? when + 0.05 : undefined); } catch { /* already ended */ }
   }
 }
 
@@ -131,11 +114,12 @@ function amp(ctx, dest, when, peak, attack, decay) {
   return { gain, fall };
 }
 
-function tone(ctx, dest, when, freq, peak, attack, decay, type) {
+function tone(ctx, dest, when, freq, peak, attack, decay, type, slideTo) {
   const { gain, fall } = amp(ctx, dest, when, peak, attack, decay);
   const osc = ctx.createOscillator();
   osc.type = type || 'sine';
   osc.frequency.setValueAtTime(Math.max(40, freq), when);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), when + Math.max(0.03, decay * 0.8));
   osc.connect(gain);
   osc.start(when);
   osc.stop(when + fall + 0.02);
@@ -148,8 +132,9 @@ function tick(ctx, dest, when, spec, peak) {
   const filter = ctx.createBiquadFilter();
   filter.type = spec.type || 'bandpass';
   filter.frequency.setValueAtTime(spec.freq, when);
+  if (spec.to) filter.frequency.exponentialRampToValueAtTime(spec.to, when + (spec.dur || 0.02));
   filter.Q.setValueAtTime(spec.q || 1, when);
-  const { gain, fall } = amp(ctx, dest, when, peak * (spec.gain || 0.2), 0.002, spec.dur || 0.02);
+  const { gain, fall } = amp(ctx, dest, when, peak * (spec.gain ?? 1), 0.002, spec.dur || 0.02);
   source.connect(filter);
   filter.connect(gain);
   source.start(when);
@@ -169,95 +154,68 @@ function pitched(ctx, dest, when, freq, spec, peak) {
     target = filter;
     nodes.push(filter);
   }
-  for (const partial of spec.partials) {
-    nodes.push(...tone(
-      ctx,
-      target,
-      when,
-      freq * partial.ratio,
-      peak * partial.gain,
-      partial.attack,
-      partial.decay,
-      partial.type,
-    ));
-  }
+  for (const partial of spec.partials) nodes.push(...tone(ctx, target, when, freq * partial.ratio, peak * partial.gain, partial.attack, partial.decay, partial.type));
   if (spec.click) nodes.push(...tick(ctx, dest, when, spec.click, peak));
   return nodes;
 }
 
-function drum(ctx, dest, when, peak) {
-  const nodes = tick(ctx, dest, when, { type: 'bandpass', freq: 180, q: 0.7, dur: 0.14, gain: 1 }, peak * 0.7);
-  const { gain, fall } = amp(ctx, dest, when, peak * 0.65, 0.003, 0.16);
-  const osc = ctx.createOscillator();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(150, when);
-  osc.frequency.exponentialRampToValueAtTime(55, when + 0.12);
-  osc.connect(gain);
-  osc.start(when);
-  osc.stop(when + fall + 0.02);
-  nodes.push(osc, gain);
-  return nodes;
-}
-
-function wood(ctx, dest, when, peak) {
-  const nodes = tone(ctx, dest, when, 920, peak * 0.28, 0.002, 0.05, 'sine');
-  nodes.push(...tick(ctx, dest, when, { type: 'bandpass', freq: 980, q: 2.2, dur: 0.04, gain: 1 }, peak * 0.45));
-  return nodes;
-}
-
-function shaker(ctx, dest, when, peak) {
-  return tick(ctx, dest, when, { type: 'highpass', freq: 2600, q: 0.6, dur: 0.09, gain: 1 }, peak * 0.4);
-}
-
-function hit(ctx, dest, when, id, peak) {
-  if (id === 'wood') return wood(ctx, dest, when, peak);
-  if (id === 'shaker') return shaker(ctx, dest, when, peak);
-  return drum(ctx, dest, when, peak);
-}
-
-/**
- * One column, starting at an absolute audio-clock time.
- * Every oscillator in the column is started at `when`.
- */
-export function strikeAt(ctx, dest, when, { freqs = [], perc = [], comb = 'comb' } = {}) {
+/** One column: several pitches sound together on one sample, each scaled by 1 / sqrt(count). */
+export function strikeAt(ctx, dest, when, { freqs = [], timbre = 'sun', gain = 1 } = {}) {
   if (!ctx || !dest || !Number.isFinite(when)) return [];
-  const spec = timbreOf(comb);
-  const count = freqs.filter((freq) => freq > 0).length;
-  const share = spec.peak / Math.sqrt(Math.max(1, count));
+  const spec = timbreOf(timbre);
+  const live = freqs.filter((f) => f > 0);
+  const share = (spec.peak * gain) / Math.sqrt(Math.max(1, live.length));
   const nodes = [];
-  for (const freq of freqs) {
-    if (!(freq > 0)) continue;
-    nodes.push(...pitched(ctx, dest, when, freq, spec, share));
-  }
-  for (const id of perc) nodes.push(...hit(ctx, dest, when, id, 0.09));
+  for (const freq of live) nodes.push(...pitched(ctx, dest, when, freq, spec, share));
   if (nodes.length) track(nodes);
   return nodes;
 }
 
-/** A soft punch, the paper giving way under a fingertip. */
-export function playPunch(audio) {
-  withMix(audio, (ctx, dest, time) => {
-    track(tick(ctx, dest, time, { type: 'highpass', freq: 720, q: 0.6, dur: 0.03, gain: 1 }, 0.045));
-  });
+const mix = (audio, fn) => withMix(audio, (ctx, dest, time) => {
+  try { fn(ctx, dest, time); } catch { /* a sound must not break a tap */ }
+});
+
+/** Play a note (or several) now, e.g. a pin being seated. */
+export function playNotes(audio, rows, { comb = 'sun', timbre = null, delay = 0 } = {}) {
+  const freqs = rows.map((r) => rowFreq(r, comb));
+  mix(audio, (ctx, dest, time) => strikeAt(ctx, dest, time + delay, { freqs, timbre: timbre || comb }));
 }
 
-/**
- * One column of the roll. Several pitches sound together, on one sample.
- * `delay` is seconds after the mixer hands over its clock, not after a frame.
- */
-export function playColumn(audio, { freqs = [], perc = [], comb = 'comb', delay = 0 } = {}) {
-  const wait = Number.isFinite(delay) ? Math.max(0, delay) : 0;
-  withMix(audio, (ctx, dest, time) => {
-    strikeAt(ctx, dest, time + wait, { freqs, perc, comb });
-  });
+/** The cues. `noise(freq, type, dur, gain)` and `tone(f, type, dur, gain, delay, slideTo)` as in docs 7. */
+const CUES = {
+  press: (c, d, t) => { track([...tone(c, d, t, 988, 0.015, 0.003, 0.04), ...tick(c, d, t, { type: 'highpass', freq: 3000, dur: 0.02 }, 0.01)]); },
+  pinSeat: (c, d, t) => { track([...tick(c, d, t, { type: 'bandpass', freq: 3200, q: 4, dur: 0.02 }, 0.05), ...tone(c, d, t, 1568, 0.02, 0.002, 0.05)]); },
+  pinLift: (c, d, t) => { track([...tick(c, d, t, { type: 'highpass', freq: 2400, dur: 0.02 }, 0.03), ...tone(c, d, t, 1175, 0.015, 0.002, 0.04)]); },
+  ratchet: (c, d, t) => { track(tick(c, d, t, { type: 'bandpass', freq: 1400, q: 6, dur: 0.012 }, 0.03)); },
+  motor: (c, d, t) => { track(tick(c, d, t, { type: 'lowpass', freq: 220, dur: 0.35 }, 0.012)); },
+  lamp: (c, d, t) => { track([...tone(c, d, t, 1318, 0.03, 0.01, 0.35), ...tone(c, d, t + 0.09, 1760, 0.02, 0.01, 0.3)]); },
+  combSwap: (c, d, t) => { track([...tone(c, d, t, 2200, 0.02, 0.004, 0.08, 'sine', 1800), ...tone(c, d, t + 0.05, 3520, 0.01, 0.002, 0.03)]); },
+  gearMesh: (c, d, t) => { track([...tick(c, d, t, { type: 'bandpass', freq: 1200, dur: 0.25 }, 0.02), ...[0, 0.04, 0.08].flatMap((o) => tone(c, d, t + o, 900, 0.015, 0.002, 0.02, 'triangle'))]); },
+  solve: (c, d, t) => {
+    const out = [];
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { out.push(...tone(c, d, t + i * 0.16, f, 0.045, 0.01, 0.8), ...tone(c, d, t + i * 0.16, f, 0.018, 0.01, 0.7, 'triangle')); });
+    out.push(...tick(c, d, t, { type: 'highpass', freq: 7000, dur: 0.35 }, 0.008));
+    track(out);
+  },
+  chirp: (c, d, t) => { track([...tone(c, d, t, 2100, 0.02, 0.005, 0.08, 'sine', 2800), ...tone(c, d, t + 0.09, 2600, 0.02, 0.005, 0.1, 'sine', 3300)]); },
+  wiggle: (c, d, t) => { track(tone(c, d, t, 3000, 0.008, 0.002, 0.02)); },
+  card: (c, d, t) => { track([...tone(c, d, t, 261.63, 0.03, 0.7, 1.4), ...tone(c, d, t, 392, 0.03, 0.7, 1.4), ...tone(c, d, t + 0.5, 1046.5, 0.012, 0.01, 0.4, 'triangle')]); },
+  frost: (c, d, t) => { track(tick(c, d, t, { type: 'bandpass', freq: 1800, to: 4200, dur: 0.5 }, 0.012)); },
+  page: (c, d, t) => { track(tick(c, d, t, { type: 'lowpass', freq: 900, dur: 0.25 }, 0.02)); },
+  boxIn: (c, d, t) => { track([...tone(c, d, t + 0.9, 1568, 0.025, 0.01, 0.5), ...tone(c, d, t + 0.9, 2093, 0.025, 0.01, 0.5)]); },
+  mend: (c, d, t) => { track([...tone(c, d, t, 659.25, 0.03, 0.01, 0.3, 'sine', 783.99), ...tone(c, d, t + 0.1, 2637, 0.01, 0.005, 0.15)]); },
+  slack: (c, d, t) => { track(tone(c, d, t, 330, 0.012, 0.01, 0.12, 'triangle', 311)); },
+  figure: (c, d, t) => { track(tone(c, d, t, 1760, 0.02, 0.004, 0.06)); },
+  tile: (c, d, t) => { track([...tick(c, d, t, { type: 'bandpass', freq: 2000, q: 3, dur: 0.02 }, 0.04), ...tone(c, d, t, 1397, 0.015, 0.002, 0.06)]); },
+};
+
+export const CUE_NAMES = Object.keys(CUES);
+
+export function cue(audio, name) {
+  const fn = CUES[name];
+  if (!fn) return;
+  mix(audio, fn);
 }
 
-/** Three quiet notes so a comb picture can introduce itself. Same clock for all three. */
-export function previewComb(audio, comb) {
-  withMix(audio, (ctx, dest, time) => {
-    const notes = [523.25, 659.25, 783.99];
-    notes.forEach((freq, index) => {
-      strikeAt(ctx, dest, time + 0.02 + index * 0.16, { freqs: [freq], perc: [], comb });
-    });
-  });
-}
+/** Frequencies for a column of notes, given the comb. */
+export const freqsOf = (rows, comb) => rows.map((r) => rowFreq(r, comb));
