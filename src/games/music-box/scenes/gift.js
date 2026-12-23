@@ -79,9 +79,11 @@ export function mount(ctx, params) {
     place(home, { x: insets.left + 12, y: insets.top + 12 });
     place(back, { x: insets.left + 96, y: insets.top + 12 });
     // the table: box in the middle, the three figurines on a felt tray in front
-    const tw = land ? 300 : 280;
+    const tw = ps ? 176 : land ? 250 : 260;
     const tx = (w - tw) / 2;
-    const ty = land ? h * 0.36 : h * 0.34;
+    // the tray stands just above the ribbon and the box stands on top of it, so nothing is covered
+    const trayTop = ry - 170 - 16;
+    const ty = trayTop - 12 - (tw * 290) / 460 - 70;
     table.style.cssText = 'position:absolute;inset:0;pointer-events:none';
     boxEl.style.cssText = `position:absolute;left:${tx}px;top:${ty + 70}px;width:${tw}px;height:${(tw * 290) / 460}px`;
     const gd = tw * 0.52;
@@ -90,8 +92,7 @@ export function mount(ctx, params) {
     drawGlobe(picked);
     const fw = Math.min(124, Math.floor((w - 28 - 28 - 28) / 3));
     const trayW = 3 * fw + 2 * 14 + 28;
-    const trayY = ty + 70 + (tw * 290) / 460 + 18;
-    tray.style.cssText = `position:absolute;left:${(w - trayW) / 2}px;top:${Math.min(trayY, ry - 150 - 28)}px;width:${trayW}px;height:${150 + 20}px;pointer-events:auto`;
+    tray.style.cssText = `position:absolute;left:${(w - trayW) / 2}px;top:${trayTop}px;width:${trayW}px;height:${150 + 20}px;pointer-events:auto`;
     tray.innerHTML = '';
     trayOf(key).forEach((fid) => {
       const b = el('button', `figtarget${picked === fid ? ' on' : ''}`);
@@ -105,12 +106,12 @@ export function mount(ctx, params) {
     });
     // Audrey and the giver
     figs.innerHTML = '';
-    const feet = ry + 24;
+    const feet = land ? ry - 22 : trayTop - 2;
     const fb = h - feet;
-    const hA = h * (land ? 0.3 : 0.24);
-    const hF = h * (land ? 0.4 : 0.32);
-    audreyFig = figureBox(personSvg('audrey', { pose: given ? 'giving' : 'listening' }), { x: w * (land ? 0.17 : 0.16), bottom: fb, h: hA });
-    friendFig = figureBox(personSvg(giver, { pose: 'idle' }), { x: w * (land ? 0.83 : 0.84), bottom: fb, h: hF });
+    const hA = h * (land ? 0.42 : ps ? 0.2 : 0.3);
+    const hF = h * (land ? 0.5 : ps ? 0.23 : 0.36);
+    audreyFig = figureBox(personSvg('audrey', { pose: given ? 'giving' : 'listening' }), { x: w * (land ? 0.15 : ps ? 0.13 : 0.16), bottom: fb, h: hA });
+    friendFig = figureBox(personSvg(giver, { pose: 'idle' }), { x: w * (land ? 0.85 : ps ? 0.86 : 0.85), bottom: fb, h: hF });
     figs.append(audreyFig, friendFig);
     if (given) tray.hidden = true;
   }
