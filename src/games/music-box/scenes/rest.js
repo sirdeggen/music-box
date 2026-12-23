@@ -85,7 +85,8 @@ export function mount(ctx, params) {
     const perRow = land ? 8 : 4;
     const nMine = 8 / perRow;
     const shH = (cabH - 22 - 84 - (1 + nMine) * 14 - 20) / (1 + nMine) - 6;
-    const sw = Math.max(64, Math.min(140, (innerW - 6 * 10) / 7, (shH * 110) / 150));
+    const phone = w < 560;
+    const sw = phone ? Math.floor((innerW - 3 * 10) / 4) : Math.max(64, Math.min(140, (innerW - 6 * 10) / 7, (shH * 110) / 150));
     const mw = Math.max(64, Math.min(160, (innerW - (perRow - 1) * 12) / perRow, (shH * 110) / 150));
     const frame = el('div', 'cabframe');
     frame.innerHTML = `<svg class="cabsvg" viewBox="0 0 ${cw} ${cabH}" width="${cw}" height="${cabH}" aria-hidden="true"><defs><linearGradient id="cabglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.peri}" stop-opacity=".42"/><stop offset=".6" stop-color="${C.dusk}" stop-opacity=".25"/><stop offset="1" stop-color="${C.lav}" stop-opacity=".22"/></linearGradient><radialGradient id="cabwin" cx=".5" cy=".2" r=".6"><stop offset="0" stop-color="${C.frost}" stop-opacity=".5"/><stop offset="1" stop-color="${C.frost}" stop-opacity="0"/></radialGradient></defs><rect x="1" y="1" width="${cw - 2}" height="${cabH - 2}" rx="30" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="1.6"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="${C.midnight}" opacity=".62"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabglow)"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabwin)"/>${crackleSvg(cw, cabH, 11, 0.16)}<path d="M26 22 H${cw - 26}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></svg>`;

@@ -4,7 +4,9 @@ import { SAVE_KEY, loadSession, newGame, saveSession } from './save.js';
  * The one in-memory state and its autosave. Writes are debounced 150 ms and flushed when the page hides,
  * so a reload in the middle of a puzzle always finds it as it was. Storage can throw: the game still plays.
  */
-export function createStore({ storage = globalThis.localStorage, now = () => Date.now() } = {}) {
+const safeStorage = () => { try { return globalThis.localStorage; } catch { return null; } };
+
+export function createStore({ storage = safeStorage(), now = () => Date.now() } = {}) {
   let save = loadSession(storage);
   let timer = 0;
   const subs = new Set();

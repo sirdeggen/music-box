@@ -120,14 +120,14 @@ export function mount(ctx) {
       [primary, ...others].forEach((b) => { b.style.minWidth = '0'; b.style.width = `${T.slab.w - 32}px`; });
     } else {
       // portrait: the big button on its own row, the others side by side below it
-      const innerW = T.slab.w - 24;
+      const innerW = T.slab.w - 30;
       const rowH = (hasStory ? 112 : 84) + 12 + 72 + 24;
       slab.style.cssText = `left:${T.slab.x}px;top:${h - insets.bottom - 20 - rowH}px;width:${T.slab.w}px;height:${rowH}px`;
       slab.classList.add('row');
       primary.style.minWidth = '0';
       primary.style.width = `${innerW}px`;
       const ow = Math.floor((innerW - 12 * (others.length - 1)) / others.length);
-      others.forEach((b) => { b.style.minWidth = '0'; b.style.width = `${ow}px`; b.classList.toggle('narrow', ow < 190); });
+      others.forEach((b) => { b.style.minWidth = '0'; b.style.width = `${ow}px`; b.classList.toggle('narrow', ow < 190); b.classList.toggle('stack', ow < 130); });
     }
   }
   const un = ctx.onResize(layout);

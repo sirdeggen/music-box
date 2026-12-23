@@ -183,7 +183,7 @@ export function createApp(root, api) {
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
   ro?.observe(root);
   window.addEventListener('orientationchange', onResize);
-  const onVis = () => { const v = document.visibilityState === 'visible'; ambient.pause(!v); current?.onVisible?.(v); };
+  const onVis = () => { const v = document.visibilityState === 'visible'; shell.classList.toggle('hiddenpage', !v); ambient.pause(!v); current?.onVisible?.(v); };
   document.addEventListener('visibilitychange', onVis);
 
   // the test hook: read-mostly, never solves anything

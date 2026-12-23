@@ -209,7 +209,7 @@ export function parseSave(raw) {
   }
 }
 
-export function loadSession(storage = globalThis.localStorage) {
+export function loadSession(storage) {
   try {
     return parseSave(storage.getItem(SAVE_KEY));
   } catch {
@@ -217,7 +217,7 @@ export function loadSession(storage = globalThis.localStorage) {
   }
 }
 
-export function saveSession(save, storage = globalThis.localStorage) {
+export function saveSession(save, storage) {
   try {
     storage.setItem(SAVE_KEY, JSON.stringify(save));
     return true;

@@ -46,6 +46,7 @@ export function globeFigurine(p, save) {
 export function mountBench(ctx, params) {
   const P = params.puzzleId ? PUZZLES.find((p) => p.id === params.puzzleId) : null;
   const freeMode = !P;
+  const replay = !!params.replay;
   const save = ctx.store.save;
   const root = el('div', `scene bench ${freeMode ? 'free' : 'puzzle'}`);
   const placeName = freeMode ? (params.place || 'attic') : CHAPTER_PLACE[P.ch];
@@ -63,11 +64,11 @@ export function mountBench(ctx, params) {
   // ----- state -----
   let st;
   const saveWork = () => ctx.store.update((s) => {
-    if (freeMode) return;
+    if (freeMode || replay) return;
     s.work = { puzzle: P.id, pins: st.pins.slice(), comb: st.comb, gear: st.gear, follow: st.follow, order: st.order.slice(), heard: st.heard, played: { ...st.played }, view: board ? board.view : 0 };
   });
   if (!freeMode) {
-    const w = save.work && save.work.puzzle === P.id ? save.work : null;
+    const w = !replay && save.work && save.work.puzzle === P.id ? save.work : null;
     const startComb = P.comb === 'choose' ? P.startComb || 'sun' : P.comb;
     st = {
       pins: (w?.pins ?? P.preset).slice(),
@@ -81,7 +82,6 @@ export function mountBench(ctx, params) {
   }
   const fs = freeMode ? save.free : null;
   let undo = [];
-  let done = !freeMode && !!save.story.solved[P.id] && params.review !== false ? false : false;
   let solvedNow = false;
   let placed = [];
   let handMode = false;
@@ -416,7 +416,7 @@ export function mountBench(ctx, params) {
     // lamps / tools
     place(lampsRow, L.lamps);
     lampsRow.style.justifyContent = !freeMode && META[P.id].ui.includes('follower') ? 'flex-start' : 'center';
-    lampsRow.classList.toggle('two', L.compact && lampDefs().length > 2);
+    lampsRow.classList.toggle('two', L.compact && (freeMode || lampDefs().length > 2));
     buildLamps();
     // plate
     board.el.remove();
@@ -695,7 +695,9 @@ export function mountBench(ctx, params) {
   function refreshThreads() {
     const list = threadsFor();
     board.setThreads(list);
-    if (list.length && !said.has('sys.slack') && list.some((t) => !t.snug)) { /* spoken only when she asks */ }
+    // the first time she sees a slack thread, and then a taut one, the narrator says what each means
+    if (list.some((t) => !t.snug) && !said.has('sys.slack')) { said.add('sys.slack'); setTimeout(() => { if (!solvedNow) ribbon.say('sys.slack'); }, 900); }
+    else if (list.some((t) => t.snug) && said.has('sys.slack') && !said.has('sys.taut')) { said.add('sys.taut'); setTimeout(() => { if (!solvedNow) ribbon.say('sys.taut'); }, 900); }
   }
 
   // ----- play -----
@@ -942,7 +944,7 @@ export function mountBench(ctx, params) {
     wrenState('glad', 1200);
     ctx.store.update((s) => {
       s.story.solved[P.id] = { pins: st.pins.slice(), comb: st.comb, gear: st.gear, follow: st.follow, order: st.order.slice() };
-      s.work = null;
+      if (!replay) s.work = null;
     });
     refreshControls();
     // the friend's reply and the lines of this puzzle, one for each tap of Next
@@ -955,7 +957,7 @@ export function mountBench(ctx, params) {
   }
   function advance() {
     if (linesLeft.length) { ribbon.say(linesLeft.shift()); return; }
-    ctx.finishPuzzle(P.id);
+    if (replay) ctx.back(); else ctx.finishPuzzle(P.id);
   }
 
   // ----- mounting -----
