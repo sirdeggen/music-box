@@ -4,6 +4,7 @@ import { createRibbon } from '../ribbon.js';
 import { personSvg, orloSvg, setPose } from '../art/people.js';
 import { cue } from '../sound.js';
 import { el, pill, place, placeBottom, sq } from '../ui.js';
+import { phoneStrip } from '../layout.js';
 import { createStage, figureBox } from './stage.js';
 
 /** Arrivals and dialogue: the place, Audrey at the left, the friend at the right, the ribbon along the bottom. Lines advance only on Next. */
@@ -31,18 +32,26 @@ export function mount(ctx, params) {
     stage.draw(w, h, { focus: land ? { x: w * 0.5, y: h * 0.3, r: Math.min(w, h) * 0.26 } : { x: w * 0.5, y: h * 0.28, r: w * 0.3 }, floor: 0.86, noShelves: false });
     figs.innerHTML = '';
     friends.length = 0;
-    const ribbonH = land ? 130 : 150;
+    const ps = phoneStrip(w, h, insets, 150);
+    const ribbonH = ps ? ps.ribbonH : land ? 130 : 150;
     const bottomEdge = h - insets.bottom - 12;
-    const ribbonY = bottomEdge - ribbonH;
-    placeBottom(ribbon.el, { x: insets.left + 12 + 84, bottom: h - bottomEdge, w: w - insets.left - insets.right - 24 - 84 - 12 - 170, minH: ribbonH });
-    place(ribbon.speaker, { x: insets.left + 12, y: ribbonY + (ribbonH - 72) / 2 });
-    place(nextBtn, { x: w - insets.right - 12 - 170, y: ribbonY + (ribbonH - 84) / 2, w: 170 });
+    const ribbonY = ps ? ps.ry : bottomEdge - ribbonH;
+    if (ps) {
+      placeBottom(ribbon.el, ps.ribbon);
+      place(ribbon.speaker, ps.hear);
+      place(nextBtn, ps.next);
+    } else {
+      placeBottom(ribbon.el, { x: insets.left + 12 + 84, bottom: h - bottomEdge, w: w - insets.left - insets.right - 24 - 84 - 12 - 170, minH: ribbonH });
+      place(ribbon.speaker, { x: insets.left + 12, y: ribbonY + (ribbonH - 72) / 2 });
+      place(nextBtn, { x: w - insets.right - 12 - 170, y: ribbonY + (ribbonH - 84) / 2, w: 170 });
+    }
     place(home, { x: insets.left + 12, y: insets.top + 12 });
     place(back, { x: insets.left + 12 + 84, y: insets.top + 12 });
     back.hidden = false;
-    const feet = ribbonY + 26;
-    const hA = h * (land ? 0.36 : 0.27);
-    const hF = h * (land ? 0.47 : 0.36);
+    // the ground line sits a little above the ribbon; the figures are big enough to love
+    const feet = ribbonY - 22;
+    const hA = h * (land ? 0.42 : ps ? 0.25 : 0.34);
+    const hF = h * (land ? 0.52 : ps ? 0.31 : 0.42);
     const fb = h - feet;
     audrey = figureBox(personSvg('audrey', { pose: 'listening' }), { x: w * (land ? 0.2 : 0.22), bottom: fb, h: hA, cls: 'audreyfig' });
     figs.append(audrey);
@@ -55,7 +64,7 @@ export function mount(ctx, params) {
         return;
       }
       const pose = k === 0 ? step.pose : 'idle';
-      const x = names.length === 1 ? w * (land ? 0.74 : 0.7) : w * (land ? 0.55 + k * 0.17 : 0.45 + k * 0.22);
+      const x = names.length === 1 ? w * (land ? 0.62 : 0.7) : w * (land ? 0.55 + k * 0.17 : 0.45 + k * 0.22);
       const f = figureBox(personSvg(nm, { pose }), { x, bottom: fb, h: hF * (k === 0 ? 1 : 0.94), cls: 'friendfig' });
       figs.append(f);
       friends.push({ who: nm, el: f });

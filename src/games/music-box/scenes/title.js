@@ -90,8 +90,11 @@ export function mount(ctx) {
     snow.resize(w, h);
     const benchY = h * (land ? 0.78 : 0.76);
     // the title, lettered in frost on the pane
-    const tSize = land ? 128 : 104;
-    frost.style.cssText = land ? `left:${Math.max(insets.left + 12, w * 0.07)}px;top:${h * 0.07 + insets.top / 2}px;font-size:${tSize}px` : `left:${w * 0.1}px;top:${h * 0.07 + insets.top}px;font-size:${tSize}px`;
+    const phone = w < 600;
+    frost.classList.toggle('stack', phone);
+    frost.querySelectorAll('.t1, .t2').forEach((e) => { e.innerHTML = phone ? 'Music<br>Box' : 'Music Box'; });
+    const tSize = land ? 128 : phone ? Math.min(104, Math.round(w * 0.27)) : 104;
+    frost.style.cssText = phone ? `left:${Math.max(insets.left, 0) + 8}px;top:${insets.top + 92}px;font-size:${tSize}px` : land ? `left:${Math.max(insets.left + 12, w * 0.07)}px;top:${h * 0.07 + insets.top / 2}px;font-size:${tSize}px` : `left:${w * 0.1}px;top:${h * 0.07 + insets.top}px;font-size:${tSize}px`;
     // the big box on the bench
     const bw = land ? Math.min(500, w * 0.5) : Math.min(520, w * 0.78);
     const bh = bw * 290 / 460;
@@ -100,7 +103,7 @@ export function mount(ctx) {
     globe.style.cssText = `left:${parseFloat(boxWrap.style.left) + bw * 0.5 - gd / 2}px;top:${benchY - bh * 0.86 + bh * 0.3 - gd * 1.12}px;width:${gd}px;height:${gd * 160 / 140}px`;
     globe.querySelector('svg').setAttribute('width', gd);
     globe.querySelector('svg').setAttribute('height', gd * 160 / 140);
-    const ah = land ? Math.min(h * 0.43, 340) : Math.min(h * 0.35, 360);
+    const ah = land ? Math.min(h * 0.43, 340) : phone ? Math.min(h * 0.27, 230) : Math.min(h * 0.35, 360);
     aud.style.cssText = `left:${land ? Math.max(insets.left, 10) : w * 0.0}px;top:${benchY - ah * 0.78}px;height:${ah}px;width:${ah * 200 / 340}px`;
     aud.querySelector('svg').style.cssText = 'width:100%;height:100%';
     const wl = parseFloat(boxWrap.style.left) + bw * 0.83;
@@ -117,12 +120,15 @@ export function mount(ctx) {
     } else {
       // portrait: the big button on its own row, the others side by side below it
       const innerW = T.slab.w - 30;
-      const rowH = (hasStory ? 112 : 84) + 12 + 72 + 24;
+      // a phone with no save: Begin and Free play side by side, so the music box stays in view
+      const oneRow = phone && !hasStory;
+      if (oneRow) primary.style.height = '72px';
+      const rowH = oneRow ? 72 + 24 : (hasStory ? 112 : 84) + 12 + 72 + 24;
       slab.style.cssText = `left:${T.slab.x}px;top:${h - insets.bottom - 20 - rowH}px;width:${T.slab.w}px;height:${rowH}px`;
       slab.classList.add('row');
       primary.style.minWidth = '0';
-      primary.style.width = `${innerW}px`;
-      const ow = Math.floor((innerW - 12 * (others.length - 1)) / others.length);
+      primary.style.width = oneRow ? `${Math.floor((innerW - 12 * others.length) / (others.length + 1))}px` : `${innerW}px`;
+      const ow = oneRow ? Math.floor((innerW - 12 * others.length) / (others.length + 1)) :  Math.floor((innerW - 12 * (others.length - 1)) / others.length);
       others.forEach((b) => { b.style.minWidth = '0'; b.style.width = `${ow}px`; b.classList.toggle('narrow', ow < 190); b.classList.toggle('stack', ow < 130); });
     }
   }

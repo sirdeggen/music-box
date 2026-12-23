@@ -198,3 +198,23 @@ export function titleLayout(width, height, insets = {}) {
   L.scale = landscape ? Math.min(width / 1024, height / 768) : Math.min(width / 768, height / 1024);
   return L;
 }
+
+/**
+ * Where the line, the Hear button and Next go on a phone (docs 7.4): the ribbon runs the full width above a row of Hear
+ * at the left and Next at the right, so a long line never turns into a narrow column.
+ * Returns null on wider screens, where each scene keeps its own side-by-side strip.
+ */
+export function phoneStrip(width, height, insets = {}, ribbonH = 150) {
+  if (width >= 600) return null;
+  const i = ins(insets);
+  const rowBottom = height - i.bottom - 10;
+  const rowY = rowBottom - BTN;
+  const nextW = 168;
+  return {
+    ry: rowY - 8 - ribbonH,
+    ribbonH,
+    ribbon: { x: i.left + 12, bottom: i.bottom + 10 + BTN + 8, w: width - i.left - i.right - 24, minH: ribbonH },
+    hear: { x: i.left + 12, y: rowY + (BTN - BTN_SMALL) / 2 },
+    next: { x: width - i.right - 12 - nextW, y: rowY, w: nextW },
+  };
+}

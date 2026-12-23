@@ -6,6 +6,7 @@ import { cue } from '../sound.js';
 import { playTune, colsOfPins } from '../tune.js';
 import { angleDelta, moveByAngle, pointerAngle } from '../sweep.js';
 import { el, pill, place, placeBottom, sq } from '../ui.js';
+import { phoneStrip } from '../layout.js';
 import { createStage, figureBox } from './stage.js';
 
 const LINES_SEQ = ['5.fin1', '5.fin2', '5.fin3', '5.fin4', '5.fin5', '5.fin6', '5.fin7', '5.fin8'];
@@ -44,11 +45,18 @@ export function mount(ctx) {
     // the art element was moved into the camera layer: put the fresh svg there
     const art = root.querySelector('.art');
     if (art.parentNode !== cam) cam.prepend(art);
-    const ribbonH = land ? 120 : 140;
-    const ry = h - insets.bottom - 12 - ribbonH;
-    placeBottom(ribbon.el, { x: insets.left + 96, bottom: insets.bottom + 12, w: w - insets.left - insets.right - 108 - 190, minH: ribbonH });
-    place(ribbon.speaker, { x: insets.left + 12, y: ry + (ribbonH - 72) / 2 });
-    place(nextBtn, { x: w - insets.right - 12 - 170, y: ry + (ribbonH - 84) / 2, w: 170 });
+    const ps = phoneStrip(w, h, insets, 130);
+    const ribbonH = ps ? ps.ribbonH : land ? 120 : 140;
+    const ry = ps ? ps.ry : h - insets.bottom - 12 - ribbonH;
+    if (ps) {
+      placeBottom(ribbon.el, ps.ribbon);
+      place(ribbon.speaker, ps.hear);
+      place(nextBtn, ps.next);
+    } else {
+      placeBottom(ribbon.el, { x: insets.left + 96, bottom: insets.bottom + 12, w: w - insets.left - insets.right - 108 - 190, minH: ribbonH });
+      place(ribbon.speaker, { x: insets.left + 12, y: ry + (ribbonH - 72) / 2 });
+      place(nextBtn, { x: w - insets.right - 12 - 170, y: ry + (ribbonH - 84) / 2, w: 170 });
+    }
     place(home, { x: insets.left + 12, y: insets.top + 12 });
     crankWrap.style.cssText = `left:${land ? w * 0.08 : w * 0.04}px;top:${ry - 150}px;width:140px;height:140px`;
     figs.innerHTML = '';

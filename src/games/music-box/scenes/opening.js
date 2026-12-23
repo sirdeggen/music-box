@@ -7,6 +7,7 @@ import { createSnow } from '../art/snow.js';
 import { GRAIN } from '../art/kit.js';
 import { cue } from '../sound.js';
 import { el, pill, place, placeBottom, sq } from '../ui.js';
+import { phoneStrip } from '../layout.js';
 import { figureBox } from './stage.js';
 
 const PANELS = [{ lines: ['op1', 'op2'], art: panel1 }, { lines: ['op3', 'op4', 'op5'], art: panel2 }, { lines: ['op6', 'op7'], art: panel3 }];
@@ -35,11 +36,18 @@ export function mount(ctx) {
     art.innerHTML = panel.art(w, h);
     snow.resize(w, h);
     extras.innerHTML = '';
-    const ribbonH = w > h ? 130 : 150;
-    const ry = h - insets.bottom - 12 - ribbonH;
-    placeBottom(ribbon.el, { x: insets.left + 96, bottom: insets.bottom + 12, w: w - insets.left - insets.right - 24 - 96 - 170, minH: ribbonH });
-    place(ribbon.speaker, { x: insets.left + 12, y: ry + (ribbonH - 72) / 2 });
-    place(nextBtn, { x: w - insets.right - 12 - 170, y: ry + (ribbonH - 84) / 2, w: 170 });
+    const ps = phoneStrip(w, h, insets, 150);
+    const ribbonH = ps ? ps.ribbonH : w > h ? 130 : 150;
+    const ry = ps ? ps.ry : h - insets.bottom - 12 - ribbonH;
+    if (ps) {
+      placeBottom(ribbon.el, ps.ribbon);
+      place(ribbon.speaker, ps.hear);
+      place(nextBtn, ps.next);
+    } else {
+      placeBottom(ribbon.el, { x: insets.left + 96, bottom: insets.bottom + 12, w: w - insets.left - insets.right - 24 - 96 - 170, minH: ribbonH });
+      place(ribbon.speaker, { x: insets.left + 12, y: ry + (ribbonH - 72) / 2 });
+      place(nextBtn, { x: w - insets.right - 12 - 170, y: ry + (ribbonH - 84) / 2, w: 170 });
+    }
     place(skip, { x: w - insets.right - 12 - 72, y: insets.top + 12 });
     place(home, { x: insets.left + 12, y: insets.top + 12 });
     if (p === 2) {

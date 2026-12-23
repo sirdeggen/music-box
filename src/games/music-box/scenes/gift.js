@@ -6,6 +6,7 @@ import { personSvg, setPose } from '../art/people.js';
 import { bigBoxSvg, figurineInner, figurineSvg, globeSvg } from '../art/props.js';
 import { cue } from '../sound.js';
 import { el, pill, place, placeBottom, press, sq } from '../ui.js';
+import { phoneStrip } from '../layout.js';
 import { createStage, figureBox } from './stage.js';
 
 const PROMPT = { mia: '2.gift.mia', hugh: '2.gift.hugh', olivia: '3.gift.oli', luke: '3.gift.luke', trio: '4.gift.trio' };
@@ -60,13 +61,21 @@ export function mount(ctx, params) {
     const { w, h, insets } = ctx.view;
     const land = w > h;
     stage.draw(w, h, { floor: 0.9, focus: { x: w * 0.5, y: h * 0.3, r: Math.min(w, h) * 0.24 } });
-    const ribbonH = land ? 120 : 140;
+    const ps = phoneStrip(w, h, insets, 130);
+    const ribbonH = ps ? ps.ribbonH : land ? 120 : 140;
     const bottom = h - insets.bottom - 12;
-    const ry = bottom - ribbonH;
-    placeBottom(ribbon.el, { x: insets.left + 96, bottom: h - bottom, w: w - insets.left - insets.right - 108 - 190, minH: ribbonH });
-    place(ribbon.speaker, { x: insets.left + 12, y: ry + (ribbonH - 72) / 2 });
-    place(giveBtn, { x: w - insets.right - 12 - 170, y: ry + (ribbonH - 84) / 2, w: 170 });
-    place(nextBtn, { x: w - insets.right - 12 - 170, y: ry + (ribbonH - 84) / 2, w: 170 });
+    const ry = ps ? ps.ry : bottom - ribbonH;
+    if (ps) {
+      placeBottom(ribbon.el, ps.ribbon);
+      place(ribbon.speaker, ps.hear);
+      place(giveBtn, ps.next);
+      place(nextBtn, ps.next);
+    } else {
+      placeBottom(ribbon.el, { x: insets.left + 96, bottom: h - bottom, w: w - insets.left - insets.right - 108 - 190, minH: ribbonH });
+      place(ribbon.speaker, { x: insets.left + 12, y: ry + (ribbonH - 72) / 2 });
+      place(giveBtn, { x: w - insets.right - 12 - 170, y: ry + (ribbonH - 84) / 2, w: 170 });
+      place(nextBtn, { x: w - insets.right - 12 - 170, y: ry + (ribbonH - 84) / 2, w: 170 });
+    }
     place(home, { x: insets.left + 12, y: insets.top + 12 });
     place(back, { x: insets.left + 96, y: insets.top + 12 });
     // the table: box in the middle, the three figurines on a felt tray in front
