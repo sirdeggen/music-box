@@ -66,3 +66,22 @@ test('the phone still lays out', () => {
   assert.ok(L.plate.x >= 0 && L.plate.x + L.plate.w <= 390);
   assert.ok(L.plate.y + L.plate.h <= 844);
 });
+
+// ---- the title's button slab on every window shape (a phone on its side used to hide Continue under the top squircles) ----
+import { titleSlab } from '../src/games/music-box/layout.js';
+const TITLE_SHAPES = [[1024, 768], [1180, 820], [1366, 1024], [1440, 900], [1920, 1080], [2560, 1080], [844, 390], [667, 375], [926, 428]];
+for (const [w, h] of TITLE_SHAPES) for (const hasStory of [false, true]) for (const others of hasStory ? [2, 3] : [1]) {
+  test(`title slab ${w}x${h} ${hasStory ? `with a save (${others} others)` : 'new'}: whole, under the top squircles, every button 60 px or more`, () => {
+    const ins = w > h && h < 500 ? { top: 0, right: 47, bottom: 21, left: 47 } : { top: 0, right: 0, bottom: 0, left: 0 };
+    const S = titleSlab(w, h, ins, { hasStory, others });
+    const topRow = { x: w - ins.right - 12 - 3 * 72 - 2 * 12, y: ins.top + 12, w: 3 * 72 + 2 * 12, h: 72 };
+    assert.ok(S.x >= ins.left && S.x + S.w <= w - ins.right + 0.5, 'in the window sideways');
+    assert.ok(S.y >= topRow.y + topRow.h + 6 - 0.5, 'below the Voice, Sound and Adults squares');
+    assert.ok(S.y + S.h <= h - ins.bottom + 0.5, 'above the bottom edge');
+    assert.ok(S.primaryH >= 60 && S.otherH >= 60 && S.otherW >= 120, 'every button is a real target');
+    // the buttons fit the slab: one for Continue, then the others stacked or two by two
+    const inner = S.h - (S.mode === 'grid' ? 24 : 32);
+    const need = S.mode === 'column' ? S.primaryH + others * (S.otherH + 12) - 12 + 12 : S.primaryH + Math.ceil(others / S.cols) * (S.otherH + 12);
+    assert.ok(need <= inner + 12 + 0.5, `the buttons (${need}) fit the slab (${inner})`);
+  });
+}

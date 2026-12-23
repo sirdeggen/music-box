@@ -241,6 +241,33 @@ export function titleLayout(width, height, insets = {}) {
 }
 
 /**
+ * The title's button slab in landscape. Four buttons (Continue, New game, Free play, My boxes) are 330 px tall in one column,
+ * which on a short window (a phone on its side) climbs over the Voice, Sound and Adults squares and hides Continue under them.
+ * So: a column when it fits below those squares, else a grid (Continue across the top, the others two by two) in the lower right.
+ * @returns {{ mode: 'column'|'grid', x:number, y:number, w:number, h:number, primaryH:number, otherH:number, otherW:number }}
+ */
+export function titleSlab(width, height, insets = {}, { hasStory = false, others = 1 } = {}) {
+  const i = ins(insets);
+  const top = i.top + 12 + BTN_SMALL + 12;
+  const bottom = height - i.bottom - 24;
+  const primaryH = hasStory ? 112 : 84;
+  const columnH = primaryH + others * (BTN_SMALL + 12) + 32;
+  const sw = 276;
+  if (bottom - columnH >= top) return { mode: 'column', x: width - i.right - 24 - sw, y: bottom - columnH, w: sw, h: columnH, primaryH, otherH: BTN_SMALL, otherW: sw - 32 };
+  const pH = hasStory ? 88 : 76;
+  const oH = 64;
+  // two by two on a 440 px slab; when even that climbs under the squircles, the others go in one row on a wider slab
+  for (const [cols, maxW] of [[Math.min(others, 2), 440], [Math.min(others, 3), 560]]) {
+    const gw = Math.min(width - i.left - i.right - 48, maxW);
+    const rows = Math.ceil(others / cols);
+    const gh = pH + rows * (oH + 12) + 24;
+    const S = { mode: 'grid', x: width - i.right - 24 - gw, y: bottom - gh, w: gw, h: gh, primaryH: pH, otherH: oH, otherW: Math.floor((gw - 24 - 12 * (cols - 1)) / cols), cols };
+    if (S.y >= top || maxW === 560) return S;
+  }
+  return null;
+}
+
+/**
  * Where the line, the Hear button and Next go on a phone (docs 7.4): the ribbon runs the full width above a row of Hear
  * at the left and Next at the right, so a long line never turns into a narrow column.
  * Returns null on wider screens, where each scene keeps its own side-by-side strip.

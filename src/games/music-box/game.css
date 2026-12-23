@@ -261,7 +261,12 @@
 .title .slab { position: absolute; border-radius: 34px; padding: 16px; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
 .title .slab .pill { position: relative; width: 100%; }
 .title .slab.row { flex-direction: row; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 12px; padding: 12px; }
-.title .slab.row .where { display: none; }
+.title .slab.grid { flex-direction: row; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 12px; padding: 12px; }
+.title .slab.row .where, .title .slab.grid .where { display: none; }
+.title .slab.grid .pill { padding: 0 14px; gap: 8px; font-size: 18px; }
+.title .slab.grid .pill.narrow { gap: 6px; padding: 0 8px; font-size: 16px; }
+.title .slab.grid .pill.narrow .lb { font-size: 16px; }
+.title .slab.grid .pill.narrow svg.ic { width: 26px; height: 26px; }
 .title .slab.row .pill { padding: 0 14px; gap: 8px; font-size: 18px; }
 .title .slab .where { display: flex; align-items: center; gap: 12px; padding: 4px 6px 6px; min-height: 56px; font-size: 17px; line-height: 20px; font-weight: 700; color: var(--indigo); }
 .title .slab .where .thumb { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--rose); background: radial-gradient(circle at 60% 25%, #FBFAFF 0 10%, transparent 11%), linear-gradient(180deg, #4B4682, #8E9CE6 70%, #F2D8C2); }

@@ -1,5 +1,5 @@
 import { resolveContinue } from '../save.js';
-import { titleLayout } from '../layout.js';
+import { titleLayout, titleSlab } from '../layout.js';
 import { placeSvg } from '../art/places.js';
 import { personSvg, setPose } from '../art/people.js';
 import { bigBoxSvg, figurineInner, globeSvg, wrenSvg } from '../art/props.js';
@@ -94,8 +94,8 @@ export function mount(ctx) {
     // on a phone the name is one line under the buttons, scaled to the width, never wrapped
     frost.classList.remove('stack');
     frost.querySelectorAll('.t1, .t2').forEach((e) => { e.textContent = 'Music Box'; });
-    const tSize = land ? 128 : phone ? Math.floor((w - 32) / 4.55) : 104;
-    frost.style.cssText = phone ? `left:${Math.max(insets.left, 0) + 12}px;top:${insets.top + 100}px;font-size:${tSize}px` : land ? `left:${Math.max(insets.left + 12, w * 0.105)}px;top:${h * 0.115 + insets.top / 2}px;font-size:${tSize}px` : `left:${w * 0.1}px;top:${h * 0.07 + insets.top}px;font-size:${tSize}px`;
+    const tSize = land ? (h < 500 ? Math.floor(h * 0.21) : 128) : phone ? Math.floor((w - 32) / 4.55) : 104;
+    frost.style.cssText = phone ? `left:${Math.max(insets.left, 0) + 12}px;top:${insets.top + 100}px;font-size:${tSize}px` : land ? `left:${Math.max(insets.left + 12, w * 0.105)}px;top:${h < 500 ? h * 0.05 + insets.top : h * 0.115 + insets.top / 2}px;font-size:${tSize}px` : `left:${w * 0.1}px;top:${h * 0.07 + insets.top}px;font-size:${tSize}px`;
     // the big box on the bench
     const bw = land ? Math.min(500, w * 0.5) : Math.min(520, w * 0.78);
     const bh = bw * 290 / 460;
@@ -112,12 +112,16 @@ export function mount(ctx) {
     // buttons
     place(home, { x: T.home.x, y: T.home.y });
     [soundBtn, voiceBtn, grown].forEach((b, i) => place(b, { x: T.top[i].x, y: T.top[i].y }));
-    const sh = (hasStory ? 112 + 72 + 72 + 3 * 12 + 32 : 84 + 72 + 3 * 12 + 32) + (cabBtn ? 84 : 0);
     const others = [newBtn, freeBtn, cabBtn].filter(Boolean);
     if (land) {
-      slab.style.cssText = `left:${T.slab.x}px;top:${h - insets.bottom - 24 - sh}px;width:${T.slab.w}px;height:${sh}px`;
+      const S = titleSlab(w, h, insets, { hasStory, others: others.length });
+      slab.style.cssText = `left:${S.x}px;top:${S.y}px;width:${S.w}px;height:${S.h}px`;
+      slab.classList.toggle('grid', S.mode === 'grid');
       slab.classList.remove('row');
-      [primary, ...others].forEach((b) => { b.style.minWidth = '0'; b.style.width = `${T.slab.w - 32}px`; });
+      primary.style.minWidth = '0';
+      primary.style.width = `${S.mode === 'grid' ? S.w - 24 : S.otherW}px`;
+      primary.style.height = `${S.primaryH}px`;
+      others.forEach((b) => { b.style.minWidth = '0'; b.style.width = `${S.otherW}px`; b.style.height = `${S.otherH}px`; b.classList.toggle('narrow', S.otherW < 190); });
     } else {
       // portrait: the big button on its own row, the others side by side below it
       const innerW = T.slab.w - 30;
