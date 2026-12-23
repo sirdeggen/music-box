@@ -1,9 +1,9 @@
 import { CAST } from '../../../cast.js';
 import { LINES } from '../lines.js';
 import { PUZZLES, META } from '../puzzles.js';
-import { GIFTS, FREE_FIGURINES, WARMTH, giftOf, warmthOf } from '../gifts.js';
-import { storyBoxes, PLACES, SCRIPT } from '../story.js';
-import { crackleSvg, C, GRAIN } from '../art/kit.js';
+import { GIFTS, FREE_FIGURINES, giftOf, warmthOf } from '../gifts.js';
+import { storyBoxes, PLACES } from '../story.js';
+import { crackleSvg, C } from '../art/kit.js';
 import { figurineInner, figurineSvg, globeSvg, wrenSvg } from '../art/props.js';
 import { personSvg } from '../art/people.js';
 import { createRibbon } from '../ribbon.js';
@@ -219,11 +219,9 @@ export function mount(ctx, params) {
             if (!s.story.mended) { s.story.mended = true; setTimeout(() => ribbon.say('sys.mend'), 300); }
           }
         });
-        const speaker = b.friend && CAST[b.friend] ? b.friend : 'narrator';
         const lineId = gk === 'luke' ? `4.tristan.open.${kind}` : gk === 'trio' ? `4.gift.trio.${kind}` : `${b.after.split('.')[0]}.gift.${gk}.${kind}`;
         const ln = LINES[lineId];
         if (ln) ribbon.say(lineId);
-        void speaker;
       } else {
         ctx.store.update((s) => { const bb = s.boxes.find((x) => x.id === b.id); if (bb) bb.figurine = fid; });
       }
@@ -351,4 +349,3 @@ export function mount(ctx, params) {
     api: { state: () => ({ scene: isRest ? 'rest' : 'cabinet', boxes: boxes.length }), },
   };
 }
-void SCRIPT; void WARMTH;

@@ -1,15 +1,15 @@
 import { CAST } from '../../../cast.js';
-import { PUZZLES, META, solved as _s } from '../puzzles.js';
+import { PUZZLES, META } from '../puzzles.js';
 import { test as ruleTest } from '../rules.js';
 import { LINES } from '../lines.js';
 import { askLines, solvedLines } from '../story.js';
 import { createRibbon } from '../ribbon.js';
 import { personSvg } from '../art/people.js';
 import { wrenSvg } from '../art/props.js';
-import { C, crackleSvg } from '../art/kit.js';
+import { C } from '../art/kit.js';
 import { cue } from '../sound.js';
 import { playTune, colsOfPins } from '../tune.js';
-import { el, lampEl, pill, place, press, setLamp, sq } from '../ui.js';
+import { el, lampEl, pill, place, setLamp, sq } from '../ui.js';
 import { createStage } from './stage.js';
 
 const P = PUZZLES.find((p) => p.id === '5.1');
@@ -286,12 +286,9 @@ export function mount(ctx, params) {
     ribbon,
     boot() {
       stage.snow.start();
-      const asks = askLines('5.1');
-      ribbon.say(asks[0]);
-      void asks;
+      ribbon.say(askLines('5.1')[0]);
     },
     destroy() { un(); stage.destroy(); root.remove(); },
     onVisible(v) { if (v) stage.snow.start(); else stage.snow.stop(); },
   };
 }
-void _s; void crackleSvg;

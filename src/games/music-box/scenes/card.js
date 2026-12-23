@@ -1,7 +1,6 @@
 import { CARDS } from '../lines.js';
 import { LINES } from '../lines.js';
 import { PLACES, SCRIPT, solvedLines, askLines } from '../story.js';
-import { PUZZLES } from '../puzzles.js';
 import { crackleSvg } from '../art/kit.js';
 import { cue } from '../sound.js';
 import { el, pill, place, sq } from '../ui.js';
@@ -56,4 +55,3 @@ export function mount(ctx, params) {
     api: { state: () => ({ scene: 'card' }) },
   };
 }
-void PUZZLES;

@@ -1,7 +1,6 @@
 /** The three opening panels, full bleed at the size of the screen (docs 6.4). */
-import { C, mulberry32, shade, f1, crackleSvg } from './kit.js';
+import { C, mulberry32, shade, f1 } from './kit.js';
 import { villageSky } from './places.js';
-import { bigBoxSvg } from './props.js';
 
 const r1 = f1;
 const open = (w, h, cls) => `<svg class="place ${cls}" viewBox="0 0 ${r1(w)} ${r1(h)}" width="${r1(w)}" height="${r1(h)}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`;
@@ -72,7 +71,6 @@ export function panel2(w, h) {
   // Audrey's hands taking the key (mittens)
   const hx = kx + 40;
   s += `<g transform="translate(${r1(hx)} ${r1(h * 0.78)})"><path d="M-30 ${r1(h * 0.3)} Q-40 40 -10 10 L30 -10 Q60 0 52 36 L40 ${r1(h * 0.3)}Z" fill="${C.peri}"/><path d="M-30 ${r1(h * 0.3)} Q-40 40 -10 10 L4 4 L10 ${r1(h * 0.3)}Z" fill="#fff" opacity=".2"/><ellipse cx="22" cy="-14" rx="36" ry="30" fill="${C.frost}"/><ellipse cx="-12" cy="-26" rx="11" ry="20" fill="${C.frost}" transform="rotate(-30 -12 -26)"/><path d="M0 -30 Q12 -42 34 -34" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/></g>`;
-  void crackleSvg;
   return `${s}</svg>`;
 }
 

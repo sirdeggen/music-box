@@ -284,8 +284,7 @@ export function createBoard(ctx, cfg) {
     }
   }
 
-  function pluck(rows, { cols = null, col = null, timbre = 'sun' } = {}) {
-    void timbre;
+  function pluck(rows, { col = null } = {}) {
     for (const row of rows) {
       const i = row - cfg.rowBase();
       const t = teethEls[i];
@@ -300,7 +299,6 @@ export function createBoard(ctx, cfg) {
         setTimeout(() => ring.remove(), 340);
       }
     }
-    void cols;
   }
 
   function glowCell(col, row, ms = 900) {

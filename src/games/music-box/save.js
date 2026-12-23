@@ -163,11 +163,10 @@ export function migrateLegacy(d) {
   if (dp && dp.some((c) => c.length)) save.free = { ...freshFree(), n: 32, pins: dp, tone: legacyTone(draft.comb) };
   else save.free = { ...freshFree(), n: 32, pins: Array.from({ length: 32 }, () => []) };
   const rolls = Array.isArray(d.rolls) ? d.rolls.slice(0, MAX_BOXES) : [];
-  rolls.forEach((r, i) => {
+  rolls.forEach((r) => {
     const rr = plain(r);
     if (!rr || !FREE_FIGURINES.includes(rr.stamp)) return;
     save.boxes.push({ id: `box-${save.boxes.length + 1}`, ...freshFree(), n: 32, pins: legacyPins(rr.roll), tone: legacyTone(rr.comb), figurine: rr.stamp });
-    void i;
   });
   save.nextBox = save.boxes.length + 1;
   return save;

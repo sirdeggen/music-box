@@ -1,7 +1,7 @@
 import { PUZZLES } from '../puzzles.js';
 import { createRibbon } from '../ribbon.js';
-import { personSvg, orloSvg, setPose } from '../art/people.js';
-import { bigBoxSvg, crankSvg, figurineSvg } from '../art/props.js';
+import { personSvg, orloSvg } from '../art/people.js';
+import { crankSvg } from '../art/props.js';
 import { cue } from '../sound.js';
 import { playTune, colsOfPins } from '../tune.js';
 import { angleDelta, moveByAngle, pointerAngle } from '../sweep.js';
@@ -142,4 +142,3 @@ export function mount(ctx) {
     api: { state: () => ({ scene: 'ending', line: i, played }) },
   };
 }
-void figureBox; void setPose; void bigBoxSvg; void figurineSvg;

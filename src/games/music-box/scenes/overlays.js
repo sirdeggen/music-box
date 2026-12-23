@@ -1,8 +1,7 @@
 import { LINES } from '../lines.js';
 import { VOICE_CREDIT } from '../../../sound.js';
-import { icon } from '../art/icons.js';
-import { figurineSvg, wrenSvg } from '../art/props.js';
-import { el, pill, press } from '../ui.js';
+import { wrenSvg } from '../art/props.js';
+import { el, pill } from '../ui.js';
 
 /** The grown-ups note: what this teaches, one thing to talk about, one thing to do, the credits. */
 export function grownups(ctx, parent) {
@@ -45,6 +44,5 @@ export function newGameAsk(ctx, parent, { onConfirm }) {
   wrap.append(panel);
   parent.append(wrap);
   ctx.voice.speak?.(LINES['sys.newGameAsk'].text);
-  void press; void icon; void figurineSvg;
   return wrap;
 }

@@ -1,17 +1,13 @@
-import { CAST } from '../../../cast.js';
 import { resolveContinue } from '../save.js';
-import { benchLayout, titleLayout } from '../layout.js';
+import { titleLayout } from '../layout.js';
 import { placeSvg } from '../art/places.js';
 import { personSvg, setPose } from '../art/people.js';
 import { bigBoxSvg, figurineInner, globeSvg, wrenSvg } from '../art/props.js';
 import { createSnow } from '../art/snow.js';
-import { icon } from '../art/icons.js';
 import { GRAIN } from '../art/kit.js';
 import { cue } from '../sound.js';
 import { el, pill, place, press, sq } from '../ui.js';
 import { grownups, newGameAsk } from './overlays.js';
-
-void benchLayout; void CAST;
 export function mount(ctx) {
   const root = el('div', 'scene title');
   root.dataset.test = 'title';
@@ -132,8 +128,6 @@ export function mount(ctx) {
   }
   const un = ctx.onResize(layout);
   layout();
-  const turnLoop = () => {};
-  void turnLoop;
   return {
     el: root,
     boot() { snow.start(); cue(ctx.audio, 'press'); aTimer = setInterval(() => { const f = aud.querySelector('svg.fig'); if (f) setPose(f, 'cranking'); }, 6000); },
@@ -143,4 +137,3 @@ export function mount(ctx) {
     ribbon: null,
   };
 }
-void icon; void press;

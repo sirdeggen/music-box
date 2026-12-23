@@ -1,6 +1,5 @@
 /** Props drawn in code: Wren, the snow globe, the crank, the figurines and the big music box (docs 6.5). */
-import { CAST } from '../../../cast.js';
-import { C, crackleSvg, gearPath, shade } from './kit.js';
+import { C, crackleSvg, gearPath } from './kit.js';
 
 let uid = 0;
 const id = (p) => `${p}${(uid += 1)}`;

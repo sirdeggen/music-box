@@ -20,7 +20,7 @@ import { dragSpin, followPosition } from '../crank.js';
 import { lockedSet } from '../solver.js';
 import { PLACES as CHAPTER_PLACE, askLines, solvedLines } from '../story.js';
 import { GIFTS } from '../gifts.js';
-import { TUNES, columnsOf } from '../tunes.js';
+import { columnsOf } from '../tunes.js';
 import { openKeep, openShelfFull, openTunes } from './freeTools.js';
 import { indexOfPuzzle } from '../story.js';
 
@@ -29,13 +29,12 @@ const GEAR_WORD = { slow: 'Slow', walk: 'Walk', quick: 'Quick' };
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
 /** The figurine that stands in the globe for a puzzle's friend. */
-export function globeFigurine(p, save) {
+export function globeFigurine(p) {
   if (!p) return 'sun';
   const ch = p.ch;
   if (ch === 1) return 'wren';
   if (ch === 5) return 'tower';
   const g = Object.values(GIFTS).find((x) => x.friend === p.friend || (p.friend === 'bella' && x.friend === 'bella'));
-  void save;
   return g ? g.fit : 'sun';
 }
 
@@ -120,7 +119,7 @@ export function mountBench(ctx, params) {
   const audrey = el('div', 'audrey');
   audrey.innerHTML = personSvg('audrey', { pose: 'idle', crop: 'waist' });
   const globeWrap = el('div', 'globewrap');
-  const fig = freeMode ? fs.figurine : globeFigurine(P, save);
+  const fig = freeMode ? fs.figurine : globeFigurine(P);
   globeWrap.innerHTML = globeSvg(170, figurineInner(fig));
   const lampsRow = el('div', 'lamprow');
   const wren = el('div', 'wrenwrap');

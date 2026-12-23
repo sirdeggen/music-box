@@ -4,8 +4,8 @@ import { defsSvg } from './art/kit.js';
 import { cues } from './sound.js';
 import { createAmbient } from './ambient.js';
 import { createStore } from './store.js';
-import { resolveContinue, newGame, freshSave } from './save.js';
-import { SCRIPT, after, nextChapter, sceneOfStep, resolveLine } from './story.js';
+import { resolveContinue } from './save.js';
+import { SCRIPT, after, nextChapter, sceneOfStep } from './story.js';
 import { el } from './ui.js';
 import { LINES } from './lines.js';
 import * as title from './scenes/title.js';
@@ -226,7 +226,6 @@ export function createApp(root, api) {
   };
 
   go('title');
-  void freshSave; void newGame; void resolveLine;
 
   return {
     dev(name) { if (name === 'free') ctx.freePlay(); else if (name === 'cabinet') go('cabinet', { mode: 'visit', place: 'attic' }); else go(name); },

@@ -1,7 +1,6 @@
-import { CAST } from '../../../cast.js';
 import { LINES } from '../lines.js';
-import { GIFTS, WARMTH, giftOf } from '../gifts.js';
-import { PLACES, SCRIPT } from '../story.js';
+import { GIFTS, giftOf } from '../gifts.js';
+import { PLACES } from '../story.js';
 import { createRibbon } from '../ribbon.js';
 import { personSvg, setPose } from '../art/people.js';
 import { bigBoxSvg, figurineInner, figurineSvg, globeSvg } from '../art/props.js';
@@ -162,4 +161,3 @@ export function mount(ctx, params) {
     api: { state: () => ({ scene: 'gift', picked, given, key }) },
   };
 }
-void CAST; void WARMTH; void SCRIPT;

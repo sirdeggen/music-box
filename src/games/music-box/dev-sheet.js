@@ -1,5 +1,5 @@
 // Development only (?musicbox=sheet): every person in every pose, the figurines, the props and the icons on one page.
-import { POSES, personSvg, orloSvg } from './art/people.js';
+import { personSvg, orloSvg } from './art/people.js';
 import { FIGURES, figurineSvg, wrenSvg, crankSvg, globeSvg, figurineInner } from './art/props.js';
 import { ICON_NAMES, GLYPH_NAMES, icon, glyph } from './art/icons.js';
 
@@ -25,5 +25,4 @@ export function devSheet(root, view = 'people') {
   }
   wrap.innerHTML = `<style>.sheetcell svg.fig{width:100%;height:100%}.sheetcell svg.figurine{width:84px;height:98px}</style>${s}`;
   root.append(wrap);
-  void POSES;
 }

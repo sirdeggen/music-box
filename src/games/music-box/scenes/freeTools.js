@@ -1,5 +1,5 @@
 import { TUNES } from '../tunes.js';
-import { FREE_FIGURINES, GIFTS } from '../gifts.js';
+import { FREE_FIGURINES } from '../gifts.js';
 import { C } from '../art/kit.js';
 import { figurineSvg } from '../art/props.js';
 import { boxSvg } from './rest.js';
@@ -70,4 +70,3 @@ export function openShelfFull(ctx, root, boxes, onPick) {
   });
   panel.append(grid, close);
 }
-void GIFTS;
