@@ -78,6 +78,7 @@ export function mount(ctx) {
   function show() {
     ribbon.say(LINES_SEQ[i]);
     if (i === 3) { crankWrap.hidden = false; nextBtn.hidden = !played; }
+    if (i >= 3) ctx.ambient.pad(true);
     if (i >= 4) { stage.snow.enabled = true; }
     layout();
     if (i === 4) { cam.classList.add('pullback'); cue(ctx.audio, 'boxIn'); }

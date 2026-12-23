@@ -2,6 +2,7 @@ import { hushPointers } from '../../press.js';
 import { createVoice } from '../../sound.js';
 import { defsSvg } from './art/kit.js';
 import { cues } from './sound.js';
+import { createAmbient } from './ambient.js';
 import { createStore } from './store.js';
 import { resolveContinue, newGame, freshSave } from './save.js';
 import { SCRIPT, after, nextChapter, sceneOfStep, resolveLine } from './story.js';
@@ -39,6 +40,7 @@ export function createApp(root, api) {
   root.append(shell);
   shell.insertAdjacentHTML('afterbegin', defsSvg());
   shell.append(probe, wipe);
+  const ambient = createAmbient(api.audio);
   const resizers = new Set();
   let current = null;
   let currentName = null;
@@ -64,7 +66,8 @@ export function createApp(root, api) {
     test: {},
     onResize(fn) { resizers.add(fn); return () => resizers.delete(fn); },
     home() { store.flush(); voice.cancel(); api.onHome?.(); },
-    setSound(on) { cues.on = on; store.update((s) => { s.settings.sound = on; }); },
+    ambient,
+    setSound(on) { cues.on = on; store.update((s) => { s.settings.sound = on; }); ambient.refresh(); },
     setVoice(on) { if (!on) voice.cancel(); store.update((s) => { s.settings.voice = on; }); },
     go,
     back,
@@ -139,6 +142,7 @@ export function createApp(root, api) {
     currentName = name;
     currentParams = params;
     shell.insertBefore(scene.el, wipe);
+    ambient.set(scene.el.dataset.place || null);
     ctx.layoutReady = false;
     scene.boot?.();
     transition(old, scene);
@@ -179,7 +183,7 @@ export function createApp(root, api) {
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
   ro?.observe(root);
   window.addEventListener('orientationchange', onResize);
-  const onVis = () => current?.onVisible?.(document.visibilityState === 'visible');
+  const onVis = () => { const v = document.visibilityState === 'visible'; ambient.pause(!v); current?.onVisible?.(v); };
   document.addEventListener('visibilitychange', onVis);
 
   // the test hook: read-mostly, never solves anything
@@ -231,6 +235,7 @@ export function createApp(root, api) {
       window.removeEventListener('orientationchange', onResize);
       document.removeEventListener('visibilitychange', onVis);
       current?.destroy?.();
+      ambient.set(null);
       voice.destroy();
       store.destroy();
       delete window.__sparkleTest;

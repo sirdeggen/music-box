@@ -189,7 +189,7 @@ export function mountBench(ctx, params) {
     for (const [tag, tags] of lamps) {
       const [g, label] = TAGS[tag];
       const rules = tags.map((t) => P.rules.find((r) => r.tag === t));
-      const e = lampEl({ tag, glyphName: g, label, beads: 0, lit: 0, w: Math.max(100, Math.min(176, 62 + Math.ceil(label.length * 9))) });
+      const e = lampEl({ tag, glyphName: g, label, beads: 0, lit: 0, w: Math.max(100, Math.min(180, 72 + Math.ceil(label.length * 9.4))) });
       lampsRow.append(e);
       lampEls.push({ tag, tags, rules, el: e, label });
     }
@@ -415,6 +415,7 @@ export function mountBench(ctx, params) {
     place(wren, { x: L.wren.x, y: L.wren.y, w: L.wren.w, h: L.wren.h });
     // lamps / tools
     place(lampsRow, L.lamps);
+    lampsRow.style.justifyContent = !freeMode && META[P.id].ui.includes('follower') ? 'flex-start' : 'center';
     lampsRow.classList.toggle('two', L.compact && lampDefs().length > 2);
     buildLamps();
     // plate

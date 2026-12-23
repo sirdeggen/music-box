@@ -21,12 +21,16 @@ function blend(img, x, y, r, g, b, a) {
   img.data[i + 3] = out * 255;
 }
 
-const PAPER = [245, 239, 228, 255];
-const BIRCH = [230, 213, 184, 255];
-const OAK = [201, 167, 124, 255];
-const WALNUT = [94, 70, 50, 255];
-const SAGE = [157, 176, 143, 255];
-const OCHRE = [212, 168, 87, 255];
+const MOON = [251, 250, 255, 255];
+const PEARL = [244, 241, 248, 255];
+const FROST = [220, 230, 247, 255];
+const PERI = [142, 156, 230, 255];
+const DUSK = [75, 70, 130, 255];
+const MIDNIGHT = [21, 21, 58, 255];
+const ROSE = [227, 165, 155, 255];
+const ROSE_D = [184, 112, 106, 255];
+
+const mixc = (c1, c2, t) => [0, 1, 2, 3].map((i) => c1[i] + (c2[i] - c1[i]) * t);
 
 function fillSolid(img, color) {
   const [r, g, b, a] = color;
@@ -115,35 +119,61 @@ function fillPoly(img, pts, color) {
   }
 }
 
-function drawScene(img, pad) {
+/** A vertical gradient built from 24 stacked fills (docs 6.9). */
+function fillVertical(img, top, bottom) {
+  const bands = 24;
+  const h = Math.ceil(img.h / bands);
+  for (let k = 0; k < bands; k += 1) {
+    const c = mixc(top, bottom, k / (bands - 1));
+    for (let y = k * h; y < Math.min(img.h, (k + 1) * h); y += 1) for (let x = 0; x < img.w; x += 1) blend(img, x, y, c[0], c[1], c[2], 255);
+  }
+}
+
+/**
+ * A porcelain snow globe on a rose-gold base, under a midnight sky: the same picture as the favicon and the hub tile.
+ * `radius` is the globe's share of the icon (36 percent, 30 percent for the maskable one so the circular crop keeps it).
+ */
+function drawScene(img, pad, radius) {
   const s = img.w;
   const u = (n) => pad + (n / 100) * (s - pad * 2);
   const span = s - pad * 2;
-  fillCircle(img, u(68), u(28), span * 0.1, OCHRE);
-  fillEllipse(img, u(50), u(74), span * 0.4, span * 0.14, SAGE);
-  fillPoly(img, [
-    [u(30), u(58)],
-    [u(70), u(58)],
-    [u(70), u(82)],
-    [u(30), u(82)],
-  ], PAPER);
-  fillPoly(img, [
-    [u(24), u(60)],
-    [u(50), u(36)],
-    [u(76), u(60)],
-  ], OAK);
-  fillPoly(img, [
-    [u(45), u(68)],
-    [u(55), u(68)],
-    [u(55), u(82)],
-    [u(45), u(82)],
-  ], WALNUT);
+  const cx = u(50);
+  const cy = u(44);
+  const r = span * radius;
+  // the base first, then the glass
+  fillEllipse(img, cx, u(82), span * 0.23, span * 0.07, ROSE_D);
+  fillEllipse(img, cx, u(80), span * 0.23, span * 0.065, ROSE);
+  for (const dx of [-0.17, 0, 0.17]) fillPoly(img, [[cx + span * dx - span * 0.02, u(87)], [cx + span * dx + span * 0.02, u(87)], [cx + span * dx + span * 0.012, u(91)], [cx + span * dx - span * 0.012, u(91)]], ROSE);
+  fillCircle(img, cx, cy, r + span * 0.012, FROST);
+  // the interior: periwinkle at the top to frost below, drawn in bands inside the circle
+  for (let k = 0; k < 18; k += 1) {
+    const c = mixc(PERI, FROST, k / 17);
+    const y0 = cy - r + (k / 18) * r * 2;
+    for (let y = Math.floor(y0); y < Math.floor(y0 + (r * 2) / 18) + 1; y += 1) {
+      const dy = y + 0.5 - cy;
+      if (Math.abs(dy) >= r) continue;
+      const half = Math.sqrt(r * r - dy * dy);
+      for (let x = Math.floor(cx - half); x <= Math.ceil(cx + half); x += 1) {
+        const cov = Math.max(0, Math.min(1, half - Math.abs(x + 0.5 - cx) + 0.5));
+        if (cov > 0) blend(img, x, y, c[0], c[1], c[2], 255 * cov);
+      }
+    }
+  }
+  fillCircle(img, cx + r * 0.38, cy - r * 0.42, r * 0.2, MOON);
+  fillCircle(img, cx + r * 0.46, cy - r * 0.48, r * 0.17, mixc(PERI, FROST, 0.15));
+  fillEllipse(img, cx, cy + r * 0.66, r * 0.62, r * 0.28, PEARL);
+  fillPoly(img, [[cx - r * 0.5, cy + r * 0.5], [cx - r * 0.34, cy + r * 0.02], [cx - r * 0.18, cy + r * 0.5]], DUSK);
+  fillPoly(img, [[cx - r * 0.36, cy + r * 0.5], [cx - r * 0.2, cy + r * 0.12], [cx - r * 0.04, cy + r * 0.5]], DUSK);
+  // a glass highlight arc
+  for (let a = Math.PI * 1.05; a < Math.PI * 1.45; a += 0.02) fillCircle(img, cx + Math.cos(a) * r * 0.82, cy + Math.sin(a) * r * 0.82, Math.max(1, span * 0.007), [255, 255, 255, 190]);
+  // five flakes
+  for (const [fx, fy] of [[14, 14], [86, 22], [10, 62], [90, 70], [78, 8]]) fillCircle(img, u(fx), u(fy), Math.max(1.2, span * 0.012), MOON);
 }
 
 function render(size, maskable) {
   const img = create(size, size);
-  fillSolid(img, BIRCH);
-  drawScene(img, maskable ? size * 0.18 : size * 0.08);
+  fillVertical(img, DUSK, MIDNIGHT);
+  drawScene(img, maskable ? size * 0.1 : size * 0.04, maskable ? 0.3 : 0.36);
   return img;
 }
 
