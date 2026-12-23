@@ -26,9 +26,15 @@ export function test(rule, s) {
   const N = s.pins.length;
   switch (rule.k) {
     case 'fill': {
-      let have = 0;
-      for (let i = 0; i < N; i += 1) if ((s.pins[i] ?? null) === (rule.target[i] ?? null)) have += 1;
-      return { ok: have === N, have, need: N };
+      // Beads count only the pins the target asks for: an empty column is not progress, and a pin where
+      // the tune rests takes one away. (`ok` still needs every column to match.)
+      let right = 0; let need = 0; let extra = 0; let same = 0;
+      for (let i = 0; i < N; i += 1) {
+        const want = rule.target[i] ?? null; const got = s.pins[i] ?? null;
+        if (want !== null) { need += 1; if (got === want) right += 1; } else if (got !== null) extra += 1;
+        if (got === want) same += 1;
+      }
+      return { ok: same === N, have: Math.max(0, right - extra), need };
     }
     case 'gear': return { ok: s.gear === rule.is, have: s.gear === rule.is ? 1 : 0, need: 1 };
     case 'comb': return { ok: s.comb === rule.is, have: s.comb === rule.is ? 1 : 0, need: 1 };

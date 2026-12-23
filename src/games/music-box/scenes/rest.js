@@ -354,6 +354,9 @@ export function mount(ctx, params) {
         // the newest box drops in from above
         const last = cab.querySelector('.shelf.story .bx:last-child');
         if (last && !params.quiet) last.classList.add('dropin');
+      } else {
+        // a visit always opens with a line, so the ribbon is never an empty bar
+        setTimeout(() => ribbon.say(params.say || 'sys.boxes'), 350);
       }
     },
     destroy() { un(); stage.destroy(); root.remove(); },

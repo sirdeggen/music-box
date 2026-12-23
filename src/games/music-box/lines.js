@@ -147,6 +147,8 @@ export const LINES = {
   "sys.taut": { who: "narrator", text: "A taut thread means two notes sit snug." },
   "sys.mend": { who: "narrator", text: "Mending is part of listening." },
   "sys.newGameAsk": { who: "narrator", text: "Start the story again? Your own boxes will stay." },
+  "sys.both": { who: "narrator", text: "Play it on both combs. Flip the comb, and play again." },
+  "sys.boxes": { who: "narrator", text: "These are your boxes. Tap one to hear it." },
   "sys.keep": { who: "narrator", text: "Your box is on the shelf." },
   "sys.shelfFull": { who: "narrator", text: "The shelf is full. Pick a box to replace." },
   "sys.freeplay": { who: "narrator", text: "This is the bench. Press pins and turn the crank." },

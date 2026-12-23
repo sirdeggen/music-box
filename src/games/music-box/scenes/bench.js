@@ -24,6 +24,7 @@ import { columnsOf } from '../tunes.js';
 import { openKeep, openShelfFull, openTunes } from './freeTools.js';
 import { createMiniCylinder } from '../machine.js';
 import { indexOfPuzzle } from '../story.js';
+import { crankPass, seatGuard } from '../taps.js';
 
 const GEAR_OF = { 18: 'slow', 12: 'walk', 8: 'quick' };
 const GEAR_WORD = { slow: 'Slow', walk: 'Walk', quick: 'Quick' };
@@ -84,6 +85,7 @@ export function mountBench(ctx, params) {
   const fs = freeMode ? save.free : null;
   let undo = [];
   let solvedNow = false;
+  const cranked = crankPass();
   let placed = [];
   let handMode = false;
   let hintRung = 0;
@@ -148,9 +150,14 @@ export function mountBench(ctx, params) {
         ctx.audio?.unlockFromGesture?.();
         e.preventDefault();
         b.classList.add('down');
+        try { b.setPointerCapture(e.pointerId); } catch { /* a synthetic pointer cannot be captured */ }
         board.dragFromDish(e);
       });
-      ['pointerup', 'pointercancel'].forEach((t) => window.addEventListener(t, () => b.classList.remove('down')));
+      // the press ends on the button itself (captured), so nothing is left on window when the scene goes
+      const release = () => b.classList.remove('down');
+      b.addEventListener('pointerup', release);
+      b.addEventListener('pointercancel', release);
+      b.addEventListener('lostpointercapture', release);
     } else if (key === 'undo') b = sq(ctx, { name: 'undo', label: 'Undo', test: 'undo', size: s, onPress: () => doUndo() });
     else if (key === 'help') b = sq(ctx, { name: 'help', label: 'Help', test: 'help', size: s, onPress: () => help() });
     else if (key === 'hum') b = sq(ctx, { name: 'hum', label: 'Hum', test: 'hum', size: s, onPress: () => hum() });
@@ -220,8 +227,7 @@ export function mountBench(ctx, params) {
       const r = results[0];
       const rule = l.rules[0];
       if (rule.k === 'fill') {
-        const total = rule.target.length;
-        beads = total;
+        beads = r.need;
         const some = st.pins.some((v) => v !== null);
         lit = some ? r.have : 0;
       } else if (r.need > 1) { beads = Math.min(6, r.need); lit = Math.round((Math.min(r.have, r.need) / r.need) * beads); }
@@ -327,8 +333,8 @@ export function mountBench(ctx, params) {
           s.free.figurine = figurine;
         });
         cue(ctx.audio, 'boxIn');
-        ribbon.say('sys.keep');
-        setTimeout(() => ctx.go('cabinet', { mode: 'visit', place: 'attic', quiet: true }, { push: true }), 900);
+        // the cabinet says the line itself (leaving this scene would cut it off)
+        setTimeout(() => ctx.go('cabinet', { mode: 'visit', place: 'attic', quiet: true, say: 'sys.keep' }, { push: true }), 350);
       };
       if (save.boxes.length >= 8) {
         ribbon.say('sys.shelfFull');
@@ -605,7 +611,7 @@ export function mountBench(ctx, params) {
     dish: () => ctl.dish,
     actions: {
       seat: (col, row, o) => seatPin(col, row, o),
-      lift: (col, row) => liftPin(col, row),
+      lift: (col, row, o) => liftPin(col, row, o),
       move: (c1, r1, c2, r2) => movePin(c1, r1, c2, r2),
       tapInked: (col, row) => { playNotes(ctx.audio, [row], { comb: comb() }); board.pluck([row], { col }); if (!said.has('sys.inked')) { said.add('sys.inked'); ribbon.say('sys.inked'); } },
       dishTap: () => { handMode = !handMode; refreshControls(); },
@@ -622,6 +628,7 @@ export function mountBench(ctx, params) {
   };
   function changed({ fresh = [] } = {}) {
     player.touch();
+    cranked.clear();
     if (!freeMode) { st.heard = false; saveWork(); }
     else ctx.store.update(() => {});
     board.render({ fresh });
@@ -633,6 +640,10 @@ export function mountBench(ctx, params) {
     hintRung = 0;
     board.setGhost(null);
   }
+  // A tap that lands again on a pin seated a moment ago is the second half of a double tap, not a wish to lift it.
+  const seats = seatGuard();
+  const justSeated = (col, row) => seats.recent(col, row);
+  const markSeated = (col, row) => seats.mark(col, row);
   function seatPin(col, row) {
     if (col < 0 || col >= nCols()) return;
     if (!freeMode && lockedSet(P).has(col)) return;
@@ -649,6 +660,7 @@ export function mountBench(ctx, params) {
       placed = placed.filter((c) => c !== col);
       placed.push(col);
     }
+    markSeated(col, row);
     cue(ctx.audio, 'pinSeat');
     playNotes(ctx.audio, [row], { comb: comb(), delay: 0.02 });
     board.pluck([row], { col });
@@ -656,8 +668,9 @@ export function mountBench(ctx, params) {
     changed({ fresh: [{ col, row }] });
     handMode = handMode && true;
   }
-  function liftPin(col, row) {
+  function liftPin(col, row, o = {}) {
     if (!freeMode && lockedSet(P).has(col)) return;
+    if (o.quiet === undefined && justSeated(col, row)) return;
     pushUndo();
     if (freeMode) fs.pins[col] = fs.pins[col].filter((r) => r !== row);
     else { st.pins[col] = null; placed = placed.filter((c) => c !== col); }
@@ -677,6 +690,7 @@ export function mountBench(ctx, params) {
       placed = placed.filter((c) => c !== c1 && c !== c2);
       placed.push(c2);
     }
+    markSeated(c2, r2);
     cue(ctx.audio, 'pinSeat');
     playNotes(ctx.audio, [r2], { comb: comb(), delay: 0.02 });
     changed({ fresh: [{ col: c2, row: r2 }] });
@@ -780,6 +794,15 @@ export function mountBench(ctx, params) {
     setPoseA('cranking');
     refreshControls();
   }
+  /**
+   * A full pass by crank is a pass: every column crossed forward, with no edit between, counts as hearing it,
+   * exactly as Play does (a child who winds the whole tune by hand has heard the whole tune).
+   */
+  function noteCranked(crossed) {
+    if (solvedNow || !crossed.length) return;
+    const lap = P.n * ((P.rules.some((r) => r.k === 'round') && follow()) ? 2 : 1);
+    if (cranked.note(crossed, lap) && !st.heard) lapDone(false);
+  }
   function lapDone(dirty) {
     if (freeMode) return;
     st.played[st.comb] = true;
@@ -851,7 +874,8 @@ export function mountBench(ctx, params) {
   function moveCrank(next) {
     const prev = crankPos;
     crankPos = next;
-    player.crank(prev, next);
+    const crossed = player.crank(prev, next);
+    if (!freeMode && P && !player.playing && next > prev) noteCranked(crossed);
     board.setBars(crankPos, follow() ? Array.from({ length: voices() - 1 }, (_, i) => crankPos - (i + 1) * follow()).map((p) => (p >= 0 ? p : null)) : []);
     turn(crankPos);
     lastPos = crankPos;
@@ -950,12 +974,15 @@ export function mountBench(ctx, params) {
     hintRung = Math.min(3, hintRung + 1);
     const rung = hintRung;
     const hints = META[P.id].hints;
-    const say = () => ribbon.say(null, { text: hints[Math.min(2, rung - 1)], who: 'narrator' });
+    const sol = suggest(P, { ...st, order: st.order }, { placed });
+    const steps = stepsTo(P, st, sol);
+    // The second line says what the screen will show: a ghost pin only when the next step is a pin.
+    const byStep = { gear: 'Tap the glowing gear.', comb: 'Tap the glowing comb.', follow: 'Tap the glowing notch.', lift: 'Lift the glowing pin. It does not belong.', tile: 'Tap the ghost tile to place it.' };
+    const text = rung === 2 && /ghost pin/.test(hints[1]) && steps[0] && steps[0].type !== 'pin' ? byStep[steps[0].type] || hints[1] : hints[Math.min(2, rung - 1)];
+    const say = () => ribbon.say(null, { text, who: 'narrator' });
     if (first) setTimeout(say, 1800); else say();
     setPoseA('thinking');
     setTimeout(() => setPoseA('idle'), 2400);
-    const sol = suggest(P, { ...st, order: st.order }, { placed });
-    const steps = stepsTo(P, st, sol);
     if (rung === 1) lookHere(steps);
     else if (rung === 2) partial(steps);
     else showMe(steps, sol);
@@ -1010,7 +1037,15 @@ export function mountBench(ctx, params) {
     const next = () => {
       const s = steps[i];
       i += 1;
-      if (!s) { wrenState('glad', 900); setPoseA('pointing'); ribbon.say(null, { text: LINES['sys.play.first'].text, who: 'narrator' }); return; }
+      if (!s) {
+        wrenState('glad', 900);
+        setPoseA('pointing');
+        // a puzzle that asks for a pass on both combs needs one more word: the show-me only set the comb it ends on
+        const both = P.rules.some((r) => r.k === 'heardBoth') && !(st.played.sun && st.played.moon);
+        ribbon.say(null, { text: LINES[both ? 'sys.both' : 'sys.play.first'].text, who: 'narrator' });
+        if (both && ctl.comb) { ctl.comb.classList.add('look'); setTimeout(() => ctl.comb.classList.remove('look'), 3400); }
+        return;
+      }
       if (s.type === 'pin') { board.ensureVisible(s.col); seatPin(s.col, s.row); } else if (s.type === 'lift') liftPin(s.col, s.row);
       else if (s.type === 'comb') { if (st.comb !== s.to) toggleComb(); } else if (s.type === 'gear') setGear(s.to);
       else if (s.type === 'follow') setFollow(s.to);

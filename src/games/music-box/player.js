@@ -120,7 +120,7 @@ export function createPlayer(ctx, cfg) {
         });
         cfg.onColumn?.({ col: c.col, k: c.k, rows, voice: 0 });
       });
-      return crossed.length;
+      return crossed;
     },
     /** Hum: the target phrase on the bells, one column after another; the comb does not move. */
     hum(target, { msPerStep = 430, onColumn } = {}) {
