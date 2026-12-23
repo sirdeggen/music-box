@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BTN, CELL, IPAD_VIEWS, benchLayout, cellFromLocal, titleLayout } from '../src/games/music-box/layout.js';
+import { BTN, CELL, MIN_TAP, IPAD_VIEWS, benchLayout, cellFromLocal, titleLayout } from '../src/games/music-box/layout.js';
 import { LINES } from '../src/games/music-box/lines.js';
 
 const inside = (r, w, h, i) => r.x >= (i.left || 0) - 0.5 && r.y >= (i.top || 0) - 0.5 && r.x + r.w <= w - (i.right || 0) + 0.5 && r.y + r.h <= h - (i.bottom || 0) + 0.5;
@@ -85,3 +85,37 @@ for (const [w, h] of TITLE_SHAPES) for (const hasStory of [false, true]) for (co
     assert.ok(need <= inner + 12 + 0.5, `the buttons (${need}) fit the slab (${inner})`);
   });
 }
+
+// ---- the chapter card's lettering on every window shape ----
+import { cardMetrics } from '../src/games/music-box/layout.js';
+import { CARDS } from '../src/games/music-box/lines.js';
+const CARD_SHAPES = [[1024, 768], [768, 1024], [1180, 820], [1366, 1024], [1440, 900], [1920, 1080], [2560, 1080], [600, 1400], [390, 844], [844, 390], [667, 375]];
+for (const [w, h] of CARD_SHAPES) {
+  test(`card ${w}x${h}: the words end above Next and the figures, for every chapter`, () => {
+    const ins = { top: 0, right: 0, bottom: 0, left: 0 };
+    const phone = w < 600;
+    for (const [ch, c] of Object.entries(CARDS)) {
+      const M = cardMetrics(w, h, ins, c.name, c.place);
+      assert.ok(M.tsize >= 40, `chapter ${ch}: the title is big enough to read`);
+      // the words end before the lowest third of a landscape window (Next stands at the bottom right, Audrey below the words)
+      const limit = phone ? h * 0.46 : w > h ? (h < 500 ? h * 0.62 : h * 0.6) : h * 0.5;
+      assert.ok(M.bottom <= limit, `chapter ${ch} "${c.name}": the words end at ${Math.round(M.bottom)} of a limit of ${Math.round(limit)}`);
+    }
+  });
+}
+
+// ---- phones: every tag has a row of its own above the buttons (five tags in puzzle 5.3 used to land on the toolbar) ----
+test('390x844: tags wrap to the rows they have and never reach the buttons or cover Home, Hear and Back, for one to five tags', () => {
+  for (const ins of [{ top: 0, right: 0, bottom: 0, left: 0 }, { top: 47, right: 0, bottom: 34, left: 0 }]) for (let lamps = 1; lamps <= 5; lamps += 1) {
+    const L = benchLayout(390, 844, ins, { n: 8, controls: ['dish', 'undo', 'help', 'hum', 'comb', 'gear-18'], lamps });
+    const per = lamps > 2 ? 3 : 2;
+    const rows = Math.ceil(lamps / per);
+    const rowH = lamps > 2 ? 48 : MIN_TAP;
+    assert.ok(L.lamps.h >= rows * rowH + (rows - 1) * 6 - 0.5, `${lamps} tags: room for ${rows} rows`);
+    const lowest = Math.min(...[...L.controls, L.playInRow].filter(Boolean).map((c) => c.y));
+    assert.ok(L.lamps.y + L.lamps.h <= lowest + 0.5, `${lamps} tags end above the first button`);
+    assert.ok(L.lamps.y + L.lamps.h <= L.plate.y, 'and above the plate');
+    assert.ok(L.ribbon.y + L.ribbon.h <= L.lamps.y + 0.5, 'the ribbon is above the tags');
+    assert.ok(L.ribbon.y >= ins.top + 12 + 72, `the ribbon (${L.ribbon.y}) is below Home, Hear and Back`);
+  }
+});

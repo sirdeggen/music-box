@@ -488,6 +488,7 @@ export function mountBench(ctx, params) {
     place(lampsRow, L.lamps);
     lampsRow.style.justifyContent = !freeMode && META[P.id].ui.includes('follower') ? 'flex-start' : 'center';
     lampsRow.classList.toggle('two', L.compact && (freeMode || lampDefs().length > 2));
+    lampsRow.classList.toggle('tight', !!L.tight);
     buildLamps();
     // plate
     board.el.remove();

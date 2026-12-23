@@ -47,7 +47,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   const lampCount = spec.lamps ?? 1;
   const landscape = width > height;
   const compact = width < 600;
-  const cell = compact ? 52 : landscape ? cellFor(width - LEFT_COL) : CELL;
+  const cell = compact ? spec.cell || 52 : landscape ? cellFor(width - LEFT_COL) : CELL;
   const plateH = ROWS * cell + FRAME * 2;
   const L = { landscape, compact, cell, n };
   L.home = box(i.left + 8, i.top + 12, BTN_SMALL, BTN_SMALL);
@@ -141,10 +141,13 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
     items.forEach((key, k) => { const c = { key, x: i.left + 8 + (k % perRow) * (sz + 6), y: yCursor - rowsH + Math.floor(k / perRow) * (sz + 6), s: sz }; if (key === 'play') L.playInRow = c; else L.controls.push(c); });
     yCursor -= rowsH + 4;
   }
-  const lampsH = spec.free ? BTN_SMALL : MIN_TAP;
-  const lampRows = compact && (lampCount > 2 || spec.free) ? 2 : 1;
+  const lampsHFull = spec.free ? BTN_SMALL : MIN_TAP;
+  // on a phone one or two tags are 64 px high; three or more (up to five in puzzle 5.3) are drawn tight: three to a row, 48 px high (they only show a state)
+  const tight = compact && !spec.free && lampCount > 2;
+  const lampRows = compact ? Math.max(spec.free ? 2 : 1, Math.ceil(lampCount / (tight ? 3 : 2))) : 1;
+  const lampsH = tight ? 48 : lampsHFull;
   L.lamps = box(i.left + 12, yCursor - 8 - lampsH * lampRows - (lampRows - 1) * 6, width - i.left - i.right - 24, lampsH * lampRows + (lampRows - 1) * 6);
-  const ribbonH = compact ? 96 : 72;
+  const ribbonH = compact ? (tight ? 84 : 96) : 72;
   L.ribbon = box(i.left + 12, L.lamps.y - 4 - ribbonH, width - i.left - i.right - 24, ribbonH);
   const bandTop = i.top;
   const bandH = Math.max(120, L.ribbon.y - 4 - bandTop);
@@ -167,6 +170,9 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   const crankX = L.friend ? (L.friend.x + L.friend.w + (L.globe.cx - globeD / 2)) / 2 : L.audrey.x + aW + 70;
   L.crank = compact ? { cx: -200, cy: -200, r: 40, hidden: true } : { cx: Math.min(crankX, L.globe.cx - globeD / 2 - 54), cy: L.ribbon.y - 4 - 52, r: 46 };
   L.play = L.playInRow || { key: 'play', x: width - i.right - 12 - BTN, y: Math.min(L.ribbon.y - 8 - BTN, L.globe.cy + globeD / 2 + 8), s: BTN };
+  // a phone with many tags and buttons squeezes the plate (cells down to 36 px) rather than lose the ribbon over the top edge
+  if (compact && L.ribbon.y < i.top + 84 && cell > 36) return benchLayout(width, height, insets, { ...spec, cell: cell - 4 });
+  L.tight = tight;
   L.W = cols;
   L.tools = box(L.lamps.x, L.lamps.y, L.lamps.w, L.lamps.h);
   L.wren = compact ? box(L.audrey.x - 66, L.ribbon.y - 56, 68, 62) : box(L.globe.cx - globeD * 0.62, L.globe.cy - globeD / 2 + globeD * 0.07 - 54, 68, 62);
@@ -238,6 +244,26 @@ export function titleLayout(width, height, insets = {}) {
   }
   L.scale = landscape ? Math.min(width / 1024, height / 768) : Math.min(width / 768, height / 1024);
   return L;
+}
+
+/**
+ * The chapter card's lettering: the size of the title, where the plaque starts and how much room the words take, so that the
+ * title, the place line and Next never share a place on a short window (a phone on its side used to letter 124 px words over Next).
+ * `lines` is the title's line count at that size, estimated from its length (Great Vibes is about 0.36 em a letter).
+ */
+export function cardMetrics(width, height, insets = {}, title = 'The Workshop Wakes', place = '') {
+  const i = ins(insets);
+  const phone = width < 600;
+  const land = width > height;
+  const short = land && height < 500;
+  const pw = Math.min(land ? 820 : 700, width - 24);
+  const tsize = phone ? Math.round(width * 0.2) : short ? Math.max(48, Math.round(height * 0.15)) : land ? 124 : 112;
+  const top = i.top + (phone ? 96 : short ? 20 : land ? 56 : 120);
+  const lines = Math.max(1, Math.ceil((title.length * tsize * 0.36) / pw));
+  const psize = short ? 20 : 26;
+  const pLines = Math.max(1, Math.ceil((place.length * psize * 0.5) / Math.min(640, pw)));
+  const textH = 28 + lines * tsize * 1.05 + pLines * (psize + 6);
+  return { pw, tsize, top, lines, psize, textH, bottom: top + textH };
 }
 
 /**

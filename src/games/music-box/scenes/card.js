@@ -6,6 +6,7 @@ import { cue } from '../sound.js';
 import { el, pill, place, sq } from '../ui.js';
 import { createStage, figureBox } from './stage.js';
 import { personSvg } from '../art/people.js';
+import { cardMetrics } from '../layout.js';
 
 /** Who is about to knock on the door in each chapter (drawn beside Audrey on its card). */
 const ARRIVES = { 2: 'mia', 3: 'olivia', 4: 'bella', 5: null };
@@ -36,9 +37,10 @@ export function mount(ctx, params) {
     stage.draw(w, h, { focus: { x: w * 0.5, y: h * 0.32, r: Math.min(w, h) * 0.24 }, floor: 0.88 });
     const land = w > h;
     const phone = w < 600;
-    const pw = Math.min(land ? 820 : 700, w - 24);
-    const top = insets.top + (phone ? 96 : land ? 56 : 120);
-    plaque.style.cssText = `left:${(w - pw) / 2}px;top:${top}px;width:${pw}px;--tsize:${phone ? Math.round(w * 0.2) : land ? 124 : 112}px`;
+    const M = cardMetrics(w, h, insets, c.name, c.place);
+    const pw = M.pw;
+    const top = M.top;
+    plaque.style.cssText = `left:${(w - pw) / 2}px;top:${top}px;width:${pw}px;--tsize:${M.tsize}px;--psize:${M.psize}px`;
     const bottom = h - insets.bottom - 12;
     const bh = phone ? 72 : 84;
     place(nextBtn, { x: phone ? (w - 200) / 2 : w - insets.right - 28 - 200, y: bottom - bh - (phone ? 4 : 8), w: 200 });

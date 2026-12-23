@@ -95,6 +95,9 @@
 .lamprow > * { pointer-events: auto; }
 .lamprow.two { flex-wrap: wrap; }
 .lamp { position: relative; height: 64px; flex: none; border-radius: 32px; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 6px; }
+.lamprow.tight .lamp { height: 48px; padding: 0 8px 0 4px; gap: 4px; }
+.lamprow.tight .lamp .bead { width: 28px; height: 28px; }
+.lamprow.tight .lamp .lw { font-size: 15px; line-height: 15px; }
 .lamp .bead { position: relative; flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--pewter);
   background: radial-gradient(circle at 40% 35%, #fff, rgba(233, 234, 246, .85) 70%); border: 2px solid rgba(92, 99, 133, .4); transition: background .4s, box-shadow .4s, border-color .4s; }
 .lamp .lt { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; }
@@ -318,13 +321,13 @@
 .ribbon.slim { padding: 8px 16px; }
 .ribbon.slim .rtext { font-size: 24px; line-height: 28px; }
 .ribbon.slim .who { margin-bottom: 0; }
-.plaque { position: absolute; display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 3; animation: sceneIn .9s ease both; }
+.plaque { pointer-events: none; position: absolute; display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 3; animation: sceneIn .9s ease both; }
 .plaque::before { content: ''; position: absolute; left: -6%; right: -6%; top: -14%; bottom: -14%; z-index: -1; background: radial-gradient(ellipse at 50% 50%, rgba(14, 14, 43, .62), rgba(14, 14, 43, .32) 55%, rgba(14, 14, 43, 0) 72%); pointer-events: none; }
 .plaque .cn { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 24px; letter-spacing: .22em; text-transform: uppercase; color: #F7D3C9; text-shadow: 0 2px 8px rgba(14, 14, 43, .8); }
 .plaque .cn i { display: block; width: 60px; height: 2px; background: linear-gradient(90deg, rgba(247, 211, 201, 0), #F7D3C9); }
 .plaque .cn i:last-child { transform: scaleX(-1); }
 .plaque h2 { margin: 0; font-family: "Great Vibes", cursive; font-weight: 400; font-size: var(--tsize, 112px); line-height: 1.05; letter-spacing: 0; color: rgba(251, 250, 255, .95); -webkit-text-stroke: 1px #fff; text-shadow: 0 0 8px rgba(220, 230, 247, .9), 0 0 26px rgba(191, 216, 242, .6), 0 4px 12px rgba(14, 14, 43, .6); padding: 0 .1em .1em; }
-.plaque p { margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; color: #F4F1F8; max-width: 640px; text-shadow: 0 2px 10px rgba(14, 14, 43, .95), 0 0 3px rgba(14, 14, 43, .8); }
+.plaque p { margin: 0; font-size: var(--psize, 26px); line-height: calc(var(--psize, 26px) + 6px); font-weight: 600; color: #F4F1F8; max-width: 640px; text-shadow: 0 2px 10px rgba(14, 14, 43, .95), 0 0 3px rgba(14, 14, 43, .8); }
 .cardscene .pill.late { animation: sceneIn .5s ease both; }
 
 /* the gift table */
