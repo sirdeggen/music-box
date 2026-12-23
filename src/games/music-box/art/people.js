@@ -118,7 +118,7 @@ export function personSvg(who, opts = {}) {
   const face = faceOf(pose, opts);
   const hairC = cast.hair;
   const waist = opts.crop === 'waist';
-  const vb = waist ? '30 0 140 232' : '0 0 200 340';
+  const vb = waist ? '4 -14 192 214' : '0 0 200 340';
   const eyeOpen = (cx) => `<g class="eye"><ellipse cx="${cx}" cy="76" rx="7" ry="9.2" fill="#fff"/><ellipse cx="${cx}" cy="77" rx="5.6" ry="7.8" fill="${look.eye}"/><ellipse cx="${cx}" cy="78" rx="3" ry="4.4" fill="#15153A"/><circle cx="${cx - 2.2}" cy="73" r="2.1" fill="#fff"/><circle cx="${cx + 2.2}" cy="80" r="1.1" fill="#fff" opacity=".9"/><path d="M${cx - 7.5} 70 Q${cx} 65 ${cx + 7.5} 70" fill="none" stroke="${C.indigo}" stroke-width="1.6" stroke-linecap="round"/></g>`;
   const eyeLook = (cx) => `<g class="eye"><ellipse cx="${cx}" cy="76" rx="7" ry="9.2" fill="#fff"/><ellipse cx="${cx + 2}" cy="73" rx="5.4" ry="7.4" fill="${look.eye}"/><ellipse cx="${cx + 2.4}" cy="72.4" rx="2.9" ry="4.2" fill="#15153A"/><circle cx="${cx}" cy="69.4" r="2" fill="#fff"/><path d="M${cx - 7.5} 70 Q${cx} 65 ${cx + 7.5} 70" fill="none" stroke="${C.indigo}" stroke-width="1.6" stroke-linecap="round"/></g>`;
   const eyeDown = (cx) => `<g class="eye"><ellipse cx="${cx}" cy="78" rx="7" ry="7.5" fill="#fff"/><ellipse cx="${cx}" cy="80" rx="5.4" ry="5.8" fill="${look.eye}"/><ellipse cx="${cx}" cy="81" rx="3" ry="3.4" fill="#15153A"/><circle cx="${cx - 1.8}" cy="78.5" r="1.6" fill="#fff"/><path d="M${cx - 7.5} 73 Q${cx} 69 ${cx + 7.5} 73" fill="none" stroke="${C.indigo}" stroke-width="2" stroke-linecap="round"/></g>`;
@@ -132,7 +132,7 @@ export function personSvg(who, opts = {}) {
   const sheet = prop === 'sheet' ? `<g class="prop-sheet"><rect x="124" y="176" width="34" height="42" rx="2" fill="${C.pearl}" stroke="${C.steel}" transform="rotate(8 140 196)"/><path d="M130 188 H152 M130 196 H152 M130 204 H146" stroke="${C.steel}" stroke-width="1.6" transform="rotate(8 140 196)"/></g>` : '';
   const pendant = look.pendant ? `<g><path d="M92 124 Q100 140 108 124" fill="none" stroke="${C.roseD}" stroke-width="1.6"/><circle cx="100" cy="143" r="4" fill="url(#g-rose)"/><path d="M100 147 V156 M100 152 H104" stroke="${C.roseD}" stroke-width="2" stroke-linecap="round"/></g>` : '';
   const buttons = [150, 172, 194].map((y) => `<circle cx="100" cy="${y}" r="3.4" fill="${look.buttons || C.silver}" stroke="${C.pewter}" stroke-opacity=".5" stroke-width=".8"/><circle cx="99" cy="${y - 1}" r="1.2" fill="#fff" opacity=".8"/>`).join('');
-  return `<svg class="fig fig-${who}" data-who="${who}" data-pose="${pose}" data-face="${face}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${CAST[who]?.name || who}" style="${poseVars(pose, opts)}${opts.flip ? ';transform:scaleX(-1)' : ''}">
+  return `<svg class="fig fig-${who}${waist ? ' cropped' : ''}" data-who="${who}" data-pose="${pose}" data-face="${face}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${CAST[who]?.name || who}" style="${poseVars(pose, opts)}${opts.flip ? ';transform:scaleX(-1)' : ''}">
 <ellipse cx="100" cy="326" rx="54" ry="8" fill="${C.midnight}" opacity=".3"/>
 ${opts.noProp ? '' : props}
 ${hairBack(look, who)}

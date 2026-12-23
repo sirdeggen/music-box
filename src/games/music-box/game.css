@@ -444,3 +444,4 @@
 .lamprow.two { flex-wrap: wrap; justify-content: center; }
 .hiddenpage *, .hiddenpage *::before, .hiddenpage *::after { animation-play-state: paused !important; }
 .cabinet .shelf.story { flex-wrap: wrap; }
+.fig.cropped { overflow: hidden; }

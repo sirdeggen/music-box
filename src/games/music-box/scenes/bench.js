@@ -193,8 +193,16 @@ export function mountBench(ctx, params) {
       lampEls.push({ tag, tags, rules, el: e, label });
     }
   }
+  /** A rule that is true of an empty plate (a phrase repeated, steps all small) does not light a lamp until there is something to judge. */
+  function liveTest(r, state) {
+    const res = ruleTest(r, state);
+    const pins = state.pins;
+    const any = (a, b) => pins.slice(a, b).some((v) => v !== null && v !== undefined);
+    if (res.ok && ((r.k === 'repeat' && !any(r.a[0], r.a[1])) || (r.k === 'smooth' && pins.filter((v) => v !== null).length < 2) || (r.k === 'noRepeat' && !any(0, pins.length)))) return { ...res, ok: false };
+    return res;
+  }
   function lampValue(l) {
-    const results = l.rules.map((r) => ruleTest(r, { ...st, played: st.played }));
+    const results = l.rules.map((r) => liveTest(r, { ...st, played: st.played }));
     const ok = results.every((r) => r.ok);
     let beads = 0;
     let lit = 0;
@@ -334,7 +342,7 @@ export function mountBench(ctx, params) {
       const stripes = scarfStripes();
       let count = 0;
       stripes.forEach((tags, i) => {
-        const ok = tags.every((t) => ruleTest(P.rules.find((r) => r.tag === t), st).ok);
+        const ok = tags.every((t) => liveTest(P.rules.find((r) => r.tag === t), st).ok);
         const e = scarfEl.querySelector(`.stripe[data-stripe="${i + 1}"]`);
         if (ok && !e.classList.contains('lit')) newly = true;
         e.classList.toggle('lit', ok);

@@ -89,9 +89,9 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
     const globeD = Math.max(120, Math.min(170, L.audrey.y - (L.ribbon.y + L.ribbon.h) - 8 + 40));
     L.globe = { cx: left + LEFT_COL - globeD / 2 - 8, cy: L.ribbon.y + L.ribbon.h + 10 + globeD / 2, d: globeD };
     L.scene = box(0, 0, width, height);
+    L.wren = box(L.globe.cx - 12, L.globe.cy - L.globe.d / 2 + L.globe.d * 0.07 - 56, 68, 62);
     L.W = cols;
     L.tools = L.lamps;
-    L.wren = box(left + LEFT_COL - 82, L.ribbon.y - 46, 68, 62);
     return finish(L, cell);
   }
   // Portrait and phones: a scene band on top, then ribbon, lamps, plate, and the controls beside or above the plate.
@@ -138,7 +138,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   L.play = L.playInRow || { key: 'play', x: width - i.right - 12 - BTN, y: Math.min(L.ribbon.y - 8 - BTN, L.globe.cy + globeD / 2 + 8), s: BTN };
   L.W = cols;
   L.tools = box(L.lamps.x, L.lamps.y, L.lamps.w, L.lamps.h);
-  L.wren = box(i.left + 8 + 3 * (BTN_SMALL + 4) + 6, i.top + 14, 68, 62);
+  L.wren = box(L.globe.cx - globeD * 0.62, L.globe.cy - globeD / 2 + globeD * 0.07 - 54, 68, 62);
   return finish(L, cell);
 }
 
