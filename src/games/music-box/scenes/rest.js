@@ -34,6 +34,25 @@ export function boxSvg({ figurine, warmth = 1, cols = [], n = 8, w = 110 }) {
 const cradleSvg = (w) => `<svg viewBox="0 0 110 150" width="${w}" height="${(w * 150) / 110}" aria-hidden="true"><ellipse cx="55" cy="126" rx="44" ry="12" fill="${C.midnight}" opacity=".22"/><ellipse cx="55" cy="124" rx="40" ry="9" fill="${C.mist}" opacity=".6" stroke="${C.silver}" stroke-opacity=".7"/></svg>`;
 
 /** The cabinet: every box she has made, Orlo's drawer, and (at the end of a chapter) three equal buttons. */
+/**
+ * What makes the cabinet a piece of furniture and not a pale panel: fluted back boards, a cornice with a rose-gold gallery
+ * and a finial, a glass lip under the shelves, bun feet and a shadow on the floor. Drawn in the frame's own coordinates;
+ * the cornice rises above the frame and the feet stand below it, so the svg is left overflowing.
+ */
+export function cabinetTrim(cw, cabH) {
+  let s = '';
+  // fluted back boards, very faint
+  for (let x = 30; x < cw - 30; x += 24) s += `<path d="M${x} 26 V${cabH - 26}" stroke="${C.corn}" stroke-opacity=".07" stroke-width="10"/><path d="M${x + 6} 26 V${cabH - 26}" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>`;
+  // the cornice: a curved porcelain crown over the frame, a gallery of rose-gold beads, a finial in the middle
+  s += `<path d="M-8 14 Q${cw / 2} -44 ${cw + 8} 14 V26 H-8Z" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="1.6"/><path d="M-2 22 Q${cw / 2} -18 ${cw + 2} 22" fill="none" stroke="url(#g-rose)" stroke-width="3.4" stroke-linecap="round"/>`;
+  for (let k = 1; k < 9; k += 1) { const t = k / 9; const x = (1 - t) * (1 - t) * -2 + 2 * (1 - t) * t * (cw / 2) + t * t * (cw + 2); const y = (1 - t) * (1 - t) * 22 + 2 * (1 - t) * t * -18 + t * t * 22; s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="url(#g-rose)"/>`; }
+  s += `<circle cx="${cw / 2}" cy="-14" r="9" fill="url(#g-rose)" stroke="${C.roseS}" stroke-opacity=".5"/><path d="M${cw / 2 - 5} -9 H${cw / 2 + 5} L${cw / 2 + 3} 2 H${cw / 2 - 3}Z" fill="url(#g-rose)"/><circle cx="${cw / 2 - 3}" cy="-17" r="2.6" fill="#fff" opacity=".8"/>`;
+  // bun feet and the floor shadow
+  s += `<ellipse cx="${cw / 2}" cy="${cabH + 18}" rx="${cw * 0.46}" ry="9" fill="${C.midnight}" opacity=".28"/>`;
+  for (const fx of [34, cw - 34]) s += `<path d="M${fx - 18} ${cabH - 4} H${fx + 18} L${fx + 13} ${cabH + 14} Q${fx} ${cabH + 22} ${fx - 13} ${cabH + 14}Z" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="1.4"/><rect x="${fx - 18}" y="${cabH - 5}" width="36" height="5" rx="2" fill="url(#g-rose)"/>`;
+  return s;
+}
+
 export function mount(ctx, params) {
   const save = ctx.store.save;
   const story = save.story;
@@ -106,7 +125,7 @@ export function mount(ctx, params) {
     cab.style.cssText = `left:${cx}px;top:${top + 80 + Math.round((cabHMax - cabH) / 2)}px;width:${cw}px;height:${cabH}px`;
     cab.innerHTML = '';
     const frame = el('div', 'cabframe');
-    frame.innerHTML = `<svg class="cabsvg" viewBox="0 0 ${cw} ${cabH}" width="${cw}" height="${cabH}" aria-hidden="true"><defs><linearGradient id="cabin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F0FA"/><stop offset=".55" stop-color="#D5D9F3"/><stop offset="1" stop-color="#B7BEEA"/></linearGradient><linearGradient id="cabglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.lamp}" stop-opacity=".5"/><stop offset=".5" stop-color="${C.lamp}" stop-opacity=".1"/><stop offset="1" stop-color="${C.lav}" stop-opacity=".12"/></linearGradient><radialGradient id="cabwin" cx=".5" cy=".2" r=".6"><stop offset="0" stop-color="${C.frost}" stop-opacity=".5"/><stop offset="1" stop-color="${C.frost}" stop-opacity="0"/></radialGradient></defs><rect x="1" y="1" width="${cw - 2}" height="${cabH - 2}" rx="30" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="1.6"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabin)"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabglow)"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabwin)"/>${crackleSvg(cw, cabH, 11, 0.16)}<path d="M26 22 H${cw - 26}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></svg>`;
+    frame.innerHTML = `<svg class="cabsvg" viewBox="0 0 ${cw} ${cabH}" width="${cw}" height="${cabH}" aria-hidden="true" style="overflow:visible"><defs><linearGradient id="cabin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F0FA"/><stop offset=".55" stop-color="#D5D9F3"/><stop offset="1" stop-color="#B7BEEA"/></linearGradient><linearGradient id="cabglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.lamp}" stop-opacity=".5"/><stop offset=".5" stop-color="${C.lamp}" stop-opacity=".1"/><stop offset="1" stop-color="${C.lav}" stop-opacity=".12"/></linearGradient><radialGradient id="cabwin" cx=".5" cy=".2" r=".6"><stop offset="0" stop-color="${C.frost}" stop-opacity=".5"/><stop offset="1" stop-color="${C.frost}" stop-opacity="0"/></radialGradient></defs><rect x="1" y="1" width="${cw - 2}" height="${cabH - 2}" rx="30" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="1.6"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabin)"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabglow)"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabwin)"/>${cabinetTrim(cw, cabH)}${crackleSvg(cw, cabH, 11, 0.16)}<path d="M26 22 H${cw - 26}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></svg>`;
     cab.append(frame, el('div', 'doorL'), el('div', 'doorR'));
     const shelves = el('div', 'shelves');
     // the workshop shelf: only boxes she has given
