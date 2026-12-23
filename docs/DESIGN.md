@@ -1788,3 +1788,23 @@ Written while building and playing it. Each item is a place where the spec could
 32. **Frosted glass.** The ribbon, the slab and the panels use a real backdrop blur; the lamps (several, small, over falling snow) use the same frosted gradient without a live blur, so the snow canvas does not make five blurs recompute each frame.
 
 What was left as designed: every puzzle, rule, lamp, hint, line and solution count (tests prove it); the save schema and its migration; the palette; the sound recipes.
+
+## Review round 1: what changed after the two critics
+
+- **The plate is the machine.** A dark enamel bed tinted for each chapter (moon blue, shop plum, hill mauve, pond silver, square indigo), a rose-gold comb strip with teeth that glow when struck, a painted cobalt rim with a hairline of gold, pale dimples that glow when they are targets, pearl and rose pins and inked pins with a pale ring. The ribbon, the lamps and the panels carry the same painted rim.
+- **Audrey owns the left column** in landscape (300 px, not hidden by the crank). The crank moved to the right of the button row; when the row is full it stands beside her, never on her. Portrait puts it in the band to the right of her. On a phone there is no crank, Play is in the row, and Audrey peeks over the ribbon.
+- **Phones.** The title is lettered on two lines under the button row and the panel is one row (Begin, Free play). Story lines, gifts, the opening and the ending use `phoneStrip`: the ribbon is the full width above a row of Hear (left) and Next (right), 24 px text.
+- **People.** Each child has her own coat colour and head shape (pompom, beanie, hood, earmuffs); Olivia no longer looks like Audrey's twin. Orlo has a lit face, spectacles, white whiskers and a smile. The thinking pose smiles. The friends beside the speaker use different poses and the figures sway. The square's crowd is drawn as hooded neighbours with lanterns.
+- **Scenes.** The story figures are 42 to 52 percent of the height and stand above the ribbon. Chapter cards are lettered into the sky with Audrey below. The resting cabinet has big boxes on rose-gold plinths under a lamp, no placeholder ovals, and Audrey outside the glass. The gift table puts the box above the tray so nothing covers it. The opening house has Orlo at his lit window, a fence and a chimney.
+- **Play.**
+  - The 5.1 tray order is not the solution order, and the Same tune beads count only after she has played.
+  - The gift tray order differs for each gift, so the fitting figurine is not always first (cabinet Change tray too).
+  - Reloading after solving a puzzle or giving a gift moves on instead of asking again.
+  - An extra pin beside a filled dimple pulses and the ribbon says it has no dimple.
+  - The round lamp (4.3, 5.2) waits for three of her own pins.
+  - 4.1 needs the delay that waits one whole phrase (one solution, not three).
+  - The ending says "Turn the key, Audrey", a tap turns the key a quarter, and the key pulses after five seconds.
+  - Rung 2 of 2.4 shows the rule as a picture chip, and the ghost pin is a visible blush pin.
+  - The three resting buttons have equal weight.
+  - Free play says Slow, Walk or Quick with the gear picture, and "2nd comb"; a fourth pin in a column says three fit.
+- The plate keeps 24 px from the screen edge, so a 12-beat plate shows 10 columns at 1024 wide and scrolls.

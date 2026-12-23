@@ -29,3 +29,27 @@ function readTray() {
   const m = readFileSync(new URL('../src/games/music-box/scenes/tiles.js', import.meta.url), 'utf8').match(/const IDS = \[([^\]]+)\]/);
   return m[1].split(',').map((x) => x.trim().replace(/'/g, ''));
 }
+
+import { benchLayout, phoneStrip } from '../src/games/music-box/layout.js';
+
+test('a phone line runs the full width above Hear and Next', () => {
+  const p = phoneStrip(390, 844, { top: 0, bottom: 0 }, 150);
+  assert.ok(p.ribbon.w >= 390 - 24, 'the ribbon is not a narrow column');
+  assert.ok(p.hear.x < p.next.x);
+  assert.ok(p.ribbon.bottom >= 84 + 8, 'the ribbon stands above the button row');
+  assert.equal(phoneStrip(768, 1024), null);
+});
+
+test('the crank never sits on Audrey, and no phone shows it', () => {
+  const KEYS = ['dish', 'undo', 'help'];
+  for (const [w, h] of [[1024, 768], [768, 1024], [1366, 1024], [1133, 744]]) {
+    const L = benchLayout(w, h, {}, { n: 8, controls: KEYS, lamps: 2 });
+    const a = L.audrey; const c = L.crank;
+    const bustW = Math.min(a.w, a.h * 192 / 214);
+    const ax = a.x + (a.w - bustW) / 2;
+    const overlap = c.cx + c.r > ax && c.cx - c.r < ax + bustW && c.cy + c.r > a.y + a.h * 0.15 && c.cy - c.r < a.y + a.h;
+    assert.ok(!overlap, `crank clear of Audrey at ${w}x${h}`);
+    assert.ok(a.h >= 230 || h > w, `Audrey is large at ${w}x${h}`);
+  }
+  assert.ok(benchLayout(390, 844, {}, { n: 8, controls: KEYS, lamps: 1 }).crank.hidden);
+});
