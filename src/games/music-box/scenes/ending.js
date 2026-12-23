@@ -50,7 +50,7 @@ export function mount(ctx) {
     place(ribbon.speaker, { x: insets.left + 12, y: ry + (ribbonH - 72) / 2 });
     place(nextBtn, { x: w - insets.right - 12 - 170, y: ry + (ribbonH - 84) / 2, w: 170 });
     place(home, { x: insets.left + 12, y: insets.top + 12 });
-    crankWrap.style.cssText = `left:${w * 0.5 - 70}px;top:${ry - 150}px;width:140px;height:140px`;
+    crankWrap.style.cssText = `left:${land ? w * 0.08 : w * 0.04}px;top:${ry - 150}px;width:140px;height:140px`;
     figs.innerHTML = '';
     const ground = h - (ry + 24);
     const small = Math.min(h * 0.2, 150);

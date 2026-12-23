@@ -63,6 +63,8 @@ export function mount(ctx) {
   const primary = pill(ctx, { name: 'next', label: hasStory ? 'Continue' : 'Begin', test: hasStory ? 'continue' : 'begin', primary: true, minW: 228, onPress: () => (hasStory ? ctx.resume() : ctx.begin()) });
   const newBtn = hasStory ? pill(ctx, { name: 'again', label: 'New game', test: 'new-game', h: 72, minW: 228, onPress: () => newGameAsk(ctx, root, { onConfirm: () => { ctx.newGame(); ctx.go('title'); } }) }) : null;
   const freeBtn = pill(ctx, { name: 'free', label: 'Free play', test: 'free-play', h: 72, minW: 228, onPress: () => ctx.freePlay({ name: 'title', params: {} }) });
+  const hasBoxes = ctx.store.save.boxes.length > 0 || Object.keys(ctx.store.save.story.solved).some((k) => ['1.4', '2.2', '2.4', '3.2', '3.4', '4.3', '5.3'].includes(k));
+  const cabBtn = hasBoxes ? pill(ctx, { name: 'keep', label: 'My boxes', aria: 'My boxes, the cabinet', test: 'cabinet', h: 72, minW: 228, onPress: () => ctx.go('cabinet', { mode: 'visit', place: 'attic', quiet: true }, { push: true }) }) : null;
   if (hasStory) {
     // Continue says where she was, inside the button: a small round glass of the place and the chapter or puzzle
     primary.classList.add('tall');
@@ -73,6 +75,7 @@ export function mount(ctx) {
   slab.append(primary);
   if (newBtn) slab.append(newBtn);
   slab.append(freeBtn);
+  if (cabBtn) slab.append(cabBtn);
   root.dataset.has = hasStory ? 'story' : 'new';
 
   const snow = createSnow(snowCanvas, { count: 70, seed: 9 });
@@ -109,7 +112,7 @@ export function mount(ctx) {
     // buttons
     place(home, { x: T.home.x, y: T.home.y });
     [soundBtn, voiceBtn, grown].forEach((b, i) => place(b, { x: T.top[i].x, y: T.top[i].y }));
-    const sh = hasStory ? 112 + 72 + 72 + 3 * 12 + 32 : 84 + 72 + 3 * 12 + 32;
+    const sh = (hasStory ? 112 + 72 + 72 + 3 * 12 + 32 : 84 + 72 + 3 * 12 + 32) + (cabBtn ? 84 : 0);
     if (land) {
       slab.style.cssText = `left:${T.slab.x}px;top:${h - insets.bottom - 24 - sh}px;width:${T.slab.w}px;height:${sh}px`;
       slab.classList.remove('row');
@@ -118,7 +121,7 @@ export function mount(ctx) {
       slab.classList.add('row');
     }
     // fit the pills to the slab
-    const buttons = [primary, newBtn, freeBtn].filter(Boolean);
+    const buttons = [primary, newBtn, freeBtn, cabBtn].filter(Boolean);
     if (!land) {
       const bwid = Math.floor((T.slab.w - 24 - 12 * (buttons.length - 1)) / buttons.length);
       buttons.forEach((b) => { b.style.minWidth = '0'; b.style.width = `${bwid}px`; });

@@ -14,7 +14,6 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
     await page.waitForTimeout(pause);
   };
   const tapNext = async () => { await tapId('next'); };
-  const until = (fn, ms = 20000) => page.waitForFunction(fn, null, { timeout: ms });
   await T(page, () => window.__sparkleTest.setSpeed(6));
   await shot('title');
   await tapId('begin');
@@ -28,23 +27,21 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   let solved = 0;
 
   const finish = async (id, { firstByDish = false, stopAfter = null } = {}) => {
-    const steps = await T(page, () => window.__sparkleTest.steps());
-    const pins = steps.filter((s) => s.type === 'pin');
     let done = 0;
-    for (const s of pins) {
-      const fresh = (await T(page, () => window.__sparkleTest.steps())).find((x) => x.type === 'pin' && x.col === s.col);
-      if (!fresh) continue;
+    for (let guard = 0; guard < 40; guard += 1) {
+      // the next pin to place, read fresh each time (the plate may have scrolled to it)
+      const next = (await T(page, () => window.__sparkleTest.steps())).find((x) => x.type === 'pin' && x.x != null);
+      if (!next) break;
       if (firstByDish && done === 0) {
         const d = await rect(page, 'dish');
-        await drag(d.cx, d.cy, fresh.x, fresh.y);
+        await drag(d.cx, d.cy, next.x, next.y);
         await page.waitForTimeout(250);
-      } else { await tap(fresh.x, fresh.y); await page.waitForTimeout(160); }
+      } else { await tap(next.x, next.y); await page.waitForTimeout(160); }
       done += 1;
       if (stopAfter && done >= stopAfter) return false;
     }
     await page.waitForTimeout(300);
     await tapId('play');
-    await until((i) => window.__sparkleTest.state().solved.includes(i), 20000).catch(() => {});
     await page.waitForFunction((i) => window.__sparkleTest.state().solved.includes(i), id, { timeout: 20000 });
     return true;
   };

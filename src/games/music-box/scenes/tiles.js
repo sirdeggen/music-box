@@ -79,6 +79,7 @@ export function mount(ctx, params) {
       slot.setAttribute('aria-label', `Slot ${s + 1}`);
       slot.innerHTML = `<b>${s + 1}</b>`;
       if (order[s]) slot.append(tileEl(order[s], true));
+      slot.addEventListener('pointerdown', (e) => { if (e.button > 0 || e.target.closest('.gtile')) return; e.preventDefault(); slotTap(s); });
       slot.addEventListener('click', (e) => { if (e.detail === 0) slotTap(s); });
       slotsEl.append(slot);
     }
@@ -120,7 +121,7 @@ export function mount(ctx, params) {
     cyl.innerHTML = `<svg viewBox="0 0 ${gridW + 44} ${rows * shh + (rows - 1) * 12 + 36}" width="${gridW + 44}" height="${rows * shh + (rows - 1) * 12 + 36}" aria-hidden="true" preserveAspectRatio="none"><defs><linearGradient id="cyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D3C9"/><stop offset=".3" stop-color="#E3A59B"/><stop offset=".6" stop-color="#B8706A"/><stop offset=".85" stop-color="#E3A59B"/><stop offset="1" stop-color="#8A4C4A"/></linearGradient></defs><rect x="0" y="4" width="${gridW + 44}" height="${rows * shh + (rows - 1) * 12 + 28}" rx="26" fill="url(#cyg)"/><rect x="10" y="12" width="${gridW + 24}" height="${rows * shh + (rows - 1) * 12 + 12}" rx="18" fill="${C.midnight}" opacity=".35"/>${Array.from({ length: Math.floor((gridW + 24) / 22) }, (_, i) => `<circle cx="${22 + i * 22}" cy="9" r="2.6" fill="${C.roseL}"/>`).join('')}</svg>`;
     // the tray of tiles below the slots, or at the right
     const ty = gy + rows * shh + (rows - 1) * 12 + 36;
-    trayEl.style.cssText = `position:absolute;left:${(w - Math.min(w - 24, 4 * 132 + 36)) / 2}px;top:${Math.min(ty, bottom - bw - 12 - 136)}px;width:${Math.min(w - 24, 4 * 132 + 36)}px;height:132px;display:flex;gap:12px;justify-content:center;align-items:center;padding:6px 12px;border-radius:24px`;
+    trayEl.style.cssText = `position:absolute;left:${(w - Math.min(w - 24, 4 * 132 + 36)) / 2}px;top:${Math.min(ty + 10, bottom - bw - 12 - 136)}px;width:${Math.min(w - 24, 4 * 132 + 36)}px;height:132px;display:flex;gap:12px;justify-content:center;align-items:center;padding:6px 12px;border-radius:24px`;
     render();
   }
 

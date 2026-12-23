@@ -20,6 +20,9 @@ import { dragSpin, followPosition } from '../crank.js';
 import { lockedSet } from '../solver.js';
 import { PLACES as CHAPTER_PLACE, askLines, solvedLines } from '../story.js';
 import { GIFTS } from '../gifts.js';
+import { TUNES, columnsOf } from '../tunes.js';
+import { openKeep, openShelfFull, openTunes } from './freeTools.js';
+import { indexOfPuzzle } from '../story.js';
 
 const GEAR_OF = { 18: 'slow', 12: 'walk', 8: 'quick' };
 const GEAR_WORD = { slow: 'Slow', walk: 'Walk', quick: 'Quick' };
@@ -155,6 +158,11 @@ export function mountBench(ctx, params) {
       b = sq(ctx, { name: 'gear', label: String(teeth), aria: `Gear with ${teeth} teeth`, test: key, size: s, onPress: () => setGear(GEAR_OF[teeth]) });
       b.classList.add('gearbtn');
       b.querySelector('svg.ic').outerHTML = `<svg class="gearart" viewBox="${teeth === 18 ? '-52 -52 104 104' : teeth === 12 ? '-40 -40 80 80' : '-30 -30 60 60'}" aria-hidden="true"><use href="#gear${teeth}"/></svg>`;
+    } else if (key === 'gearcycle') {
+      b = sq(ctx, { name: 'gear', label: '12', aria: 'Gear', test: 'gear', size: 72, onPress: () => cycleGear() });
+      b.classList.add('gearbtn');
+    } else if (key === 'chase') {
+      b = sq(ctx, { name: 'follower', label: 'Chase', aria: 'Chase', test: 'chase', size: 72, onPress: () => cycleChase() });
     } else if (key === 'play') {
       b = sq(ctx, { name: 'play', label: 'Play', test: 'play', size: s, onPress: () => togglePlay() });
       b.classList.add('playbtn');
@@ -175,13 +183,13 @@ export function mountBench(ctx, params) {
   function buildLamps() {
     lampsRow.innerHTML = '';
     lampEls = [];
-    if (freeMode) return;
+    if (freeMode) { buildTools(); return; }
     const lamps = lampDefs();
     if (P.id === '2.4') { buildScarf(); return; }
     for (const [tag, tags] of lamps) {
       const [g, label] = TAGS[tag];
       const rules = tags.map((t) => P.rules.find((r) => r.tag === t));
-      const e = lampEl({ tag, glyphName: g, label, beads: 0, lit: 0, w: L.landscape && !L.compact ? 150 : 140 });
+      const e = lampEl({ tag, glyphName: g, label, beads: 0, lit: 0, w: Math.max(100, Math.min(176, 62 + Math.ceil(label.length * 9))) });
       lampsRow.append(e);
       lampEls.push({ tag, tags, rules, el: e, label });
     }
@@ -202,6 +210,114 @@ export function mountBench(ctx, params) {
       } else if (r.need > 1) { beads = Math.min(6, r.need); lit = Math.round((Math.min(r.have, r.need) / r.need) * beads); }
     }
     return { ok, beads, lit };
+  }
+
+  // ----- free play: the tools row and what it does -----
+  const LENGTHS = [8, 16, 24, 32];
+  const memory = { pins: [] };
+  let tuneName = null;
+  function buildTools() {
+    const mk = (name, label, test, fn, aria) => { const b = sq(ctx, { name, label, aria: aria || label, test, size: 72, onPress: fn }); b.style.position = 'relative'; b.style.flex = 'none'; lampsRow.append(b); return b; };
+    mk('tunes', 'Tunes', 'tunes', () => openTunes(ctx, root, (t) => loadTune(t)));
+    mk('keep', 'Keep', 'keep', () => keepBox());
+    mk('fresh', 'Fresh', 'fresh', () => freshCylinder(), 'Fresh cylinder');
+    mk('shorter', 'Shorter', 'shorter', () => resize(-1));
+    mk('longer', 'Longer', 'longer', () => resize(1));
+    mk('higher', 'Higher', 'higher', () => shiftRows(2));
+    mk('lower', 'Lower', 'lower', () => shiftRows(-2));
+    if (save.story.solved['4.3']) { const v = mk('follower', 'Voices', 'voices', () => { pushUndo(); fs.voices = fs.voices === 2 ? 3 : 2; cue(ctx.audio, 'combSwap'); changed(); }); void v; }
+  }
+  function freshCylinder() {
+    pushUndo();
+    ctx.store.update((s) => { s.lastDraft = JSON.parse(JSON.stringify(s.free)); });
+    fs.pins = Array.from({ length: fs.n }, () => []);
+    tuneName = null;
+    cue(ctx.audio, 'pinLift');
+    board.rebuild();
+    changed();
+  }
+  function resize(dir) {
+    const i = LENGTHS.indexOf(fs.n);
+    const next = LENGTHS[Math.max(0, Math.min(LENGTHS.length - 1, i + dir))];
+    if (next === fs.n) return;
+    pushUndo();
+    if (next < fs.n) memory.pins = fs.pins.slice(next).concat(memory.pins.slice(Math.max(0, fs.n - next)));
+    const kept = fs.pins.slice(0, next);
+    if (next > fs.n) {
+      const back = memory.pins.slice(0, next - fs.n);
+      for (let k = 0; k < next - fs.n; k += 1) kept.push(back[k] || []);
+    }
+    fs.pins = Array.from({ length: next }, (_, k) => kept[k] || []);
+    fs.n = next;
+    fs.follow = Math.min(fs.follow, next - 1);
+    cue(ctx.audio, 'page');
+    doLayout();
+    changed();
+  }
+  function shiftRows(d) {
+    const next = Math.max(0, Math.min(4, fs.rowOffset + d));
+    if (next === fs.rowOffset) return;
+    fs.rowOffset = next;
+    cue(ctx.audio, 'page');
+    board.rebuild();
+    changed();
+  }
+  function loadTune(t) {
+    pushUndo();
+    ctx.store.update((s) => { s.lastDraft = JSON.parse(JSON.stringify(s.free)); });
+    fs.n = t.n;
+    fs.pins = columnsOf(t);
+    fs.rowOffset = 0;
+    fs.follow = 0;
+    tuneName = t.name;
+    memory.pins = [];
+    cue(ctx.audio, 'page');
+    doLayout();
+    changed();
+    ribbon.say(null, { text: t.name, who: 'narrator', silent: true });
+  }
+  function cycleGear() {
+    const order = ['slow', 'walk', 'quick'];
+    pushUndo();
+    fs.gear = order[(order.indexOf(fs.gear) + 1) % 3];
+    cue(ctx.audio, 'gearMesh');
+    changed();
+  }
+  function cycleChase() {
+    const steps = [0, 2, 3, 4, 6, 8].filter((v) => v < fs.n);
+    pushUndo();
+    fs.follow = steps[(steps.indexOf(fs.follow) + 1) % steps.length] ?? 0;
+    cue(ctx.audio, 'combSwap');
+    changed();
+  }
+  function keepBox() {
+    if (fs.pins.every((c) => !c.length)) { ribbon.say('sys.empty'); return; }
+    openKeep(ctx, root, (figurine) => {
+      const copy = JSON.parse(JSON.stringify(fs));
+      const make = (replaceId) => {
+        ctx.store.update((s) => {
+          const entry = { ...JSON.parse(JSON.stringify(copy)), figurine };
+          if (replaceId) {
+            const at = s.boxes.findIndex((b) => b.id === replaceId);
+            const old = s.boxes[at];
+            s.free = { ...JSON.parse(JSON.stringify(old)), figurine: old.figurine };
+            delete s.free.id;
+            s.boxes[at] = { ...entry, id: old.id };
+          } else {
+            s.boxes.push({ ...entry, id: `box-${s.nextBox}` });
+            s.nextBox += 1;
+          }
+          s.free.figurine = figurine;
+        });
+        cue(ctx.audio, 'boxIn');
+        ribbon.say('sys.keep');
+        setTimeout(() => ctx.go('cabinet', { mode: 'visit', place: 'attic', quiet: true }, { push: true }), 900);
+      };
+      if (save.boxes.length >= 8) {
+        ribbon.say('sys.shelfFull');
+        openShelfFull(ctx, root, save.boxes, (b) => make(b.id));
+      } else make(null);
+    });
   }
   const scarfStripes = () => META['2.4'].stripes;
   let scarfEl = null;
@@ -247,8 +363,9 @@ export function mountBench(ctx, params) {
   function controlKeys() {
     if (freeMode) {
       const ks = ['dish', 'undo'];
-      if (save.story.solved['2.3'] || reached('2.3')) ks.push('comb');
-      if (save.story.solved['2.1']) ks.push('gear-12');
+      if (reached('2.3')) ks.push('comb');
+      if (save.story.solved['2.1']) ks.push('gearcycle');
+      if (save.story.solved['4.1']) ks.push('chase');
       return ks;
     }
     const ui = META[P.id].ui;
@@ -258,9 +375,11 @@ export function mountBench(ctx, params) {
     if (ui.includes('gears')) ks.push('gear-18', 'gear-12', 'gear-8');
     return ks;
   }
+  /** Has she reached this puzzle in the story (or solved it)? Free play shows a tool only once she has found it. */
   const reached = (id) => {
-    const ch = Number(id.split('.')[0]);
-    return save.story.chapter > ch || (save.story.chapter === ch && save.story.beat >= 0 && save.story.solved[id]);
+    const { chapter, beat } = indexOfPuzzle(id);
+    const sy = save.story;
+    return !!sy.solved[id] || sy.chapter > chapter || (sy.chapter === chapter && sy.beat >= beat);
   };
 
   function doLayout() {
@@ -334,8 +453,16 @@ export function mountBench(ctx, params) {
       b.classList.toggle('on', GEARS[GEAR_OF[t]] && gearOf() === GEAR_OF[t]);
       b.querySelector('.lb').textContent = words ? `${t} ${GEAR_WORD[GEAR_OF[t]]}` : String(t);
     }
-    const g = ctl['gear-12'];
-    if (g && freeMode) { /* the free gear button cycles; labelled below */ }
+    if (ctl.gearcycle || ctl.gear) {
+      const gb = ctl.gearcycle;
+      if (gb) { const t = GEARS[fs.gear].teeth; gb.querySelector('.lb').textContent = String(t); gb.setAttribute('aria-label', `Gear, ${GEAR_WORD[fs.gear]}`); }
+    }
+    if (ctl.chase) {
+      const badge = fs.follow ? `${fs.follow}` : 'off';
+      ctl.chase.querySelector('.lb').textContent = fs.follow ? `Chase ${badge}` : 'Chase';
+      ctl.chase.classList.toggle('on', !!fs.follow);
+      ctl.chase.setAttribute('aria-label', fs.follow ? `Chase, ${fs.follow} beats behind` : 'Chase, off');
+    }
     const play = ctl.play;
     if (play) {
       play.querySelector('.lb').textContent = player.playing ? 'Stop' : 'Play';
@@ -833,8 +960,9 @@ export function mountBench(ctx, params) {
   // ----- mounting -----
   const unResize = ctx.onResize(() => doLayout());
   function boot() {
+    ctx.dishHover = (on) => ctl.dish?.classList.toggle('over', on);
     doLayout();
-    if (freeMode) { ribbon.say(said.has('sys.freeplay') ? null : 'sys.freeplay'); said.add('sys.freeplay'); } else {
+    if (freeMode) { if (!said.has('sys.freeplay')) { said.add('sys.freeplay'); ribbon.say('sys.freeplay'); } else ribbon.say('sys.freeplay', { silent: true }); } else {
       const asks = askLines(P.id);
       const resumed = save.work && save.work.puzzle === P.id && st.pins.some((v, i) => v !== P.preset[i]);
       if (!resumed || true) ribbon.say(asks[0]);
@@ -868,8 +996,14 @@ export function mountBench(ctx, params) {
       const sol = api.solution();
       const out = [];
       const rect = (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+      // only the first pin step scrolls the plate to itself; the others report where they are now (or null)
+      let scrolled = false;
       for (const s of stepsTo(P, st, sol)) {
-        if (s.type === 'pin') { board.ensureVisible(s.col); const c = board.cellXY(s.col, s.row); out.push({ ...s, ...c }); } else if (s.type === 'lift') { const c = board.cellXY(s.col, s.row); out.push({ ...s, ...c }); } else if (s.type === 'comb') out.push({ ...s, ...rect(ctl.comb) });
+        if (s.type === 'pin' || s.type === 'lift') {
+          if (!scrolled) { board.ensureVisible(s.col); scrolled = true; }
+          const c = board.cellXY(s.col, s.row);
+          out.push({ ...s, x: c?.x ?? null, y: c?.y ?? null });
+        } else if (s.type === 'comb') out.push({ ...s, ...rect(ctl.comb) });
         else if (s.type === 'gear') out.push({ ...s, gear: s.to, ...rect(ctl[`gear-${GEARS[s.to].teeth}`]) });
         else if (s.type === 'follow') out.push({ ...s, notch: s.to, ...rect(rail.querySelector(`.notch[data-n="${s.to}"]`)) });
       }

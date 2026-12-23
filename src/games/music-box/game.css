@@ -90,7 +90,7 @@
 .lamprow > * { pointer-events: auto; }
 .lamprow.two { flex-wrap: wrap; }
 .lamp { position: relative; height: 64px; flex: none; border-radius: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 8px; }
-.lamp .bead { position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--pewter);
+.lamp .bead { position: relative; flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--pewter);
   background: radial-gradient(circle at 40% 35%, #fff, rgba(233, 234, 246, .85) 70%); border: 2px solid rgba(92, 99, 133, .4); transition: background .4s, box-shadow .4s, border-color .4s; }
 .lamp .lt { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; }
 .lamp .lw { font-weight: 700; font-size: 17px; line-height: 17px; white-space: nowrap; }
@@ -415,3 +415,17 @@
 .title .slab.row .pill.tall { height: 100px !important; }
 .ribbon.wide { padding: 6px 16px; }
 .ribbon.wide .rtext { font-size: 24px; line-height: 29px; }
+.ribbon.wide { flex-direction: row; align-items: center; gap: 10px; }
+.ribbon.wide .who { flex: none; margin: 0; }
+
+.discgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; }
+.disc { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border-radius: 22px; min-height: 130px; background: rgba(255, 255, 255, .45); border: 2px solid rgba(255, 255, 255, .85); font-weight: 700; font-size: 17px; line-height: 20px; text-align: center; color: var(--indigo); }
+.disc svg { width: 80px; height: 80px; flex: none; }
+.tunespanel, .keeppanel { width: 640px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.tunespanel h3, .keeppanel h3 { margin: 0; font-size: 26px; text-align: center; }
+.figgrid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; }
+.figopt.big { width: 96px; height: 108px; }
+.figopt.big svg { width: 66px; height: 78px; }
+.keeppanel .bx { width: 96px; }
+.bench.free .lamprow { gap: 10px; pointer-events: none; }
+.sq.dish.over, .sq.dish.held { box-shadow: 0 0 0 3px var(--peri), 0 0 24px rgba(142, 156, 230, .9); }
