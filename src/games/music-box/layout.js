@@ -72,9 +72,9 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
     const topEdge = i.top + 6;
     const lampsH = spec.free ? BTN_SMALL : MIN_TAP;
     // when a follower's numbered mark stands over the plate, the row above it keeps 8 px more clear of the number
-    const gapAbove = spec.marks ? 14 : 6;
-    const stack = lampsH + gapAbove + plateH + 6 + BTN;
     const avail = height - i.top - i.bottom - 12;
+    const gapAbove = spec.marks && lampsH + 14 + plateH + 6 + BTN <= avail ? 14 : 6;
+    const stack = lampsH + gapAbove + plateH + 6 + BTN;
     const extra = Math.max(0, avail - stack);
     const y0 = topEdge + extra / 2;
     // The plate and its controls sit together, centred in the area right of the left column.

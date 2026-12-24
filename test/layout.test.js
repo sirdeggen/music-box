@@ -202,3 +202,14 @@ test('lamps and free tools that are wider than the window take a second row, so 
   assert.ok(!overlap(L.lamps, L.plate), 'lamps clear of the plate');
   assert.ok(!overlap(L.lamps, L.ribbon), 'lamps clear of the line');
 });
+
+test('the follower\'s number never pushes the controls out of the safe area (and never makes free play worse than it was)', () => {
+  for (const [w, h, ins] of IPAD_VIEWS) for (const free of [false, true]) for (const n of [8, 12, 16]) {
+    const spec = { n, controls: KEYS, lamps: free ? 0 : 5, free };
+    const A = benchLayout(w, h, ins, spec);
+    const B = benchLayout(w, h, ins, { ...spec, marks: true });
+    const limit = Math.max(A.play.y + A.play.s, h - (ins.bottom || 0));
+    assert.ok(B.play.y + B.play.s <= limit + 0.5, `${w}x${h} ${free ? 'free' : 'puzzle'} n=${n}: the bottom row is no lower than before`);
+    if (!free) for (const c of [...B.controls, B.play]) assert.ok(inside(asBox(c), w, h, ins), `${w}x${h}: ${c.key} inside`);
+  }
+});
