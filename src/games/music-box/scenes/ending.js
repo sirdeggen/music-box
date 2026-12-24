@@ -41,12 +41,18 @@ export function mount(ctx) {
   function layout() {
     const { w, h, insets } = ctx.view;
     const land = w > h;
-    stage.draw(w, h, { floor: 0.9 });
+    const L = endingLayout(w, h, insets, i);
+    const { ps, ry, ground, ribbonH } = L;
+    // the camera starts 12 % closer, from the feet: the moon is set so that it is whole and clear of Home even then
+    const k = 1.12;
+    const cr = Math.min(100, Math.min(w, h) * 0.11);
+    const oy = h - ground;
+    const sy = insets.top + 14 + cr * k;
+    const sx = Math.max(w * 0.3, insets.left + 12 + 72 + 14 + cr * k);
+    stage.draw(w, h, { floor: 0.9, moon: { x: w / 2 + (sx - w / 2) / k, y: oy - (oy - sy) / k, r: cr } });
     // the art element was moved into the camera layer: put the fresh svg there
     const art = root.querySelector('.art');
     if (art.parentNode !== cam) cam.prepend(art);
-    const L = endingLayout(w, h, insets, i);
-    const { ps, ry, ground, ribbonH } = L;
     if (ps) {
       placeBottom(ribbon.el, ps.ribbon);
       place(ribbon.speaker, ps.hear);
