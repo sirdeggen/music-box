@@ -52,6 +52,7 @@ export function mount(ctx, params) {
   let linesLeft = [];
   let playing = false;
   let shortMode = false;
+  let phoneMode = false;
   const given = IDS.filter((t) => replay || save.story.solved['5.1'] || save.story.tiles.includes(t));
   const tileData = (id) => P.tiles[id];
 
@@ -69,7 +70,7 @@ export function mount(ctx, params) {
     t.dataset.id = id;
     t.setAttribute('aria-label', `A tune from ${CAST[GIVERS[id]].name}`);
     const slot = P.solution.order.indexOf(id) + 1;
-    t.innerHTML = `<span class="giver">${personSvg(GIVERS[id], { crop: 'waist', noProp: true, pose: 'idle' })}</span><span class="mini">${miniPlate(id, shortMode ? 7 : big ? 12 : 11)}</span><span class="nm">${CAST[GIVERS[id]].name}</span>${!ctx.store.save.settings.sound ? `<i class="slotbead">${slot}</i>` : ''}`;
+    t.innerHTML = `<span class="giver">${personSvg(GIVERS[id], { crop: 'waist', noProp: true, pose: 'idle' })}</span><span class="mini">${miniPlate(id, shortMode || (phoneMode && !big) ? 7 : big ? 12 : 11)}</span><span class="nm">${CAST[GIVERS[id]].name}</span>${!ctx.store.save.settings.sound ? `<i class="slotbead">${slot}</i>` : ''}`;
     t.addEventListener('pointerdown', (e) => beginDrag(e, id, t));
     return t;
   }
@@ -134,7 +135,9 @@ export function mount(ctx, params) {
     const { w, h, insets } = ctx.view;
     const land = w > h;
     shortMode = land && h < 500;
+    phoneMode = !land && w < 600;
     root.classList.toggle('short', shortMode);
+    root.classList.toggle('phone', phoneMode);
     if (shortMode) return layoutShort();
     ribbon.el.classList.remove('short');
     ribbon.el.style.maxHeight = '';
@@ -168,7 +171,7 @@ export function mount(ctx, params) {
     cyl.innerHTML = cylSvg(gridW, rows, shh);
     // the tray of tiles below the slots, or at the right
     const ty = gy + rows * shh + (rows - 1) * 12 + 36;
-    trayEl.style.cssText = `position:absolute;left:${(w - Math.min(w - 24, 4 * 132 + 36)) / 2}px;top:${Math.min(ty + 26, bottom - bw - 12 - 136)}px;width:${Math.min(w - 24, 4 * 132 + 36)}px;height:132px;display:flex;gap:12px;justify-content:center;align-items:center;padding:6px 12px;border-radius:24px`;
+    trayEl.style.cssText = `position:absolute;left:${(w - Math.min(w - 24, 4 * 132 + 36)) / 2}px;top:${Math.min(ty + 26, bottom - bw - 12 - 136)}px;width:${Math.min(w - 24, 4 * 132 + 36)}px;height:${phoneMode ? 100 : 132}px;display:flex;gap:${phoneMode ? 6 : 12}px;justify-content:center;align-items:center;padding:6px ${phoneMode ? 6 : 12}px;border-radius:24px`;
     // Audrey and Orlo stand at the two ends of the cylinder, both whole
     figs.innerHTML = '';
     if (!phone) {

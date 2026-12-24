@@ -669,3 +669,9 @@
   .pickbead { width: 60px; height: 60px; font-size: 16px; }
   .boxcard .figdrawer .figopt { width: 64px; height: 72px; }
 }
+
+/* 5.1 on a phone standing: the four tiles of the tray stand in one row of 84 px */
+.tilesscene.phone .traytiles .gtile { width: 84px; height: 84px; }
+.tilesscene.phone .traytiles .gtile .giver { width: 32px; height: 40px; border-radius: 16px; left: 4px; top: 5px; }
+.tilesscene.phone .traytiles .gtile .nm { top: 48px; left: 0; width: 40px; font-size: 12px; line-height: 14px; }
+.tilesscene.phone .traytiles .gtile .mini { right: 3px; top: 5px; }
