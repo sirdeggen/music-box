@@ -86,7 +86,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
       const sz = sizeOf(key);
       const c = { key, x: cx, y: cy + (BTN - sz) / 2, s: sz };
       if (key === 'play') L.play = c; else L.controls.push(c);
-      cx += BTN + gap;
+      cx += sz + gap;
     }
     L.controlsRow = box(areaX, cy, rowW, BTN);
     L.ribbon = box(left + 12, i.top + 12 + BTN_SMALL + 10, LEFT_COL - 20, 192);
@@ -331,7 +331,8 @@ export function cardMetrics(width, height, insets = {}, title = 'The Workshop Wa
   const left = short ? i.left + 12 + 2 * 84 + 8 : (width - Math.min(land ? 820 : 700, width - 24)) / 2;
   const pw = short ? Math.min(820, width - left - i.right - 12) : Math.min(land ? 820 : 700, width - 24);
   const tsize = phone ? Math.round(width * 0.2) : short ? Math.max(48, Math.round(height * 0.15)) : land ? 124 : 112;
-  const top = i.top + (phone ? 96 : short ? 20 : land ? 56 : 120);
+  // a long title wraps into a wide first line, which would reach under Home and Back: it starts below them
+  const top = i.top + (phone ? 96 : short ? 20 : land ? (title.length > 19 ? 100 : 56) : 120);
   const lines = Math.max(1, Math.ceil((title.length * tsize * 0.36) / pw));
   const psize = short ? 20 : 26;
   const pLines = Math.max(1, Math.ceil((place.length * psize * 0.5) / Math.min(640, pw)));
