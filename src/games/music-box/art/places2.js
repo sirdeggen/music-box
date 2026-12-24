@@ -195,7 +195,8 @@ export function square(w, h, opts = {}) {
   s += `<ellipse cx="${r1(w * 0.5)}" cy="${r1(floorY + 40)}" rx="${r1(w * 0.55)}" ry="${r1(h * 0.1)}" fill="${C.lamp}" opacity=".08"/>`;
   const crowd = [[0.34, 0.66], [0.42, 0.64], [0.5, 0.66], [0.58, 0.64], [0.66, 0.66], [0.74, 0.65], [0.86, 0.67], [land ? 0.035 : 0.04, 0.69]];
   const hs = h * 0.15;
-  if (opts.crowd !== false) crowd.forEach(([cx, cy], i) => { s += villager(w * cx, h * cy, hs * (0.85 + (i % 3) * 0.1), i, { lit: i % 3 !== 1 }); });
+  // `crowdSkip` leaves out villagers who would peek out from behind a column of buttons at the window's edge
+  if (opts.crowd !== false) crowd.forEach(([cx, cy], i) => { if (opts.crowdSkip?.includes(i)) return; s += villager(w * cx, h * cy, hs * (0.85 + (i % 3) * 0.1), i, { lit: i % 3 !== 1 }); });
   // lanterns rising on thin threads, in three sizes
   for (let i = 0; i < 20; i += 1) {
     const lx = w * (0.05 + rnd() * 0.9);

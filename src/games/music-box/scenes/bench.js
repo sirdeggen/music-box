@@ -525,8 +525,9 @@ export function mountBench(ctx, params) {
     // art and snow
     // the moon is never behind the plate or the ribbon: it goes beside the plate when there is room, over the portrait band, or is left out
     const roomR = view.w - view.insets.right - (L.plate.x + L.plate.w);
-    const moonOpt = L.short ? { noMoon: true } : L.landscape ? (roomR >= 170 ? { moon: { x: L.plate.x + L.plate.w + roomR / 2, y: view.h * 0.2, r: Math.min(80, roomR * 0.36) } } : { noMoon: true }) : { moon: { x: view.w * 0.5, y: L.band.y + L.band.h * 0.4, r: Math.min(64, L.band.h * 0.24) } };
-    art.innerHTML = placeSvg(placeName, view.w, view.h, L.short ? { focus: { x: L.ribbon.x + L.ribbon.w / 2, y: view.h * 0.5, r: Math.min(view.h * 0.46, 170), noMoon: true }, floor: 0.93, noShelves: true, noGears: true, noSign: true, noMoon: true } : L.landscape ? { focus: { x: L.ring.x, y: L.ring.y, r: L.ring.r, noMoon: true }, floor: 0.93, noShelves: true, noGears: true, noSign: true, gaps: wallGaps(L, view), ...moonOpt } : { focus: { x: view.w * 0.54, y: L.band.y + L.band.h * 0.5, r: Math.min(L.band.h * 0.42, 130), moonPos: [1.3, 0.62, 0.2] }, floor: 0.93, noShelves: true, gaps: wallGaps(L, view), ...moonOpt });
+    const sideShort = L.short && !L.phone;
+    const moonOpt = sideShort || (L.phone && L.band.h < 90) ? { noMoon: true } : L.landscape ? (roomR >= 170 ? { moon: { x: L.plate.x + L.plate.w + roomR / 2, y: view.h * 0.2, r: Math.min(80, roomR * 0.36) } } : { noMoon: true }) : { moon: { x: view.w * 0.5, y: L.band.y + L.band.h * 0.4, r: Math.min(64, L.band.h * 0.24) } };
+    art.innerHTML = placeSvg(placeName, view.w, view.h, sideShort ? { focus: { x: L.ribbon.x + L.ribbon.w / 2, y: view.h * 0.5, r: Math.min(view.h * 0.46, 170), noMoon: true }, floor: 0.93, noShelves: true, noGears: true, noSign: true, noMoon: true } : L.landscape ? { focus: { x: L.ring.x, y: L.ring.y, r: L.ring.r, noMoon: true }, floor: 0.93, noShelves: true, noGears: true, noSign: true, gaps: wallGaps(L, view), ...moonOpt } : { focus: { x: view.w * 0.54, y: L.band.y + L.band.h * 0.5, r: Math.max(40, Math.min(L.band.h * 0.42, 130)), moonPos: [1.3, 0.62, 0.2] }, floor: 0.93, noShelves: true, gaps: wallGaps(L, view), crowdSkip: [6, 7], ...moonOpt });
     snow.resize(view.w, view.h);
     // fixed pieces
     place(home, L.home);
