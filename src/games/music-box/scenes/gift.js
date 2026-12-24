@@ -94,8 +94,14 @@ export function mount(ctx, params) {
       place(back, { x: insets.left + 96, y: insets.top + 12, w: 72, h: 72 });
     }
     // the table: box in the middle, the three figurines on a felt tray in front
-    const tw = short ? 112 : ps ? 176 : land ? 250 : 260;
-    const tx = (w - tw) / 2;
+    // three friends need a place of their own beside the box: on a narrow window the box is smaller and stands further left
+    const many = givers.length > 1;
+    const minFw = land ? 110 : ps ? 66 : 96;
+    const needRight = many ? Math.round(2.1 * minFw + 16) : 0;
+    let tw = short ? 112 : ps ? 176 : land ? 250 : 260;
+    if (many && ps) tw = 130;
+    let tx = (w - tw) / 2;
+    if (many && tx + tw + needRight > w - insets.right - 8) tx = Math.max(insets.left + 60, w - insets.right - 8 - needRight - tw);
     // the tray stands just above the ribbon and the box stands on top of it, so nothing is covered
     const trayH = short ? 108 : 170;
     const trayTop = ry - trayH - (short ? 6 : 16);
@@ -128,11 +134,12 @@ export function mount(ctx, params) {
     const hA = short ? Math.min(h * 0.4, feet - insets.top - 76) : h * (land ? 0.42 : ps ? 0.2 : 0.3);
     const hF = short ? hA : h * (land ? 0.5 : ps ? 0.23 : 0.36);
     audreyFig = figureBox(personSvg('audrey', { pose: given ? 'giving' : 'listening' }), { x: w * (land ? 0.15 : ps ? 0.13 : 0.16), bottom: fb, h: hA });
+    // three friends stand close together in the room right of the box, never behind it
+    const region = { x0: tx + tw + 8, x1: w - insets.right - 6 };
+    const fwMany = Math.min(hF * 0.8 * (200 / 340), (region.x1 - region.x0 - 8) / 2.1);
     friendFigs = givers.map((who, k) => {
-      // three friends stand close together, a little smaller, the first at the back
-      const many = givers.length > 1;
-      const fh = many ? hF * 0.8 : hF;
-      const fx = many ? w * (land ? 0.76 : ps ? 0.7 : 0.7) + (k - 1) * fh * 0.36 + (land ? w * 0.06 : 0) : w * (land ? 0.85 : ps ? 0.86 : 0.85);
+      const fh = many ? (fwMany * 340) / 200 : hF;
+      const fx = many ? (region.x0 + region.x1) / 2 + (k - 1) * fwMany * 0.55 : w * (land ? 0.85 : ps ? 0.86 : 0.85);
       return figureBox(personSvg(who, { pose: friendPoseOf }), { x: fx, bottom: fb, h: fh });
     });
     friendFig = friendFigs[0];
