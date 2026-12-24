@@ -543,3 +543,39 @@
 
 /* on the bench the instruction is a pearl plaque with a rose keyline, not a blurred slab: the window behind it stays clean */
 .bench .ribbon { background: linear-gradient(180deg, #FDFCFF, #E9EAF6); -webkit-backdrop-filter: none; backdrop-filter: none; border: 2px solid rgba(227, 165, 155, .85); box-shadow: 0 8px 20px rgba(38, 37, 79, .22), inset 0 2px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .9); }
+
+/* ----- the short bench: a phone on its side (layout-short.js) ----- */
+.bench.short .sq { border-radius: 18px; gap: 2px; border-width: 2px; }
+.bench.short .sq .lb { font-size: 13px; }
+.bench.short .sq svg.ic { width: 26px; height: 26px; }
+.bench.short .sq .gearart { width: 34px; height: 34px; }
+.bench.short .sq .gearart.g18 { width: 38px; height: 38px; margin: -3px 0; }
+.bench.short .sq .gearart.g12 { width: 32px; height: 32px; }
+.bench.short .sq .gearart.g8 { width: 26px; height: 26px; margin: 3px 0 0; }
+.bench.short .sq .dishart { width: 40px; height: 24px; margin-bottom: -3px; }
+.bench.short .sq.edge { opacity: .6; }
+.bench.short .sq.more::after { content: ''; position: absolute; right: 6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #E3A59B; box-shadow: 0 0 0 2px #fff, 0 0 8px rgba(255, 201, 138, .95); pointer-events: none; }
+.bench.short .pill { padding: 0 14px 0 12px; gap: 8px; }
+.bench.short .pill .lb { font-size: 20px; }
+.bench.short .ribbon { padding: 8px 10px 8px 12px; border-radius: 18px; }
+.bench.short .ribbon::after { inset: 3px; border-radius: 15px; }
+.bench.short .ribbon .rtext { font-size: 20px; line-height: 24px; }
+.bench.short .ribbon .who { font-size: 14px; line-height: 16px; margin-bottom: 0; }
+.lamprow.chips { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; align-content: end; justify-content: stretch; }
+.lamprow.chips .lamp { height: var(--chip, 44px); width: auto; min-width: 0; padding: 0 6px 0 4px; gap: 4px; border-radius: 22px; }
+.lamprow.chips .lamp:only-child { grid-column: 1 / -1; }
+.lamprow.chips .lamp .bead { width: 28px; height: 28px; }
+.lamprow.chips .lamp .bead .ic { width: 18px; height: 18px; }
+.lamprow.chips .lamp .lw { white-space: normal; font-size: 13px; line-height: 14px; }
+.lamprow.chips .lamp .lt { gap: 2px; }
+.lamprow.chips .scarf2 { grid-column: 1 / -1; height: var(--chip, 44px); gap: 0; }
+.lamprow.chips .scarf2 .hughbust { display: none; }
+.lamprow.chips .scarf2 .stripes { gap: 4px; padding: 4px 6px; width: 100%; box-sizing: border-box; justify-content: space-between; }
+.lamprow.chips .scarf2 .stripe { width: 28px; height: calc(var(--chip, 44px) - 8px); }
+.plate.short .tooth span { width: 15px; font-size: 13px; }
+.plate.short .tooth b { left: 17px; }
+/* on a phone standing up, Next is a tall pill over the dish, Undo and Help */
+.bench .pill.vert { flex-direction: column; padding: 8px 0; gap: 6px; border-radius: 30px; justify-content: center; min-width: 0; }
+.bench .pill.vert .lb { font-size: 17px; }
+.bench.phone .ribbon { padding: 6px 12px; border-radius: 18px; }
+.bench.phone .ribbon .rtext { line-height: 1.18; }

@@ -4,6 +4,7 @@ import { GEARS, snug, test as ruleTest } from '../rules.js';
 import { LAMPS, META, PUZZLES, TAGS } from '../puzzles.js';
 import { LINES } from '../lines.js';
 import { benchLayout, wallGaps } from '../layout.js';
+import { isShortLand, isTallPhone, phoneBench, puzzleKeys, rowsNeeded, shortBench } from '../layout-short.js';
 import { createBoard } from '../board.js';
 import { createPlayer } from '../player.js';
 import { createRibbon } from '../ribbon.js';
@@ -105,7 +106,12 @@ export function mountBench(ctx, params) {
   const gearOf = () => (freeMode ? fs.gear : st.gear);
   const follow = () => (freeMode ? fs.follow : st.follow);
   const voices = () => (freeMode ? fs.voices : P.voices || 2);
-  const rowBase = () => (freeMode ? fs.rowOffset : 0);
+  // The short bench shows a window of the rows (layout-short.js); the other shapes show all of them (8 of the 12 in free play).
+  const rowsShown = () => (L && L.rows) || 8;
+  const rowsTotal = () => (freeMode ? 12 : 8);
+  const maxBase = () => Math.max(0, rowsTotal() - rowsShown());
+  let winBase = 0;
+  const rowBase = () => Math.min(freeMode ? fs.rowOffset : winBase, maxBase());
   const columns = () => (freeMode ? fs.pins : st.pins.map((r) => (r === null || r === undefined ? [] : [r])));
   const rowsAt = (c) => columns()[c] || [];
   const locked = (col, row) => (!freeMode && lockedSet(P).has(col) && st.pins[col] === row);
@@ -179,6 +185,10 @@ export function mountBench(ctx, params) {
       b.querySelector('svg.ic').outerHTML = '<svg class="gearart g12" viewBox="0 0 100 100" aria-hidden="true"><use href="#gear12" width="100" height="100"/></svg>';
     } else if (key === 'chase') {
       b = sq(ctx, { name: 'follower', label: '2nd comb', aria: 'Second comb', test: 'chase', size: 72, onPress: () => cycleChase() });
+    } else if (key === 'higher' || key === 'lower') {
+      b = sq(ctx, { name: key, label: key === 'higher' ? 'Higher' : 'Lower', aria: key === 'higher' ? 'Show higher notes' : 'Show lower notes', test: key, size: s, onPress: () => slideRows(key === 'higher' ? 1 : -1) });
+    } else if (key === 'earlier' || key === 'later') {
+      b = sq(ctx, { name: key, label: key === 'earlier' ? 'Earlier' : 'Later', aria: key === 'earlier' ? 'Show earlier beats' : 'Show later beats', test: key, size: s, onPress: () => board.setView(board.view + (key === 'later' ? 1 : -1) * Math.max(1, board.W - 1)) });
     } else if (key === 'play') {
       b = sq(ctx, { name: 'play', label: 'Play', test: 'play', size: s, onPress: () => togglePlay() });
       b.classList.add('playbtn');
@@ -244,8 +254,19 @@ export function mountBench(ctx, params) {
   const LENGTHS = [8, 16, 24, 32];
   const memory = { pins: [] };
   let tuneName = null;
+  let toolEls = [];
   function buildTools() {
-    const mk = (name, label, test, fn, aria) => { const b = sq(ctx, { name, label, aria: aria || label, test, size: L.compact ? 56 : 72, onPress: fn }); if (L.compact) b.classList.add('mini'); b.style.position = 'relative'; b.style.flex = 'none'; lampsRow.append(b); return b; };
+    toolEls.forEach((t) => t.remove());
+    toolEls = [];
+    // on the short bench the tools stand in the left column under the line, and Higher and Lower are two squares of the grid
+    const boxes = L.short ? L.toolBoxes.slice() : null;
+    const mk = (name, label, test, fn, aria) => {
+      if (boxes && (name === 'higher' || name === 'lower')) return null;
+      const b = sq(ctx, { name, label, aria: aria || label, test, size: L.short ? L.toolBoxes[0]?.s || 60 : L.compact ? 56 : 72, onPress: fn });
+      if (boxes) { const at = boxes.shift(); if (!at) return null; controlsLayer.append(b); place(b, { x: at.x, y: at.y, w: at.s, h: at.s }); toolEls.push(b); return b; }
+      if (L.compact) b.classList.add('mini');
+      b.style.position = 'relative'; b.style.flex = 'none'; lampsRow.append(b); return b;
+    };
     mk('tunes', 'Tunes', 'tunes', () => openTunes(ctx, root, (t) => loadTune(t)));
     mk('keep', 'Keep', 'keep', () => keepBox());
     mk('fresh', 'Fresh', 'fresh', () => freshCylinder(), 'Fresh cylinder');
@@ -283,12 +304,52 @@ export function mountBench(ctx, params) {
     changed();
   }
   function shiftRows(d) {
-    const next = Math.max(0, Math.min(4, fs.rowOffset + d));
-    if (next === fs.rowOffset) return;
+    const next = Math.max(0, Math.min(maxBase(), rowBase() + d));
+    if (next === rowBase()) return;
     fs.rowOffset = next;
     cue(ctx.audio, 'page');
     board.rebuild();
     changed();
+  }
+  /** Slide the window of rows on a short bench: higher (+1) or lower (-1), two rows at a time. */
+  function slideRows(dir) {
+    if (freeMode) return shiftRows(2 * dir);
+    const next = Math.max(0, Math.min(maxBase(), rowBase() + 2 * dir));
+    if (next === rowBase()) return;
+    winBase = next;
+    cue(ctx.audio, 'page');
+    board.rebuild();
+    updateArrows();
+  }
+  /** The window moves by itself to show a row (a hint, Wren seating a pin, the show-me). */
+  function slideTo(row) {
+    if (row === null || row === undefined || row >= rowBase() && row < rowBase() + rowsShown()) return;
+    const want = row < rowBase() ? row : row - rowsShown() + 1;
+    const next = Math.max(0, Math.min(maxBase(), want));
+    if (freeMode) fs.rowOffset = next; else winBase = next;
+    board.rebuild();
+    updateArrows();
+  }
+  /** Higher/Lower and Earlier/Later glow a little dot when something she has made (or a dimple) is out of sight in that direction. */
+  function updateArrows() {
+    if (!L || !L.short) return;
+    const cols = columns();
+    const hidden = { higher: false, lower: false, earlier: false, later: false };
+    const base = rowBase();
+    const dim = !freeMode && P.dimples ? P.dimples : null;
+    const mark = (col, row) => {
+      if (row >= base + rowsShown()) hidden.higher = true;
+      if (row < base) hidden.lower = true;
+      if (col < board.view) hidden.earlier = true;
+      if (col >= board.view + board.W) hidden.later = true;
+    };
+    cols.forEach((rows, col) => rows.forEach((row) => mark(col, row)));
+    if (dim) dim.forEach((r, col) => { if (r !== null && r !== undefined) mark(col, r); });
+    for (const k of Object.keys(hidden)) ctl[k]?.classList.toggle('more', hidden[k]);
+    ctl.higher?.classList.toggle('edge', base >= maxBase());
+    ctl.lower?.classList.toggle('edge', base <= 0);
+    ctl.earlier?.classList.toggle('edge', board.view <= 0);
+    ctl.later?.classList.toggle('edge', board.view >= nCols() - board.W);
   }
   function loadTune(t) {
     pushUndo();
@@ -415,12 +476,7 @@ export function mountBench(ctx, params) {
       if (save.story.solved['4.1']) ks.push('chase');
       return ks;
     }
-    const ui = META[P.id].ui;
-    const ks = ['dish', 'undo', 'help'];
-    if (ui.includes('hum')) ks.push('hum');
-    if (ui.includes('combs')) ks.push('comb');
-    if (ui.includes('gears')) ks.push('gear-18', 'gear-12', 'gear-8');
-    return ks;
+    return puzzleKeys(META[P.id].ui);
   }
   /** Has she reached this puzzle in the story (or solved it)? Free play shows a tool only once she has found it. */
   const reached = (id) => {
@@ -454,23 +510,36 @@ export function mountBench(ctx, params) {
     view = ctx.view;
     const keys = controlKeys();
     const lamps = freeMode ? 0 : P.id === '2.4' ? 1 : lampDefs().length;
-    L = benchLayout(view.w, view.h, view.insets, { n: nCols(), controls: keys, lamps, free: freeMode, friend: !freeMode && !!P.friend });
+    const short = isShortLand(view.w, view.h, view.insets);
+    const phone = !short && isTallPhone(view.w, view.h);
+    const compactSpec = { n: nCols(), keys, lamps, free: freeMode, tools: freeMode ? 5 + (save.story.solved['4.3'] ? 1 : 0) : 0, notches: !freeMode && META[P.id].ui.includes('follower') ? P.n - 1 : 0, rowsTotal: rowsTotal(), need: freeMode ? 12 : rowsNeeded(P) };
+    L = short
+      ? shortBench(view.w, view.h, view.insets, compactSpec)
+      : phone ? phoneBench(view.w, view.h, view.insets, compactSpec)
+      : benchLayout(view.w, view.h, view.insets, { n: nCols(), controls: keys, lamps, free: freeMode, friend: !freeMode && !!P.friend });
     ctx.layout = L;
+    root.classList.toggle('short', !!L.short);
+    root.classList.toggle('phone', !!L.phone);
     root.dataset.orient = L.landscape ? 'land' : 'port';
+    for (const e of [audrey, friendEl, globeWrap, wren]) e.style.display = L.hiddenFigures ? 'none' : '';
     // art and snow
     // the moon is never behind the plate or the ribbon: it goes beside the plate when there is room, over the portrait band, or is left out
     const roomR = view.w - view.insets.right - (L.plate.x + L.plate.w);
-    const moonOpt = L.landscape ? (roomR >= 170 ? { moon: { x: L.plate.x + L.plate.w + roomR / 2, y: view.h * 0.2, r: Math.min(80, roomR * 0.36) } } : { noMoon: true }) : { moon: { x: view.w * 0.5, y: L.band.y + L.band.h * 0.4, r: Math.min(64, L.band.h * 0.24) } };
-    art.innerHTML = placeSvg(placeName, view.w, view.h, L.landscape ? { focus: { x: L.ring.x, y: L.ring.y, r: L.ring.r, noMoon: true }, floor: 0.93, noShelves: true, noGears: true, noSign: true, gaps: wallGaps(L, view), ...moonOpt } : { focus: { x: view.w * 0.54, y: L.band.y + L.band.h * 0.5, r: Math.min(L.band.h * 0.42, 130), moonPos: [1.3, 0.62, 0.2] }, floor: 0.93, noShelves: true, gaps: wallGaps(L, view), ...moonOpt });
+    const moonOpt = L.short ? { noMoon: true } : L.landscape ? (roomR >= 170 ? { moon: { x: L.plate.x + L.plate.w + roomR / 2, y: view.h * 0.2, r: Math.min(80, roomR * 0.36) } } : { noMoon: true }) : { moon: { x: view.w * 0.5, y: L.band.y + L.band.h * 0.4, r: Math.min(64, L.band.h * 0.24) } };
+    art.innerHTML = placeSvg(placeName, view.w, view.h, L.short ? { focus: { x: L.ribbon.x + L.ribbon.w / 2, y: view.h * 0.5, r: Math.min(view.h * 0.46, 170), noMoon: true }, floor: 0.93, noShelves: true, noGears: true, noSign: true, noMoon: true } : L.landscape ? { focus: { x: L.ring.x, y: L.ring.y, r: L.ring.r, noMoon: true }, floor: 0.93, noShelves: true, noGears: true, noSign: true, gaps: wallGaps(L, view), ...moonOpt } : { focus: { x: view.w * 0.54, y: L.band.y + L.band.h * 0.5, r: Math.min(L.band.h * 0.42, 130), moonPos: [1.3, 0.62, 0.2] }, floor: 0.93, noShelves: true, gaps: wallGaps(L, view), ...moonOpt });
     snow.resize(view.w, view.h);
     // fixed pieces
     place(home, L.home);
     place(back, L.back);
     ribbon.speaker && place(ribbon.speaker, L.hear);
     place(ribbon.el, L.landscape ? { x: L.ribbon.x, y: L.ribbon.y, w: L.ribbon.w } : L.ribbon);
-    ribbon.el.style.minHeight = L.landscape ? `${L.ribbon.h}px` : '';
+    ribbon.el.style.minHeight = L.landscape && !L.short ? `${L.ribbon.h}px` : '';
     ribbon.el.style.height = L.landscape ? 'auto' : `${L.ribbon.h}px`;
+    ribbon.el.style.maxHeight = L.short ? `${L.ribbon.h}px` : '';
     ribbon.el.classList.toggle('wide', !L.landscape);
+    ribbon.el.classList.toggle('short', !!L.short);
+    ribbon.el.classList.toggle('fitted', !!L.compact && !L.landscape);
+    ribbon.fit?.();
     // Audrey and the crank
     drawFigures();
     const cr = L.crank;
@@ -482,10 +551,12 @@ export function mountBench(ctx, params) {
     place(wren, { x: L.wren.x, y: L.wren.y, w: L.wren.w, h: L.wren.h });
     // on wide screens the real machine sits beside the plate: the brass cylinder the plate is drawn from
     const roomRight = view.w - view.insets.right - (L.plate.x + L.plate.w);
-    mini.el.hidden = !(L.landscape && roomRight >= 190);
+    mini.el.hidden = L.short || !(L.landscape && roomRight >= 190);
     if (!mini.el.hidden) place(mini.el, { x: L.plate.x + L.plate.w + 20, y: L.plate.y + L.plate.h - 96 });
     // lamps / tools
     place(lampsRow, L.lamps);
+    lampsRow.classList.toggle('chips', !!L.short);
+    lampsRow.style.setProperty('--chip', `${L.short && L.chips[0] ? L.chips[0].h : 44}px`);
     lampsRow.style.justifyContent = !freeMode && META[P.id].ui.includes('follower') ? 'flex-start' : 'center';
     lampsRow.classList.toggle('two', L.compact && (freeMode || lampDefs().length > 2));
     lampsRow.classList.toggle('tight', !!L.tight);
@@ -495,13 +566,16 @@ export function mountBench(ctx, params) {
     board.layout(L);
     root.insertBefore(board.el, controlsLayer);
     // controls
-    for (const k of Object.keys(ctl)) if (![...controlKeys(), 'play'].includes(k)) { ctl[k].remove(); delete ctl[k]; }
+    const wanted = [...L.controls.map((c) => c.key), 'play'];
+    for (const k of Object.keys(ctl)) if (!wanted.includes(k)) { ctl[k].remove(); delete ctl[k]; }
     for (const c of L.controls) { const b = makeControl(c.key); if (b) { place(b, { x: c.x, y: c.y, w: c.s, h: c.s }); b.style.width = `${c.s}px`; b.style.height = `${c.s}px`; } }
     const pb = makeControl('play');
     place(pb, { x: L.play.x, y: L.play.y, w: L.play.s, h: L.play.s });
     // next pill takes the dish, undo and help slots when she has solved it
     const slot = L.controls[0];
-    if (L.landscape && slot) place(nextBtn, { x: slot.x, y: slot.y, w: 3 * 84 + 20 });
+    nextBtn.classList.toggle('vert', !!L.nextVertical);
+    if (L.short) place(nextBtn, { x: L.nextBox.x, y: L.nextBox.y, w: L.nextBox.w, h: L.nextBox.h });
+    else if (L.landscape && slot) place(nextBtn, { x: slot.x, y: slot.y, w: 3 * 84 + 20 });
     else place(nextBtn, { x: L.play.x - 12 - 170, y: L.play.y, w: 170 });
     nextBtn.style.minWidth = '0';
     refreshControls();
@@ -510,6 +584,7 @@ export function mountBench(ctx, params) {
     refreshThreads();
     updateFollowerRail();
     drawMini(lastPos);
+    updateArrows();
   }
 
   function refreshControls() {
@@ -560,6 +635,23 @@ export function mountBench(ctx, params) {
   function updateFollowerRail() {
     if (rail) { rail.remove(); rail = null; }
     if (freeMode || !META[P.id].ui.includes('follower')) return;
+    if (L.short) {
+      // the notches are squares of the control grid: a box of no size at the corner holds them, they stand where the layout says
+      rail = el('div', 'railbox');
+      rail.dataset.test = 'follower';
+      rail.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0';
+      for (const c of L.controls.filter((x) => x.key.startsWith('notch-'))) {
+        const k = Number(c.key.slice(6));
+        const b = sq(ctx, { name: 'notch', label: String(k), aria: `${k} beats behind`, test: `notch-${k}`, size: c.s, onPress: () => setFollow(k), iconSvg: '<svg class="ic" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><circle cx="18" cy="18" r="9" fill="currentColor" opacity=".3"/><circle cx="18" cy="18" r="4.5" fill="currentColor"/></svg>' });
+        b.classList.add('notch');
+        b.dataset.n = String(k);
+        b.classList.toggle('on', st.follow === k);
+        place(b, { x: c.x, y: c.y, w: c.s, h: c.s });
+        rail.append(b);
+      }
+      controlsLayer.append(rail);
+      return;
+    }
     rail = el('div', 'rail');
     rail.dataset.test = 'follower';
     rail.setAttribute('role', 'slider');
@@ -608,7 +700,7 @@ export function mountBench(ctx, params) {
       drawMini(pos ?? lastPos);
     },
     onColumn: ({ col, rows, voice }) => {
-      if (voice === 0) { board.pluck(rows.filter((r) => r >= rowBase() && r < rowBase() + 8), { col }); sway(); } else board.pluck(rows.filter((r) => r >= rowBase() && r < rowBase() + 8), {});
+      if (voice === 0) { board.pluck(rows.filter((r) => r >= rowBase() && r < rowBase() + rowsShown()), { col }); sway(); } else board.pluck(rows.filter((r) => r >= rowBase() && r < rowBase() + rowsShown()), {});
     },
     onEnd: ({ completed, dirty }) => {
       refreshControls();
@@ -632,6 +724,7 @@ export function mountBench(ctx, params) {
       return target ? target.map((r) => (r === null || r === undefined ? [] : [r])) : null;
     },
     locked,
+    slideTo: (row) => slideTo(row),
     dish: () => ctl.dish,
     actions: {
       seat: (col, row, o) => seatPin(col, row, o),
@@ -639,7 +732,7 @@ export function mountBench(ctx, params) {
       move: (c1, r1, c2, r2) => movePin(c1, r1, c2, r2),
       tapInked: (col, row) => { playNotes(ctx.audio, [row], { comb: comb() }); board.pluck([row], { col }); if (!said.has('sys.inked')) { said.add('sys.inked'); ribbon.say('sys.inked'); } },
       dishTap: () => { handMode = !handMode; refreshControls(); },
-      viewed: () => { if (!freeMode) saveWork(); },
+      viewed: () => { if (!freeMode) saveWork(); updateArrows(); },
     },
   });
 
@@ -660,6 +753,7 @@ export function mountBench(ctx, params) {
     refreshControls();
     drawMini(lastPos);
     updateLamps();
+    updateArrows();
     scheduleIdle();
     hintRung = 0;
     board.setGhost(null);
@@ -1022,7 +1116,7 @@ export function mountBench(ctx, params) {
         const dark = scarfEl.querySelector('.stripe:not(.lit)');
         return dark || scarfEl;
       }
-      if (ui.includes('follower') && st.follow === 0) return rail;
+      if (ui.includes('follower') && st.follow === 0) return L.short ? rail.querySelector('.notch') : rail;
       const unlit = firstUnlit();
       if (P.dimples && steps.find((s) => s.type === 'pin')) { const s = steps.find((x) => x.type === 'pin'); const c = board.cellXY(s.col, s.row); if (c) { board.glowCell(s.col, s.row, 3000); return { __pt: c }; } }
       if (P.hum) return ctl.hum;
@@ -1054,7 +1148,7 @@ export function mountBench(ctx, params) {
     if (P.id === '2.4') ruleChip();
     const s = steps[0];
     if (!s) return;
-    if (s.type === 'pin') { board.ensureVisible(s.col); board.setGhost({ col: s.col, row: s.row }); board.glowCell(s.col, s.row, 4000); const c = board.cellXY(s.col, s.row); if (c) wrenTo(c, { stay: 1400 }); } else if (s.type === 'lift') { const c = board.cellXY(s.col, s.row); if (c) wrenTo(c, { stay: 1400 }); board.glowCell(s.col, s.row, 3000); } else {
+    if (s.type === 'pin') { board.ensureVisible(s.col, s.row); board.setGhost({ col: s.col, row: s.row }); board.glowCell(s.col, s.row, 4000); const c = board.cellXY(s.col, s.row); if (c) wrenTo(c, { stay: 1400 }); } else if (s.type === 'lift') { const c = board.cellXY(s.col, s.row); if (c) wrenTo(c, { stay: 1400 }); board.glowCell(s.col, s.row, 3000); } else {
       const t = s.type === 'comb' ? ctl.comb : s.type === 'gear' ? ctl[`gear-${GEARS[s.to].teeth}`] : rail?.querySelector(`.notch[data-n="${s.to}"]`);
       if (t) { wrenTo(centerOf(t), { stay: 1800 }); t.classList.add('look'); setTimeout(() => t.classList.remove('look'), 3400); }
     }
@@ -1074,7 +1168,7 @@ export function mountBench(ctx, params) {
         if (both && ctl.comb) { ctl.comb.classList.add('look'); setTimeout(() => ctl.comb.classList.remove('look'), 3400); }
         return;
       }
-      if (s.type === 'pin') { board.ensureVisible(s.col); seatPin(s.col, s.row); } else if (s.type === 'lift') liftPin(s.col, s.row);
+      if (s.type === 'pin') { board.ensureVisible(s.col, s.row); seatPin(s.col, s.row); } else if (s.type === 'lift') liftPin(s.col, s.row);
       else if (s.type === 'comb') { if (st.comb !== s.to) toggleComb(); } else if (s.type === 'gear') setGear(s.to);
       else if (s.type === 'follow') setFollow(s.to);
       setTimeout(next, 450);
@@ -1158,7 +1252,7 @@ export function mountBench(ctx, params) {
       let scrolled = false;
       for (const s of stepsTo(P, st, sol)) {
         if (s.type === 'pin' || s.type === 'lift') {
-          if (!scrolled) { board.ensureVisible(s.col); scrolled = true; }
+          if (!scrolled) { board.ensureVisible(s.col, s.row); scrolled = true; }
           const c = board.cellXY(s.col, s.row);
           out.push({ ...s, x: c?.x ?? null, y: c?.y ?? null });
         } else if (s.type === 'comb') out.push({ ...s, ...rect(ctl.comb) });

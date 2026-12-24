@@ -5,6 +5,8 @@
  */
 import { NAMES } from './rules.js';
 import { cellFromLocal, COMB_W, FRAME, ROWS } from './layout.js';
+
+/** The short bench draws fewer rows and a narrower comb strip (layout-short.js): `rows` and `combW` come from the layout. */
 import { C, crackleSvg } from './art/kit.js';
 import { esc } from './art/kit.js';
 import { SLOP } from '../../kit/touch.js';
@@ -23,10 +25,10 @@ const el = (tag, cls, html = '') => {
 
 const pinSvg = (inked) => `<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#${inked ? 'inked' : 'pin'}"/></svg>`;
 
-const frameSvg = (w, h, cell) => {
-  const cx = FRAME + COMB_W;
+const frameSvg = (w, h, cell, rows = ROWS, combW = COMB_W) => {
+  const cx = FRAME + combW;
   const cw = w - cx - FRAME;
-  const bands = Array.from({ length: ROWS }, (_, r) => (r % 2 ? `<rect x="${cx}" y="${FRAME + r * cell}" width="${cw}" height="${cell}" fill="#fff" opacity=".1"/>` : '')).join('');
+  const bands = Array.from({ length: rows }, (_, r) => (r % 2 ? `<rect x="${cx}" y="${FRAME + r * cell}" width="${cw}" height="${cell}" fill="#fff" opacity=".1"/>` : '')).join('');
   const cols = Math.floor(cw / cell);
   const lines = Array.from({ length: Math.floor(cols / 4) }, (_, k) => `<path d="M${cx + (k + 1) * 4 * cell} ${FRAME} V${h - FRAME}" stroke="${C.lamp}" stroke-opacity=".28" stroke-width="1.4" stroke-dasharray="2 6" stroke-linecap="round"/>`).join('');
   return `<svg class="frame" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">
@@ -35,7 +37,7 @@ const frameSvg = (w, h, cell) => {
 <rect x="3" y="3" width="${w - 6}" height="${h - 6}" rx="22" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2"/>
 <rect x="5.2" y="5.2" width="${w - 10.4}" height="${h - 10.4}" rx="20" fill="none" stroke="#3F55B8" stroke-opacity=".85" stroke-width="2.6" stroke-dasharray="0.1 6.2" stroke-linecap="round"/>
 <rect x="1.8" y="1.8" width="${w - 3.6}" height="${h - 3.6}" rx="23.2" fill="none" stroke="#D9A86A" stroke-opacity=".9" stroke-width="1"/>
-<rect x="${FRAME}" y="${FRAME}" width="${COMB_W}" height="${h - FRAME * 2}" rx="8" fill="#434C9E" stroke="${C.roseD}" stroke-opacity=".7" stroke-width="1.2"/>
+<rect x="${FRAME}" y="${FRAME}" width="${combW}" height="${h - FRAME * 2}" rx="8" fill="#434C9E" stroke="${C.roseD}" stroke-opacity=".7" stroke-width="1.2"/>
 <rect x="${FRAME + 24}" y="${FRAME}" width="9" height="${h - FRAME * 2}" fill="url(#g-rose)"/>
 <rect x="${FRAME + 24}" y="${FRAME}" width="2.4" height="${h - FRAME * 2}" fill="#fff" opacity=".5"/>
 ${[0.18, 0.5, 0.82].map((f) => `<circle cx="${FRAME + 28.5}" cy="${FRAME + (h - FRAME * 2) * f}" r="3" fill="${C.roseL}" stroke="${C.roseS}" stroke-opacity=".6"/>`).join('')}
@@ -79,7 +81,7 @@ export function createBoard(ctx, cfg) {
   let paneCol = null;
   let marks = [];
   const pinsMap = new Map();
-  const state = { L: null, view: 0, cell: 64, W: 8, hand: null, drag: null, ghost: null, hover: null };
+  const state = { L: null, view: 0, cell: 64, W: 8, rows: ROWS, combW: COMB_W, hand: null, drag: null, ghost: null, hover: null };
   const teethEls = [];
   bar.innerHTML = '<i class="bar-core"></i>';
   [bar2, bar3].forEach((b) => { b.innerHTML = '<i class="bar-core"></i>'; b.hidden = true; });
@@ -92,26 +94,27 @@ export function createBoard(ctx, cfg) {
   const cellOf = (cx, cy) => {
     const r = field.getBoundingClientRect();
     if (!r.width) return null;
-    const hit = cellFromLocal(cx - r.left, cy - r.top, state.cell, state.W, ROWS, SLOP);
+    const hit = cellFromLocal(cx - r.left, cy - r.top, state.cell, state.W, state.rows, SLOP);
     return hit ? { col: state.view + hit.col, row: cfg.rowBase() + hit.row } : null;
   };
 
   const xOf = (col) => (col - state.view) * state.cell;
-  const yOf = (row) => (ROWS - 1 - (row - cfg.rowBase())) * state.cell;
-  const visible = (col, row) => col >= state.view && col < state.view + state.W && row >= cfg.rowBase() && row < cfg.rowBase() + ROWS;
+  const yOf = (row) => (state.rows - 1 - (row - cfg.rowBase())) * state.cell;
+  const visible = (col, row) => col >= state.view && col < state.view + state.W && row >= cfg.rowBase() && row < cfg.rowBase() + state.rows;
 
   function buildComb() {
     comb.innerHTML = '';
     teethEls.length = 0;
     const base = cfg.rowBase();
     const kind = cfg.comb();
-    for (let i = 0; i < ROWS; i += 1) {
+    for (let i = 0; i < state.rows; i += 1) {
       const row = base + i;
       const flat = FLAT_ROWS[kind].includes(row);
       const t = el('div', `tooth${flat ? ' flat' : ''}`);
-      const len = Math.round((26 - 1.7 * (row % 8) + (flat ? 3 : 0)));
-      t.style.top = `${(ROWS - 1 - i) * state.cell}px`;
+      const len = Math.round((26 - 1.7 * (row % 8) + (flat ? 3 : 0)) * (state.combW < COMB_W ? 0.45 : 1));
+      t.style.top = `${(state.rows - 1 - i) * state.cell}px`;
       t.style.height = `${state.cell}px`;
+      if (state.combW < COMB_W) t.style.width = `${state.combW}px`;
       t.innerHTML = `<b style="width:${len}px"><u></u></b><span>${esc(noteName(row, kind).replace('b', ''))}${flat ? '<svg viewBox="0 0 8 14" width="7" height="12" aria-hidden="true"><path d="M1.5 0 V12 Q7 10 7 6.6 Q7 3.6 1.5 6.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>' : ''}</span>`;
       comb.append(t);
       teethEls.push(t);
@@ -125,7 +128,7 @@ export function createBoard(ctx, cfg) {
     for (let c = 0; c < state.W; c += 1) {
       const col = state.view + c;
       if (col >= n()) break;
-      for (let i = 0; i < ROWS; i += 1) {
+      for (let i = 0; i < state.rows; i += 1) {
         const row = base + i;
         const b = el('button', 'cell');
         b.type = 'button';
@@ -133,7 +136,7 @@ export function createBoard(ctx, cfg) {
         b.dataset.col = col;
         b.dataset.row = row;
         b.setAttribute('aria-label', `Beat ${col + 1}, note ${noteName(row, cfg.comb())}`);
-        b.style.cssText = `left:${c * state.cell}px;top:${(ROWS - 1 - i) * state.cell}px;width:${state.cell}px;height:${state.cell}px`;
+        b.style.cssText = `left:${c * state.cell}px;top:${(state.rows - 1 - i) * state.cell}px;width:${state.cell}px;height:${state.cell}px`;
         if (dim?.[col]?.includes?.(row)) b.classList.add('target');
         field.insertBefore(b, threadsEl);
       }
@@ -202,16 +205,16 @@ export function createBoard(ctx, cfg) {
 
   /** The glass pane of a mirror puzzle, and the marks where a fixed follower enters (docs 3.7, 4.2). */
   function drawOverlays() {
-    const x0 = FRAME + COMB_W;
+    const x0 = FRAME + state.combW;
     const vis = paneCol != null && paneCol - state.view >= 0 && paneCol - state.view <= state.W;
     pane.hidden = !vis;
-    if (vis) pane.style.cssText = `left:${x0 + (paneCol - state.view) * state.cell - 3}px;top:${FRAME}px;height:${ROWS * state.cell}px`;
+    if (vis) pane.style.cssText = `left:${x0 + (paneCol - state.view) * state.cell - 3}px;top:${FRAME}px;height:${state.rows * state.cell}px`;
     marksEl.innerHTML = '';
     for (const m of marks) {
       const x = m.col - state.view;
       if (x < 0 || x > state.W) continue;
       const e = el('div', 'followmark');
-      e.style.cssText = `left:${x0 + x * state.cell - 1}px;top:${FRAME}px;height:${ROWS * state.cell}px`;
+      e.style.cssText = `left:${x0 + x * state.cell - 1}px;top:${FRAME}px;height:${state.rows * state.cell}px`;
       e.innerHTML = `<b>${m.label}</b>`;
       marksEl.append(e);
     }
@@ -233,14 +236,17 @@ export function createBoard(ctx, cfg) {
   function layout(L) {
     state.L = L;
     state.cell = L.cell;
+    state.rows = L.rows || ROWS;
+    state.combW = L.comb || COMB_W;
+    root.classList.toggle('short', !!L.short);
     state.W = Math.min(L.W, n());
     state.view = Math.max(0, Math.min(Math.max(0, n() - state.W), state.view));
     const p = L.plate;
     root.style.cssText = `left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;--cell:${state.cell}px`;
-    frame.innerHTML = frameSvg(p.w, p.h, state.cell);
-    comb.style.cssText = `left:${FRAME}px;top:${FRAME}px;width:${COMB_W}px;height:${ROWS * state.cell}px`;
-    field.style.cssText = `left:${FRAME + COMB_W}px;top:${FRAME}px;width:${state.W * state.cell}px;height:${ROWS * state.cell}px`;
-    threadsEl.style.cssText = `width:${state.W * state.cell}px;height:${ROWS * state.cell}px`;
+    frame.innerHTML = frameSvg(p.w, p.h, state.cell, state.rows, state.combW);
+    comb.style.cssText = `left:${FRAME}px;top:${FRAME}px;width:${state.combW}px;height:${state.rows * state.cell}px`;
+    field.style.cssText = `left:${FRAME + state.combW}px;top:${FRAME}px;width:${state.W * state.cell}px;height:${state.rows * state.cell}px`;
+    threadsEl.style.cssText = `width:${state.W * state.cell}px;height:${state.rows * state.cell}px`;
     buildComb();
     buildCells();
     pinsMap.forEach((pp) => pp.el.remove());
@@ -249,7 +255,7 @@ export function createBoard(ctx, cfg) {
     drawThreads();
     updatePan();
     drawOverlays();
-    [bar, bar2, bar3].forEach((b) => { b.style.cssText = `left:${FRAME + COMB_W}px;top:${FRAME - 4}px;height:${ROWS * state.cell + 8}px;width:14px`; });
+    [bar, bar2, bar3].forEach((b) => { b.style.cssText = `left:${FRAME + state.combW}px;top:${FRAME - 4}px;height:${state.rows * state.cell + 8}px;width:14px`; });
   }
 
   // --- threads (rounds) ---------------------------------------------------------
@@ -261,7 +267,7 @@ export function createBoard(ctx, cfg) {
   function drawThreads() {
     if (!threadList.length) { threadsEl.innerHTML = ''; return; }
     const w = state.W * state.cell;
-    const h = ROWS * state.cell;
+    const h = state.rows * state.cell;
     const cx = (col) => xOf(col) + state.cell / 2;
     const cy = (row) => yOf(row) + state.cell / 2;
     let s = '';
@@ -458,11 +464,11 @@ export function createBoard(ctx, cfg) {
 
   // --- the pan bead ------------------------------------------------------------
   function updatePan() {
-    const need = n() > state.W;
+    const need = n() > state.W && !state.L?.short;
     pan.hidden = !need;
     if (!need) return;
     const w = state.W * state.cell;
-    pan.style.cssText = `left:${FRAME + COMB_W}px;top:-6px;width:${w}px;height:20px`;
+    pan.style.cssText = `left:${FRAME + state.combW}px;top:-6px;width:${w}px;height:20px`;
     const bead = pan.querySelector('.pan-bead');
     const span = n() - state.W;
     const frac = span ? state.view / span : 0;
@@ -502,6 +508,7 @@ export function createBoard(ctx, cfg) {
     setView,
     get view() { return state.view; },
     get W() { return state.W; },
+    get rows() { return state.rows; },
     get cell() { return state.cell; },
     rebuild() { buildComb(); buildCells(); render(); drawThreads(); updatePan(); },
     setThreads,
@@ -519,8 +526,9 @@ export function createBoard(ctx, cfg) {
       const r = field.getBoundingClientRect();
       return { x: r.left + xOf(col) + state.cell / 2, y: r.top + yOf(row) + state.cell / 2 };
     },
-    ensureVisible(col) {
+    ensureVisible(col, row) {
       if (col < state.view || col >= state.view + state.W) setView(Math.max(0, col - Math.floor(state.W / 2)));
+      if (row !== undefined) cfg.slideTo?.(row);
     },
     pinEl: (col, row) => pinsMap.get(keyOf(col, row))?.el || null,
     destroy() { clearDrag(); root.remove(); },

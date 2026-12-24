@@ -21,6 +21,19 @@ export function createRibbon(ctx, { withSpeaker = false, cls = '' } = {}) {
   let current = { text: '', who: 'narrator', id: null };
   const hear = () => say(current.id, { text: current.text, who: current.who, silent: false, keep: true });
 
+  /** On the short bench (and a phone standing) the ribbon has a ceiling: the line shrinks (to 13 px at the least) until all of it is inside. */
+  function fit() {
+    text.style.fontSize = '';
+    text.style.lineHeight = '';
+    const short = root.classList.contains('short');
+    if (!(short || root.classList.contains('fitted')) || !root.isConnected) return;
+    for (let size = short ? 20 : 24; size >= 13; size -= 1) {
+      text.style.fontSize = `${size}px`;
+      text.style.lineHeight = `${Math.round(size * 1.2)}px`;
+      if (root.scrollHeight <= root.clientHeight + 1) break;
+    }
+  }
+
   function show(t, who = 'narrator') {
     text.textContent = t;
     const name = who && who !== 'narrator' && who !== 'none' ? (CAST[who]?.name || '') : '';
@@ -28,6 +41,7 @@ export function createRibbon(ctx, { withSpeaker = false, cls = '' } = {}) {
     tag.hidden = !name;
     if (name) tag.style.color = shade(LOOKS[who]?.coat || '#5E6BC4', -0.4);
     root.dataset.who = who || 'narrator';
+    fit();
   }
 
   function speak(t, who) {
@@ -61,5 +75,7 @@ export function createRibbon(ctx, { withSpeaker = false, cls = '' } = {}) {
     press(ctx, speaker, () => hear(), { quiet: true });
   }
 
-  return { el: root, say, show, hear, speaker, get current() { return current; }, text, clear() { text.textContent = ''; tag.hidden = true; current = { text: '', who: 'narrator', id: null }; } };
+  document.fonts?.ready?.then(() => fit());
+
+  return { el: root, fit, say, show, hear, speaker, get current() { return current; }, text, clear() { text.textContent = ''; tag.hidden = true; current = { text: '', who: 'narrator', id: null }; } };
 }

@@ -54,7 +54,7 @@ function cleanFree(raw, figs) {
     gear: oneOf(d.gear, Object.keys(GEARS), 'walk'),
     follow: int(d.follow, 0, n - 1, 0),
     voices: oneOf(Number(d.voices), [2, 3], 2),
-    rowOffset: oneOf(Number(d.rowOffset), [0, 2, 4], 0),
+    rowOffset: oneOf(Number(d.rowOffset), [0, 2, 4, 6], 0),
     tone: oneOf(d.tone, ['comb', 'bells'], 'comb'),
     figurine: oneOf(d.figurine, figs, 'sun'),
   };
