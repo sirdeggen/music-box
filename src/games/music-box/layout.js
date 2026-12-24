@@ -312,14 +312,16 @@ export function cardMetrics(width, height, insets = {}, title = 'The Workshop Wa
   const phone = width < 600;
   const land = width > height;
   const short = land && height < 500;
-  const pw = Math.min(land ? 820 : 700, width - 24);
+  // on a short window Home and Back stand at the top left, so the lettering stands right of them
+  const left = short ? i.left + 12 + 2 * 84 + 8 : (width - Math.min(land ? 820 : 700, width - 24)) / 2;
+  const pw = short ? Math.min(820, width - left - i.right - 12) : Math.min(land ? 820 : 700, width - 24);
   const tsize = phone ? Math.round(width * 0.2) : short ? Math.max(48, Math.round(height * 0.15)) : land ? 124 : 112;
   const top = i.top + (phone ? 96 : short ? 20 : land ? 56 : 120);
   const lines = Math.max(1, Math.ceil((title.length * tsize * 0.36) / pw));
   const psize = short ? 20 : 26;
   const pLines = Math.max(1, Math.ceil((place.length * psize * 0.5) / Math.min(640, pw)));
   const textH = 28 + lines * tsize * 1.05 + pLines * (psize + 6);
-  return { pw, tsize, top, lines, psize, textH, bottom: top + textH };
+  return { pw, left, tsize, top, lines, psize, textH, bottom: top + textH };
 }
 
 /**

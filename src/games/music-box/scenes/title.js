@@ -94,8 +94,20 @@ export function mount(ctx) {
     // on a phone the name is one line under the buttons, scaled to the width, never wrapped
     frost.classList.remove('stack');
     frost.querySelectorAll('.t1, .t2').forEach((e) => { e.textContent = 'Music Box'; });
-    const tSize = land ? (h < 500 ? Math.floor(h * 0.21) : 128) : phone ? Math.floor((w - 32) / 4.55) : 104;
-    frost.style.cssText = phone ? `left:${Math.max(insets.left, 0) + 12}px;top:${insets.top + 100}px;font-size:${tSize}px` : land ? `left:${Math.max(insets.left + 12, w * 0.105)}px;top:${h < 500 ? h * 0.05 + insets.top : h * 0.115 + insets.top / 2}px;font-size:${tSize}px` : `left:${w * 0.1}px;top:${h * 0.07 + insets.top}px;font-size:${tSize}px`;
+    // a phone on its side: the name stands between Home and the three squares, above the buttons
+    const shortLand = land && h < 500;
+    let tSize = land ? (shortLand ? Math.floor(h * 0.21) : 128) : phone ? Math.floor((w - 32) / 4.55) : 104;
+    let tLeft = Math.max(insets.left + 12, w * 0.105);
+    let tTop = shortLand ? h * 0.05 + insets.top : h * 0.115 + insets.top / 2;
+    if (shortLand) {
+      tLeft = insets.left + 12 + 72 + 12;
+      tTop = insets.top + 10;
+      tSize = Math.min(tSize, Math.floor((T.top[2].x - 12 - tLeft) / 4.55));
+      const S0 = titleSlab(w, h, insets, { hasStory, others: [newBtn, freeBtn, cabBtn].filter(Boolean).length });
+      // the buttons never cover the lettering: it stands above them when they reach under it
+      if (S0 && S0.x < tLeft + tSize * 4.55 && S0.y < tTop + tSize * 1.2) tSize = Math.max(40, Math.floor((S0.y - 6 - tTop) / 1.2));
+    }
+    frost.style.cssText = phone ? `left:${Math.max(insets.left, 0) + 12}px;top:${insets.top + 100}px;font-size:${tSize}px` : land ? `left:${tLeft}px;top:${tTop}px;font-size:${tSize}px` : `left:${w * 0.1}px;top:${Math.max(h * 0.07, 96) + insets.top}px;font-size:${tSize}px`;
     // the big box on the bench
     const bw = land ? Math.min(500, w * 0.5) : Math.min(520, w * 0.78);
     const bh = bw * 290 / 460;

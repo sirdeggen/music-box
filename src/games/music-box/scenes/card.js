@@ -40,7 +40,7 @@ export function mount(ctx, params) {
     const M = cardMetrics(w, h, insets, c.name, c.place);
     const pw = M.pw;
     const top = M.top;
-    plaque.style.cssText = `left:${(w - pw) / 2}px;top:${top}px;width:${pw}px;--tsize:${M.tsize}px;--psize:${M.psize}px`;
+    plaque.style.cssText = `left:${M.left}px;top:${top}px;width:${pw}px;--tsize:${M.tsize}px;--psize:${M.psize}px`;
     const bottom = h - insets.bottom - 12;
     const bh = phone ? 72 : 84;
     place(nextBtn, { x: phone ? (w - 200) / 2 : w - insets.right - 28 - 200, y: bottom - bh - (phone ? 4 : 8), w: 200 });
