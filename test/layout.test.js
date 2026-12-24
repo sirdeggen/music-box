@@ -144,3 +144,25 @@ test('story shelf: every box has a place inside the cabinet, at phone, tablet an
   const side = storyShelfPlan({ innerW: 560, cabHMax: 230, count: 6, sizeW: 280, minW: 70 });
   assert.equal(side.rows, 1);
 });
+
+import { pagedShelfPlan } from '../src/games/music-box/layout.js';
+
+test('a cabinet pages its boxes: every box is a finger wide, and the arrows are only there when there is a second page', () => {
+  // a phone on its side: one shelf, arrows at its ends
+  for (const [innerW, hAvail] of [[430, 120], [520, 150], [240, 120], [700, 200]]) for (const total of [1, 3, 4, 7, 8, 15]) {
+    const p = pagedShelfPlan({ innerW, hAvail, total, rowsMax: 1, sideArrows: true });
+    assert.ok(p.sw >= 60 && p.sw <= 110, `box of ${p.sw}`);
+    assert.equal(p.arrows === 'none', p.pages === 1, 'arrows exactly when there are pages');
+    assert.ok(p.perPage * p.pages >= total, 'every box has a page');
+    const used = p.arrows === 'sides' ? innerW - 2 * 70 : innerW;
+    assert.ok(p.perRow * p.sw + (p.perRow - 1) * 10 <= Math.max(used, p.sw), `a row of ${p.perRow} boxes of ${p.sw} fits ${used}`);
+  }
+  // a phone standing: up to three shelves, arrows under them
+  const tall = pagedShelfPlan({ innerW: 300, hAvail: 420, total: 15, rowsMax: 3, sideArrows: false });
+  assert.ok(tall.sw >= 60 && tall.rows >= 1 && tall.rows <= 3);
+  assert.ok(tall.pages >= 1);
+  // few boxes in a roomy frame: one page, the biggest box
+  const roomy = pagedShelfPlan({ innerW: 700, hAvail: 260, total: 3, rowsMax: 1 });
+  assert.equal(roomy.pages, 1);
+  assert.equal(roomy.sw, 110);
+});

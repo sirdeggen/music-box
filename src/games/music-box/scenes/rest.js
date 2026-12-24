@@ -4,7 +4,7 @@ import { PUZZLES, META } from '../puzzles.js';
 import { GIFTS, trayOf, FREE_FIGURINES, giftOf, warmthOf } from '../gifts.js';
 import { storyBoxes, PLACES } from '../story.js';
 import { crackleSvg, C } from '../art/kit.js';
-import { storyShelfPlan } from '../layout.js';
+import { pagedShelfPlan, storyShelfPlan } from '../layout.js';
 import { figurineInner, figurineSvg, globeSvg, wrenSvg } from '../art/props.js';
 import { personSvg } from '../art/people.js';
 import { createRibbon } from '../ribbon.js';
@@ -83,6 +83,7 @@ export function mount(ctx, params) {
   const wren = el('div', 'wrenwrap');
   wren.innerHTML = wrenSvg();
   let overlay = null;
+  let shelfPage = 0;
 
   let boxes = storyBoxes(save);
   const tiles = story.tiles;
@@ -112,12 +113,19 @@ export function mount(ctx, params) {
     const cx = land ? w - insets.right - 12 - (side ? colW : 0) - (cwMax - cw) / 2 - cw : (w - cw) / 2;
     const band = land ? 0 : Math.round(ahA * 0.78);
     const ch2 = h - top - insets.bottom - rowH - ribbonH - 28 - band;
-    const cabHMax = ch2 - 70;
+    // standing, the crown of the cabinet keeps clear of Home and Back by a finger's width
+    const lift = land ? 0 : 18;
+    const cabHMax = ch2 - 70 - lift;
     const innerW = cw - 56;
     const perRow = land ? 6 : 4;
     const nMine = Math.ceil(save.boxes.length / perRow);
     const PLINTH = 36;
-    const plan = storyShelfPlan({ innerW, cabHMax, count: boxes.length, sizeW, nMine, minW: phone ? 70 : 72 });
+    // a cabinet which cannot show every box whole, a finger wide, has pages (pagedShelfPlan), not a scroll bar
+    const shortCab = land && h < 520;
+    const tallPhone = !land && phone;
+    const totalBoxes = boxes.length + save.boxes.length;
+    const sp = shortCab || tallPhone ? pagedShelfPlan({ innerW: innerW - 8, hAvail: cabHMax - 40 - (tiles.length ? 84 : 20), total: totalBoxes, rowsMax: shortCab ? 1 : 3, sideArrows: shortCab }) : null;
+    const plan = sp ? { rows: sp.rows, perRow: sp.perRow, sw: sp.sw } : storyShelfPlan({ innerW, cabHMax, count: boxes.length, sizeW, nMine, minW: phone ? 70 : 72 });
     const storyRows = plan.rows;
     const ns = plan.perRow;
     const sw = plan.sw;
@@ -125,14 +133,44 @@ export function mount(ctx, params) {
         const mw = phone ? sw : Math.max(72, Math.min(170, (innerW - (perRow - 1) * 12) / perRow, (shH * 110) / 150));
     // the cabinet is as tall as its shelves (and Orlo's drawer, when it has one), centred in the room it has
     const shelfH = (width) => (width * 150) / 110 + PLINTH + 34;
-    const needed = 40 + storyRows * shelfH(sw) + nMine * shelfH(mw) + (tiles.length ? 84 : 20);
+    const needed = 40 + storyRows * shelfH(sw) + (sp ? 0 : nMine * shelfH(mw)) + (tiles.length || (sp && sp.pages > 1 && sp.arrows === 'bottom') ? 84 : 20);
     const cabH = Math.round(Math.min(cabHMax, Math.max(needed, 300)));
-    cab.style.cssText = `left:${cx}px;top:${top + 80 + Math.round((cabHMax - cabH) / 2)}px;width:${cw}px;height:${cabH}px`;
+    cab.style.cssText = `left:${cx}px;top:${top + 80 + lift + Math.round((cabHMax - cabH) / 2)}px;width:${cw}px;height:${cabH}px`;
     cab.innerHTML = '';
     const frame = el('div', 'cabframe');
     frame.innerHTML = `<svg class="cabsvg" viewBox="0 0 ${cw} ${cabH}" width="${cw}" height="${cabH}" aria-hidden="true" style="overflow:visible"><defs><linearGradient id="cabin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F0FA"/><stop offset=".55" stop-color="#D5D9F3"/><stop offset="1" stop-color="#B7BEEA"/></linearGradient><linearGradient id="cabglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.lamp}" stop-opacity=".5"/><stop offset=".5" stop-color="${C.lamp}" stop-opacity=".1"/><stop offset="1" stop-color="${C.lav}" stop-opacity=".12"/></linearGradient><radialGradient id="cabwin" cx=".5" cy=".2" r=".6"><stop offset="0" stop-color="${C.frost}" stop-opacity=".5"/><stop offset="1" stop-color="${C.frost}" stop-opacity="0"/></radialGradient></defs><rect x="1" y="1" width="${cw - 2}" height="${cabH - 2}" rx="30" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="1.6"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabin)"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabglow)"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabwin)"/>${cabinetTrim(cw, cabH)}${crackleSvg(cw, cabH, 11, 0.16)}<path d="M26 22 H${cw - 26}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></svg>`;
     cab.append(frame, el('div', 'doorL'), el('div', 'doorR'));
     const shelves = el('div', 'shelves');
+    if (sp) {
+      // the shelves, in pages: the workshop's boxes first, then her own
+      const all = [...boxes.map((b) => ({ ...b, id: b.id, story: true })), ...save.boxes.map((b) => ({ id: b.id, figurine: b.figurine, state: b, story: false }))];
+      shelfPage = Math.max(0, Math.min(sp.pages - 1, shelfPage));
+      const pageItems = all.slice(shelfPage * sp.perPage, shelfPage * sp.perPage + sp.perPage);
+      const per = sp.perRow;
+      const rowsHere = Math.max(1, Math.ceil(pageItems.length / per));
+      for (let r = 0; r < rowsHere; r += 1) {
+        const sh = el('div', 'shelf story onepage');
+        if (r === 0) sh.dataset.test = 'shelf-story';
+        pageItems.slice(r * per, r * per + per).forEach((b) => sh.append(boxButton(b, sw)));
+        sh.style.minHeight = `${sw * (150 / 110)}px`;
+        sh.style.margin = '0 auto';
+        shelves.append(sh, railEl());
+      }
+      shelves.classList.add('single');
+      shelves.style.bottom = tiles.length || sp.arrows === 'bottom' ? '84px' : '26px';
+      cab.append(shelves);
+      if (sp.arrows !== 'none') {
+        const mk = (key, dir) => {
+          const b = sq(ctx, { name: key, label: key === 'earlier' ? 'Before' : 'More', aria: key === 'earlier' ? 'Earlier boxes' : 'More boxes', test: `shelf-${key}`, size: 60, onPress: () => { shelfPage = Math.max(0, Math.min(sp.pages - 1, shelfPage + dir)); layoutCabinet(); } });
+          b.classList.add('shelfarrow', 'short');
+          b.classList.toggle('edge', dir < 0 ? shelfPage <= 0 : shelfPage >= sp.pages - 1);
+          if (sp.arrows === 'sides') b.style.top = `${Math.round(cabH / 2 - 60)}px`; else b.style.top = `${cabH - 16 - 60}px`;
+          b.style[dir < 0 ? 'left' : 'right'] = sp.arrows === 'sides' ? '-2px' : '12px';
+          return b;
+        };
+        cab.append(mk('earlier', -1), mk('later', 1));
+      }
+    } else {
     // the workshop shelf: only boxes she has given
     const sh1 = el('div', 'shelf story');
     sh1.dataset.test = 'shelf-story';
@@ -156,6 +194,7 @@ export function mount(ctx, params) {
     shelves.style.bottom = tiles.length ? '84px' : '26px';
     cab.append(shelves);
     requestAnimationFrame(() => { shelves.classList.toggle('scrolls', shelves.scrollHeight > shelves.clientHeight + 2); });
+    }
     // Orlo's drawer (only once the first tile is given)
     drawerEl.innerHTML = '';
     if (tiles.length) {
@@ -173,7 +212,7 @@ export function mount(ctx, params) {
     if (side) {
       const items = [...row.children];
       const n = items.length;
-      row.style.cssText = `left:${w - insets.right - 12 - colW}px;top:${top + 80}px;width:${colW}px;height:${n * 64 + (n - 1) * 8}px;flex-direction:column;gap:8px`;
+      row.style.cssText = `left:${w - insets.right - 12 - colW}px;top:${top}px;width:${colW}px;height:${n * 64 + (n - 1) * 8}px;flex-direction:column;gap:8px`;
       items.forEach((b) => { b.style.position = 'relative'; b.style.width = `${colW}px`; b.style.minWidth = '0'; b.style.height = '64px'; b.style.padding = '0 12px'; });
     } else if (isRest) {
       const items = [...row.children];
@@ -194,7 +233,7 @@ export function mount(ctx, params) {
     const af = figureBox(personSvg('audrey', { pose: boxes.length ? 'glad' : 'idle' }), { x: land ? insets.left + 12 + (sideW - 12) / 2 : insets.left + ah * 0.35 + 8, bottom: h - ry + 14, h: ah });
     audrey.append(af);
     if (!audrey.parentNode) root.append(audrey);
-    wren.style.cssText = `position:absolute;left:${cx + cw - 110}px;top:${top + 80 - 52}px;width:78px;height:70px;z-index:3`;
+    wren.style.cssText = `position:absolute;left:${cx + cw - 110}px;top:${top + 80 + lift - 52}px;width:78px;height:70px;z-index:3`;
     if (!wren.parentNode) root.append(wren);
   }
   const railEl = () => { const r = el('div', 'shrail'); return r; };

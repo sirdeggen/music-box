@@ -615,3 +615,7 @@
 .askpanel { width: min(560px, calc(100% - 24px)); box-sizing: border-box; }
 .askpanel .askrow .pill { min-width: 0; max-width: 100%; }
 .notepanel .closer { flex: none; }
+.shelfarrow { z-index: 4; }
+.shelfarrow.edge { opacity: .5; }
+.shelfarrow svg.ic { width: 28px; height: 28px; }
+.shelfarrow .lb { font-size: 14px; }

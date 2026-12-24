@@ -268,6 +268,41 @@ export function storyShelfPlan({ innerW, cabHMax, count, sizeW, nMine = 0, minW 
 }
 
 /**
+ * A cabinet with too many boxes for its frame does not scroll (nothing hints that it does): it has pages. The boxes she has made
+ * (the workshop's first, then her own) stand on one to three shelves, as large as the shelves are tall (110 px wide at most, 60 at
+ * least), and when they do not all fit there are pages, turned by two big arrows: at the shelf's two ends on a short window,
+ * under the shelves on a tall one. The plan with the fewest pages wins, then the largest boxes.
+ * @returns {{ rows:number, sw:number, perRow:number, perPage:number, pages:number, arrows:'none'|'sides'|'bottom' }}
+ */
+export function pagedShelfPlan({ innerW, hAvail, total, rowsMax = 1, gap = 10, arrow = 60, minW = 60, maxW = 110, extra = 70, sideArrows = true }) {
+  const count = Math.max(1, total);
+  const plan = (rows, arrows) => {
+    const h = arrows === 'bottom' ? hAvail - (arrow + 8) : hAvail;
+    const sw = Math.min(maxW, Math.floor(((h / rows - extra) * 110) / 150));
+    if (sw < minW) return null;
+    const room = arrows === 'sides' ? innerW - 2 * (arrow + gap) : innerW;
+    const perRow = Math.max(1, Math.floor((room + gap) / (sw + gap)));
+    const perPage = perRow * rows;
+    return { rows, sw, perRow, perPage, pages: Math.ceil(count / perPage), arrows };
+  };
+  let best = null;
+  const better = (a, b) => !b || a.pages < b.pages || (a.pages === b.pages && a.sw > b.sw);
+  for (let rows = 1; rows <= rowsMax; rows += 1) {
+    const one = plan(rows, 'none');
+    if (one && one.pages === 1 && better(one, best)) best = one;
+  }
+  if (best) return { ...best, perRow: Math.min(best.perRow, Math.ceil(count / best.rows)) };
+  for (let rows = 1; rows <= rowsMax; rows += 1) {
+    const paged = plan(rows, sideArrows ? 'sides' : 'bottom');
+    if (paged && better(paged, best)) best = paged;
+  }
+  // no size is comfortable: the smallest box that is still a finger wide, on as many shelves as there are
+  if (best) return best;
+  const pages = Math.ceil(count / rowsMax);
+  return { rows: rowsMax, sw: minW, perRow: 1, perPage: rowsMax, pages, arrows: pages === 1 ? 'none' : sideArrows ? 'sides' : 'bottom' };
+}
+
+/**
  * The chapter card's lettering: the size of the title, where the plaque starts and how much room the words take, so that the
  * title, the place line and Next never share a place on a short window (a phone on its side used to letter 124 px words over Next).
  * `lines` is the title's line count at that size, estimated from its length (Great Vibes is about 0.36 em a letter).
