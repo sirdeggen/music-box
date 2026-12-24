@@ -699,3 +699,18 @@
 .giftscene .ribbon.short { padding: 6px 12px; }
 .giftscene .ribbon.short .rtext { font-size: 20px; line-height: 24px; }
 .giftscene .ribbon.short .who { font-size: 14px; line-height: 16px; margin-bottom: 0; }
+
+/* ----- 5.1 on a short window ----- */
+.tilesscene.short .gtile, .tilesscene.short .gtile.big { width: 96px; height: 90px; }
+.tilesscene.short .gtile .giver { width: 34px; height: 44px; border-radius: 17px; left: 4px; top: 6px; }
+.tilesscene.short .gtile .nm { top: 52px; left: 0; width: 42px; font-size: 12px; line-height: 14px; }
+.tilesscene.short .gtile .mini { right: 4px; top: 6px; }
+.tilesscene.short .gtile .slotbead { width: 22px; height: 22px; font-size: 13px; left: 5px; bottom: 5px; }
+.tilesscene.short .gslot > b { width: 22px; height: 22px; font-size: 13px; left: 6px; top: 4px; }
+.tilesscene.short .sq { border-radius: 18px; gap: 2px; border-width: 2px; }
+.tilesscene.short .sq .lb { font-size: 13px; }
+.tilesscene.short .sq svg.ic { width: 26px; height: 26px; }
+.tilesscene.short .ribbon.slim { padding: 4px 12px; border-radius: 18px; }
+.tilesscene.short .ribbon .rtext { font-size: 20px; line-height: 24px; }
+.tilesscene.short .ribbon .who { font-size: 13px; line-height: 14px; margin-bottom: 0; }
+.tilesscene.short .pill { padding: 0 14px 0 12px; gap: 8px; }

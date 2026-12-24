@@ -51,6 +51,7 @@ export function mount(ctx, params) {
   let hintRung = 0;
   let linesLeft = [];
   let playing = false;
+  let shortMode = false;
   const given = IDS.filter((t) => replay || save.story.solved['5.1'] || save.story.tiles.includes(t));
   const tileData = (id) => P.tiles[id];
 
@@ -68,7 +69,7 @@ export function mount(ctx, params) {
     t.dataset.id = id;
     t.setAttribute('aria-label', `A tune from ${CAST[GIVERS[id]].name}`);
     const slot = P.solution.order.indexOf(id) + 1;
-    t.innerHTML = `<span class="giver">${personSvg(GIVERS[id], { crop: 'waist', noProp: true, pose: 'idle' })}</span><span class="mini">${miniPlate(id, big ? 12 : 11)}</span><span class="nm">${CAST[GIVERS[id]].name}</span>${!ctx.store.save.settings.sound ? `<i class="slotbead">${slot}</i>` : ''}`;
+    t.innerHTML = `<span class="giver">${personSvg(GIVERS[id], { crop: 'waist', noProp: true, pose: 'idle' })}</span><span class="mini">${miniPlate(id, shortMode ? 7 : big ? 12 : 11)}</span><span class="nm">${CAST[GIVERS[id]].name}</span>${!ctx.store.save.settings.sound ? `<i class="slotbead">${slot}</i>` : ''}`;
     t.addEventListener('pointerdown', (e) => beginDrag(e, id, t));
     return t;
   }
@@ -92,9 +93,51 @@ export function mount(ctx, params) {
     setLamp(lamp, { ok: P.rules.every((r) => ruleTest(r, { pins: [], order: order.filter(Boolean).length === 4 ? order : [], played: {} }).ok), beads: 4, lit: heard ? correct : 0, label: 'Same tune' });
     humBtn.classList.toggle('look', false);
   }
+  const cylSvg = (gridW, rows, shh) => `<svg viewBox="0 0 ${gridW + 44} ${rows * shh + (rows - 1) * 12 + 36}" width="${gridW + 44}" height="${rows * shh + (rows - 1) * 12 + 36}" aria-hidden="true" preserveAspectRatio="none"><defs><linearGradient id="cyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D3C9"/><stop offset=".3" stop-color="#E3A59B"/><stop offset=".6" stop-color="#B8706A"/><stop offset=".85" stop-color="#E3A59B"/><stop offset="1" stop-color="#8A4C4A"/></linearGradient></defs><rect x="0" y="4" width="${gridW + 44}" height="${rows * shh + (rows - 1) * 12 + 28}" rx="26" fill="url(#cyg)"/><rect x="10" y="12" width="${gridW + 24}" height="${rows * shh + (rows - 1) * 12 + 12}" rx="18" fill="#F4F1F8" opacity=".5"/>${[0, 1].map((k) => { const cx = k ? gridW + 44 - 12 : 12; const ch = rows * shh + (rows - 1) * 12 + 28; return `<rect x="${cx - 12}" y="4" width="24" height="${ch}" rx="10" fill="url(#cyg)"/><rect x="${cx - 12}" y="4" width="24" height="${ch}" rx="10" fill="none" stroke="#8A4C4A" stroke-opacity=".6" stroke-width="2"/>${Array.from({ length: Math.floor(ch / 22) }, (_, i) => `<circle cx="${cx}" cy="${18 + i * 22}" r="3.4" fill="#8A4C4A" opacity=".6"/>`).join('')}`; }).join('')}${Array.from({ length: Math.floor((gridW + 24) / 22) }, (_, i) => `<circle cx="${22 + i * 22}" cy="9" r="2.6" fill="${C.roseL}"/>`).join('')}</svg>`;
+  /** A phone on its side: Home, Hear and the line along the top, the four slots and the tray in the middle, the four buttons in a column at the right. */
+  function layoutShort() {
+    const { w, h, insets } = ctx.view;
+    stage.draw(w, h, { floor: 0.9 });
+    const L = insets.left + 8;
+    const R = w - insets.right - 8;
+    const T = insets.top + 8;
+    const B = h - insets.bottom - 8;
+    place(home, { x: L, y: T, w: 60, h: 60 });
+    place(ribbon.speaker, { x: L + 66, y: T, w: 60, h: 60 });
+    place(ribbon.el, { x: L + 132, y: T, w: R - L - 132, h: 60 });
+    ribbon.el.classList.add('slim', 'short');
+    ribbon.el.style.maxHeight = '60px';
+    ribbon.fit();
+    const colTop = T + 68;
+    const bx = R - 60;
+    [undoBtn, helpBtn, humBtn, playBtn].forEach((b, k) => place(b, { x: bx, y: colTop + k * 64, w: 60, h: 60 }));
+    const areaR = bx - 10;
+    const gap = 8;
+    const sw = Math.min(150, Math.floor((areaR - L - 3 * gap - 16) / 4));
+    const shh = 96;
+    const gridW = 4 * sw + 3 * gap;
+    const gx = L + 8 + (areaR - L - 16 - gridW) / 2;
+    const gy = colTop + 18;
+    slotsEl.style.cssText = `position:absolute;left:${gx}px;top:${gy}px;width:${gridW}px;display:grid;grid-template-columns:repeat(4,${sw}px);gap:${gap}px;justify-content:center`;
+    slotsEl.style.setProperty('--sh', `${shh}px`);
+    cyl.style.cssText = `position:absolute;left:${gx - 22}px;top:${gy - 18}px;width:${gridW + 44}px;height:${shh + 36}px`;
+    cyl.innerHTML = cylSvg(gridW, 1, shh);
+    const ty = gy + shh + 26;
+    trayEl.style.cssText = `position:absolute;left:${gx - 14}px;top:${ty}px;width:${gridW + 28}px;height:${B - 52 - ty}px;display:flex;gap:${gap}px;justify-content:center;align-items:center;padding:0 10px;box-sizing:border-box`;
+    place(lamp, { x: L, y: B - 44 });
+    place(nextBtn, { x: areaR - 170, y: B - 60, w: 170, h: 60 });
+    place(wren, { x: -200, y: -200, w: 78, h: 70 });
+    figs.innerHTML = '';
+    render();
+  }
   function layout() {
     const { w, h, insets } = ctx.view;
     const land = w > h;
+    shortMode = land && h < 500;
+    root.classList.toggle('short', shortMode);
+    if (shortMode) return layoutShort();
+    ribbon.el.classList.remove('short');
+    ribbon.el.style.maxHeight = '';
     stage.draw(w, h, { floor: 0.9 });
     const top = insets.top + 12;
     place(home, { x: insets.left + 12, y: top });
@@ -122,7 +165,7 @@ export function mount(ctx, params) {
     slotsEl.style.setProperty('--sh', `${shh}px`);
     const rows = land ? 1 : 2;
     cyl.style.cssText = `position:absolute;left:${gx - 22}px;top:${gy - 18}px;width:${gridW + 44}px;height:${rows * shh + (rows - 1) * 12 + 36}px`;
-    cyl.innerHTML = `<svg viewBox="0 0 ${gridW + 44} ${rows * shh + (rows - 1) * 12 + 36}" width="${gridW + 44}" height="${rows * shh + (rows - 1) * 12 + 36}" aria-hidden="true" preserveAspectRatio="none"><defs><linearGradient id="cyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D3C9"/><stop offset=".3" stop-color="#E3A59B"/><stop offset=".6" stop-color="#B8706A"/><stop offset=".85" stop-color="#E3A59B"/><stop offset="1" stop-color="#8A4C4A"/></linearGradient></defs><rect x="0" y="4" width="${gridW + 44}" height="${rows * shh + (rows - 1) * 12 + 28}" rx="26" fill="url(#cyg)"/><rect x="10" y="12" width="${gridW + 24}" height="${rows * shh + (rows - 1) * 12 + 12}" rx="18" fill="#F4F1F8" opacity=".5"/>${[0, 1].map((k) => { const cx = k ? gridW + 44 - 12 : 12; const ch = rows * shh + (rows - 1) * 12 + 28; return `<rect x="${cx - 12}" y="4" width="24" height="${ch}" rx="10" fill="url(#cyg)"/><rect x="${cx - 12}" y="4" width="24" height="${ch}" rx="10" fill="none" stroke="#8A4C4A" stroke-opacity=".6" stroke-width="2"/>${Array.from({ length: Math.floor(ch / 22) }, (_, i) => `<circle cx="${cx}" cy="${18 + i * 22}" r="3.4" fill="#8A4C4A" opacity=".6"/>`).join('')}`; }).join('')}${Array.from({ length: Math.floor((gridW + 24) / 22) }, (_, i) => `<circle cx="${22 + i * 22}" cy="9" r="2.6" fill="${C.roseL}"/>`).join('')}</svg>`;
+    cyl.innerHTML = cylSvg(gridW, rows, shh);
     // the tray of tiles below the slots, or at the right
     const ty = gy + rows * shh + (rows - 1) * 12 + 36;
     trayEl.style.cssText = `position:absolute;left:${(w - Math.min(w - 24, 4 * 132 + 36)) / 2}px;top:${Math.min(ty + 26, bottom - bw - 12 - 136)}px;width:${Math.min(w - 24, 4 * 132 + 36)}px;height:132px;display:flex;gap:12px;justify-content:center;align-items:center;padding:6px 12px;border-radius:24px`;
