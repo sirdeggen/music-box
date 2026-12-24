@@ -506,6 +506,12 @@ export function mountBench(ctx, params) {
     const f = friendEl.querySelector('svg.fig');
     if (f && P.friend !== 'orlo') setPose(f, pose);
   }
+  /** About how wide each lamp (or each free tool) is, so that a narrow portrait window can give them a second row. */
+  function lampWidths() {
+    if (freeMode) return Array.from({ length: 7 + (save.story.solved['4.3'] ? 1 : 0) }, () => 72);
+    if (P.id === '2.4') return [];
+    return lampDefs().map(([tag]) => 66 + 9.2 * TAGS[tag][1].length);
+  }
   function doLayout() {
     view = ctx.view;
     const keys = controlKeys();
@@ -516,7 +522,7 @@ export function mountBench(ctx, params) {
     L = short
       ? shortBench(view.w, view.h, view.insets, compactSpec)
       : phone ? phoneBench(view.w, view.h, view.insets, compactSpec)
-      : benchLayout(view.w, view.h, view.insets, { n: nCols(), controls: keys, lamps, free: freeMode, friend: !freeMode && !!P.friend });
+      : benchLayout(view.w, view.h, view.insets, { n: nCols(), controls: keys, lamps, free: freeMode, friend: !freeMode && !!P.friend, lampWidths: lampWidths(), marks: freeMode || META[P.id].ui.some((u) => u.startsWith('follower')) });
     ctx.layout = L;
     root.classList.toggle('short', !!L.short);
     root.classList.toggle('phone', !!L.phone);
@@ -559,7 +565,7 @@ export function mountBench(ctx, params) {
     lampsRow.classList.toggle('chips', !!L.short);
     lampsRow.style.setProperty('--chip', `${L.short && L.chips[0] ? L.chips[0].h : 44}px`);
     lampsRow.style.justifyContent = !freeMode && META[P.id].ui.includes('follower') ? 'flex-start' : 'center';
-    lampsRow.classList.toggle('two', L.compact && (freeMode || lampDefs().length > 2));
+    lampsRow.classList.toggle('two', (L.compact && (freeMode || lampDefs().length > 2)) || L.lampRows > 1);
     lampsRow.classList.toggle('tight', !!L.tight);
     buildLamps();
     // plate
@@ -580,6 +586,7 @@ export function mountBench(ctx, params) {
     else place(nextBtn, { x: L.play.x - 12 - 170, y: L.play.y, w: 170 });
     nextBtn.style.minWidth = '0';
     refreshControls();
+    hideBeside();
     updateLamps({ silent: true });
     board.render();
     refreshThreads();
@@ -1202,7 +1209,13 @@ export function mountBench(ctx, params) {
     const first = linesLeft.shift();
     if (first) ribbon.say(first);
     for (const k of ['dish', 'undo', 'help']) if (ctl[k]) ctl[k].hidden = true;
+    hideBeside();
     nextBtn.hidden = false;
+  }
+  /** In portrait Next stands where Earlier and Later stand: once the puzzle is solved they make way for it. */
+  function hideBeside() {
+    if (!L || L.landscape || L.short) return;
+    for (const k of ['earlier', 'later']) if (ctl[k]) ctl[k].hidden = !!solvedNow;
   }
   function advance() {
     if (linesLeft.length) { ribbon.say(linesLeft.shift()); return; }

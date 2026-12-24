@@ -184,3 +184,19 @@ test('beats that do not fit are reached with two big squares, Earlier and Later,
     }
   }
 });
+
+import { rowsFor } from '../src/games/music-box/layout.js';
+
+test('lamps and free tools that are wider than the window take a second row, so none is cut', () => {
+  assert.equal(rowsFor([150, 118, 110, 150, 148], 744, 8), 1, 'five lamps fit 768 px');
+  assert.equal(rowsFor([150, 118, 110, 150, 148], 576, 8), 2, 'but not 600 px');
+  assert.equal(rowsFor(Array(8).fill(72), 576, 10), 2, 'eight free tools do not fit one row of 600 px');
+  assert.equal(rowsFor([], 500), 1);
+  const widths = [150, 118, 110, 150, 148];
+  const L = benchLayout(600, 1400, { top: 0, right: 0, bottom: 0, left: 0 }, { n: 9, controls: KEYS, lamps: 5, lampWidths: widths });
+  assert.equal(L.lampRows, 2);
+  assert.ok(L.lamps.h >= 2 * 64, 'the lamp row is tall enough for two rows');
+  assert.ok(L.lamps.y >= L.ribbon.y + L.ribbon.h - 0.5 || L.lamps.y + L.lamps.h <= L.plate.y, 'the lamps stay above the plate');
+  assert.ok(!overlap(L.lamps, L.plate), 'lamps clear of the plate');
+  assert.ok(!overlap(L.lamps, L.ribbon), 'lamps clear of the line');
+});

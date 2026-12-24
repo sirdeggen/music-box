@@ -29,6 +29,16 @@ export const IPAD_VIEWS = [
 const ins = (i = {}) => ({ top: i.top || 0, right: i.right || 0, bottom: i.bottom || 0, left: i.left || 0 });
 const box = (x, y, w, h) => ({ x, y, w, h });
 
+/** How many rows the items of these widths take in a row of `avail` px with `gap` px between them (at least one). */
+export function rowsFor(widths, avail, gap = 8) {
+  let rows = 1;
+  let used = 0;
+  for (const w of widths) {
+    if (used && used + gap + w > avail) { rows += 1; used = w; } else used += (used ? gap : 0) + w;
+  }
+  return rows;
+}
+
 /** A pitch of 72 on very wide plate areas (docs 3.1). */
 export const cellFor = (areaWidth) => (areaWidth >= 1300 ? 72 : CELL);
 
@@ -61,14 +71,16 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
     const plateW = COMB_W + cols * cell + FRAME * 2;
     const topEdge = i.top + 6;
     const lampsH = spec.free ? BTN_SMALL : MIN_TAP;
-    const stack = lampsH + 6 + plateH + 6 + BTN;
+    // when a follower's numbered mark stands over the plate, the row above it keeps 8 px more clear of the number
+    const gapAbove = spec.marks ? 14 : 6;
+    const stack = lampsH + gapAbove + plateH + 6 + BTN;
     const avail = height - i.top - i.bottom - 12;
     const extra = Math.max(0, avail - stack);
     const y0 = topEdge + extra / 2;
     // The plate and its controls sit together, centred in the area right of the left column.
     const px = areaX + Math.max(0, (areaW - plateW) / 2);
     L.lamps = box(areaX, y0, areaW, lampsH);
-    L.plate = box(px, y0 + lampsH + 6, plateW, plateH);
+    L.plate = box(px, y0 + lampsH + gapAbove, plateW, plateH);
     const cy = L.plate.y + plateH + 6;
     // beats that do not fit are reached with Earlier and Later (two squares in this row), not with a bead too small to hold
     const pan = n > cols;
@@ -151,9 +163,11 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   const lampsHFull = spec.free ? BTN_SMALL : MIN_TAP;
   // on a phone one or two tags are 64 px high; three or more (up to five in puzzle 5.3) are drawn tight: three to a row, 48 px high (they only show a state)
   const tight = compact && !spec.free && lampCount > 2;
-  const lampRows = compact ? Math.max(spec.free ? 2 : 1, Math.ceil(lampCount / (tight ? 3 : 2))) : 1;
+  // the lamps (or the free tools) wrap onto a second row when they are wider than the window
+  const lampRows = compact ? Math.max(spec.free ? 2 : 1, Math.ceil(lampCount / (tight ? 3 : 2))) : rowsFor(spec.lampWidths || [], width - i.left - i.right - 24, spec.free ? 10 : 8);
+  L.lampRows = lampRows;
   const lampsH = tight ? 48 : lampsHFull;
-  L.lamps = box(i.left + 12, yCursor - 8 - lampsH * lampRows - (lampRows - 1) * 6, width - i.left - i.right - 24, lampsH * lampRows + (lampRows - 1) * 6);
+  L.lamps = box(i.left + 12, yCursor - (spec.marks ? 14 : 8) - lampsH * lampRows - (lampRows - 1) * 6, width - i.left - i.right - 24, lampsH * lampRows + (lampRows - 1) * 6);
   const ribbonH = compact ? (tight ? 84 : 96) : 72;
   L.ribbon = box(i.left + 12, L.lamps.y - 4 - ribbonH, width - i.left - i.right - 24, ribbonH);
   const bandTop = i.top;
