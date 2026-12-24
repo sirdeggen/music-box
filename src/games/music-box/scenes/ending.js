@@ -6,7 +6,7 @@ import { cue } from '../sound.js';
 import { playTune, colsOfPins } from '../tune.js';
 import { angleDelta, moveByAngle, pointerAngle } from '../sweep.js';
 import { el, pill, place, placeBottom, sq } from '../ui.js';
-import { endingLayout, visibleFriends } from './ending-layout.js';
+import { endingLayout, moonFor, visibleFriends } from './ending-layout.js';
 import { createStage, figureBox } from './stage.js';
 
 const LINES_SEQ = ['5.fin1', '5.fin2', '5.fin3', '5.fin4', '5.fin5', '5.fin6', '5.fin7', '5.fin8'];
@@ -43,13 +43,9 @@ export function mount(ctx) {
     const land = w > h;
     const L = endingLayout(w, h, insets, i);
     const { ps, ry, ground, ribbonH } = L;
-    // the camera starts 12 % closer, from the feet: the moon is set so that it is whole and clear of Home even then
-    const k = 1.12;
-    const cr = Math.min(100, Math.min(w, h) * 0.11);
-    const oy = h - ground;
-    const sy = insets.top + 14 + cr * k;
-    const sx = Math.max(w * 0.3, insets.left + 12 + 72 + 14 + cr * k);
-    stage.draw(w, h, { floor: 0.9, moon: { x: w / 2 + (sx - w / 2) / k, y: oy - (oy - sy) / k, r: cr } });
+    // the camera starts closer, from the feet: the moon is set so that it is whole and clear of Home even then
+    const moon = moonFor(w, h, insets, ground);
+    stage.draw(w, h, { floor: 0.9, moon: { x: moon.x, y: moon.y, r: moon.r } });
     // the art element was moved into the camera layer: put the fresh svg there
     const art = root.querySelector('.art');
     if (art.parentNode !== cam) cam.prepend(art);

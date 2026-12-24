@@ -56,3 +56,20 @@ export function endingLayout(w, h, insets = {}, line = 7) {
 
 /** The friends who are on stage at a given finale line (a friend appears with the line that names them). */
 export const visibleFriends = (layout, line) => layout.friends.filter((f) => line >= (f.side === 'left' ? 4 : 5));
+
+/** The camera starts this much closer, from the figures' feet (the CSS `.cam` scale). */
+export const CAM_ZOOM = 1.12;
+
+/**
+ * Where the moon is drawn so that, seen through the closer camera, it is whole, below the top edge and clear of the Home button.
+ * `ground` is the distance from the window's bottom to the figures' feet (the camera's origin). `seen` is where it appears.
+ */
+export function moonFor(w, h, insets = {}, ground = 0) {
+  const i = { top: insets.top || 0, left: insets.left || 0 };
+  const k = CAM_ZOOM;
+  const r = Math.min(100, Math.min(w, h) * 0.11);
+  const oy = h - ground;
+  const sy = i.top + 14 + r * k;
+  const sx = Math.max(w * 0.3, i.left + 12 + 72 + 14 + r * k);
+  return { x: w / 2 + (sx - w / 2) / k, y: oy - (oy - sy) / k, r, seen: { x: sx, y: sy, r: r * k } };
+}

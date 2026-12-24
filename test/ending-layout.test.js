@@ -48,3 +48,18 @@ test('the friends arrive with the lines which name them', () => {
   const lk = L.friends.find((f) => f.who === 'luke'); const tr = L.friends.find((f) => f.who === 'tristan');
   assert.ok(tr.x > lk.x && tr.x - lk.x < 130);
 });
+
+import { moonFor } from '../src/games/music-box/scenes/ending-layout.js';
+
+for (const [w, h] of SHAPES) for (const ins of insetsFor(w, h)) {
+  test(`finale ${w}x${h} (insets ${ins.top}/${ins.right}/${ins.bottom}/${ins.left}): the moon is whole and clear of Home through the closer camera`, () => {
+    const L = endingLayout(w, h, ins, 0);
+    const m = moonFor(w, h, ins, L.ground).seen;
+    assert.ok(m.y - m.r >= ins.top + 8, `the moon's top is ${Math.round(m.y - m.r)}, under the edge`);
+    assert.ok(m.x - m.r >= ins.left && m.x + m.r <= w - ins.right, 'the moon is inside the sides');
+    const home = { x: ins.left + 12, y: ins.top + 12, w: 72, h: 72 };
+    const nx = Math.max(home.x, Math.min(m.x, home.x + home.w));
+    const ny = Math.max(home.y, Math.min(m.y, home.y + home.h));
+    assert.ok(Math.hypot(nx - m.x, ny - m.y) >= m.r, 'the Home button is not on the moon');
+  });
+}
