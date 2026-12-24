@@ -303,10 +303,10 @@ export function storyShelfPlan({ innerW, cabHMax, count, sizeW, nMine = 0, minW 
  * under the shelves on a tall one. The plan with the fewest pages wins, then the largest boxes.
  * @returns {{ rows:number, sw:number, perRow:number, perPage:number, pages:number, arrows:'none'|'sides'|'bottom' }}
  */
-export function pagedShelfPlan({ innerW, hAvail, total, rowsMax = 1, gap = 10, arrow = 60, minW = 60, maxW = 110, extra = 70, sideArrows = true }) {
+export function pagedShelfPlan({ innerW, hAvail, total, rowsMax = 1, gap = 10, arrow = 60, minW = 60, maxW = 110, extra = 70, sideArrows = true, bottomBand = arrow + 8 }) {
   const count = Math.max(1, total);
   const plan = (rows, arrows) => {
-    const h = arrows === 'bottom' ? hAvail - (arrow + 8) : hAvail;
+    const h = arrows === 'bottom' ? hAvail - bottomBand : hAvail;
     const sw = Math.min(maxW, Math.floor(((h / rows - extra) * 110) / 150));
     if (sw < minW) return null;
     const room = arrows === 'sides' ? innerW - 2 * (arrow + gap) : innerW;

@@ -127,7 +127,8 @@ export function mount(ctx, params) {
     const shortCab = land && h < 520;
     const tallPhone = !land && phone;
     const totalBoxes = boxes.length + save.boxes.length;
-    const sp = shortCab || tallPhone ? pagedShelfPlan({ innerW: innerW - 8, hAvail: cabHMax - 40 - (tiles.length ? 84 : 20), total: totalBoxes, rowsMax: shortCab ? 1 : 3, sideArrows: shortCab }) : null;
+    // the arrows stand in the band at the cabinet's foot (84 px, where Orlo's drawer stands too), so the shelves above it have the rest
+    const sp = shortCab || tallPhone ? pagedShelfPlan({ innerW: innerW - 8, hAvail: cabHMax - 40 - 84, total: totalBoxes, rowsMax: shortCab ? 2 : 3, sideArrows: false, bottomBand: 0 }) : null;
     const plan = sp ? { rows: sp.rows, perRow: sp.perRow, sw: sp.sw } : storyShelfPlan({ innerW, cabHMax, count: boxes.length, sizeW, nMine, minW: phone ? 70 : 72 });
     const storyRows = plan.rows;
     const ns = plan.perRow;
@@ -208,7 +209,9 @@ export function mount(ctx, params) {
       d.innerHTML = `<span class="pull"></span>${['a', 'b', 'c', 'd'].map((t) => `<i class="dbead${tiles.includes(t) ? ' on' : ''}"></i>`).join('')}`;
       press(ctx, d, () => openDrawer());
       drawerEl.append(d);
-      drawerEl.style.cssText = `position:absolute;left:${cw * 0.25}px;right:${cw * 0.25}px;bottom:16px;height:64px`;
+      // the drawer leaves the cabinet's two foot corners to the page arrows
+      const dm = Math.max(cw * 0.25, sp && sp.arrows === 'bottom' ? 84 : 0);
+      drawerEl.style.cssText = `position:absolute;left:${dm}px;right:${dm}px;bottom:16px;height:64px`;
       cab.append(drawerEl);
     }
     // the row of three equal buttons
