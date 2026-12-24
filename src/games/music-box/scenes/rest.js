@@ -97,14 +97,16 @@ export function mount(ctx, params) {
     const btnH = 84;
     // a phone on its side has no height for a row of buttons under the cabinet: they stand in a column at the right instead
     const side = isRest && land && h < 500;
-    const colW = 224;
+    // on a phone on its side the line goes to the left column (under Home, Back and Hear) and the cabinet takes the whole height
+    const sh = land && h < 520;
+    const colW = sh ? 190 : 224;
     const rowH = isRest && !side ? btnH + 14 : 0;
-    const ribbonH = 76;
+    const ribbonH = sh ? 0 : 76;
     const top = insets.top + 12;
     const phone = w < 560;
     // Audrey stands outside the cabinet: in the left strip when the screen is wide, in a band below it when it is tall
     const ahA = land ? Math.min(h * 0.4, 320) : phone ? h * 0.2 : h * 0.26;
-    const sideW = land ? Math.round(ahA * 0.6 + 36) : 0;
+    const sideW = land ? (sh ? 202 : Math.round(ahA * 0.6 + 36)) : 0;
     const cwMax = land ? Math.min(w - insets.left - insets.right - 24 - sideW - (side ? colW : 0), w * 0.8) : Math.min(w - insets.left - insets.right - 24, w * 0.94);
     // a cabinet holds what she has made, so it is only as wide as that: one box stands large in a small cabinet
     const seats = Math.max(1, Math.min(boxes.length, 4));
@@ -112,10 +114,11 @@ export function mount(ctx, params) {
     const cw = save.boxes.length > 3 || boxes.length > (land ? 4 : 3) ? cwMax : Math.min(cwMax, seats * (sizeW + 28) + 84);
     const cx = land ? w - insets.right - 12 - (side ? colW : 0) - (cwMax - cw) / 2 - cw : (w - cw) / 2;
     const band = land ? 0 : Math.round(ahA * 0.78);
-    const ch2 = h - top - insets.bottom - rowH - ribbonH - 28 - band;
+    const ch2 = sh ? h - top - insets.bottom - 36 : h - top - insets.bottom - rowH - ribbonH - 28 - band;
+    const gapTop = sh ? 34 : 80;
     // standing, the crown of the cabinet keeps clear of Home and Back by a finger's width
-    const lift = land ? 0 : 18;
-    const cabHMax = ch2 - 70 - lift;
+    const lift = !land && phone ? 18 : 0;
+    const cabHMax = sh ? ch2 - gapTop + 10 : ch2 - 70 - lift;
     const innerW = cw - 56;
     const perRow = land ? 6 : 4;
     const nMine = Math.ceil(save.boxes.length / perRow);
@@ -135,7 +138,7 @@ export function mount(ctx, params) {
     const shelfH = (width) => (width * 150) / 110 + PLINTH + 34;
     const needed = 40 + storyRows * shelfH(sw) + (sp ? 0 : nMine * shelfH(mw)) + (tiles.length || (sp && sp.pages > 1 && sp.arrows === 'bottom') ? 84 : 20);
     const cabH = Math.round(Math.min(cabHMax, Math.max(needed, 300)));
-    cab.style.cssText = `left:${cx}px;top:${top + 80 + lift + Math.round((cabHMax - cabH) / 2)}px;width:${cw}px;height:${cabH}px`;
+    cab.style.cssText = `left:${cx}px;top:${top + gapTop + lift + Math.round((cabHMax - cabH) / 2)}px;width:${cw}px;height:${cabH}px`;
     cab.innerHTML = '';
     const frame = el('div', 'cabframe');
     frame.innerHTML = `<svg class="cabsvg" viewBox="0 0 ${cw} ${cabH}" width="${cw}" height="${cabH}" aria-hidden="true" style="overflow:visible"><defs><linearGradient id="cabin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F0FA"/><stop offset=".55" stop-color="#D5D9F3"/><stop offset="1" stop-color="#B7BEEA"/></linearGradient><linearGradient id="cabglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.lamp}" stop-opacity=".5"/><stop offset=".5" stop-color="${C.lamp}" stop-opacity=".1"/><stop offset="1" stop-color="${C.lav}" stop-opacity=".12"/></linearGradient><radialGradient id="cabwin" cx=".5" cy=".2" r=".6"><stop offset="0" stop-color="${C.frost}" stop-opacity=".5"/><stop offset="1" stop-color="${C.frost}" stop-opacity="0"/></radialGradient></defs><rect x="1" y="1" width="${cw - 2}" height="${cabH - 2}" rx="30" fill="url(#g-porc)" stroke="${C.silver}" stroke-width="1.6"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabin)"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabglow)"/><rect x="14" y="14" width="${cw - 28}" height="${cabH - 28}" rx="20" fill="url(#cabwin)"/>${cabinetTrim(cw, cabH)}${crackleSvg(cw, cabH, 11, 0.16)}<path d="M26 22 H${cw - 26}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></svg>`;
@@ -220,20 +223,35 @@ export function mount(ctx, params) {
       row.style.cssText = `left:${(w - (bw * items.length + 14 * (items.length - 1))) / 2}px;top:${h - insets.bottom - 14 - btnH}px;width:${bw * items.length + 14 * (items.length - 1)}px;height:${btnH}px`;
       items.forEach((b) => { b.style.position = 'relative'; b.style.width = `${bw}px`; b.style.minWidth = '0'; b.style.height = '84px'; b.style.padding = '0 12px'; });
     }
-    place(lookBack, { x: (w - 160) / 2, y: h - insets.bottom - 14 - 72, w: 160 });
     const ry = isRest && !side ? h - insets.bottom - 14 - btnH - 10 - ribbonH : h - insets.bottom - 14 - ribbonH;
-    placeBottom(ribbon.el, { x: insets.left + 96, bottom: h - (ry + ribbonH), w: w - insets.left - insets.right - 108, minH: ribbonH });
+    ribbon.el.classList.toggle('short', sh);
+    if (sh) {
+      const L0 = insets.left + 8;
+      const T0 = insets.top + 8;
+      place(home, { x: L0, y: T0, w: 60, h: 60 });
+      place(back, { x: L0 + 66, y: T0, w: 60, h: 60 });
+      place(ribbon.speaker, { x: L0 + 132, y: T0, w: 60, h: 60 });
+      place(ribbon.el, { x: L0, y: T0 + 66, w: 192 });
+      Object.assign(ribbon.el.style, { bottom: 'auto', height: 'auto', minHeight: '0', maxHeight: `${h - insets.bottom - 8 - (T0 + 66)}px` });
+      place(lookBack, { x: w - insets.right - 8 - colW, y: T0, w: colW, h: 60 });
+    } else {
+      place(lookBack, { x: (w - 160) / 2, y: h - insets.bottom - 14 - 72, w: 160 });
+      ribbon.el.style.maxHeight = '';
+      placeBottom(ribbon.el, { x: insets.left + 96, bottom: h - (ry + ribbonH), w: w - insets.left - insets.right - 108, minH: ribbonH });
+      place(ribbon.speaker, { x: insets.left + 12, y: ry + 2, w: 72, h: 72 });
+      place(home, { x: insets.left + 12, y: insets.top + 12, w: 72, h: 72 });
+      place(back, { x: insets.left + 96, y: insets.top + 12, w: 72, h: 72 });
+    }
     ribbon.el.classList.add('slim');
-    place(ribbon.speaker, { x: insets.left + 12, y: ry + 2 });
-    place(home, { x: insets.left + 12, y: insets.top + 12 });
-    place(back, { x: insets.left + 96, y: insets.top + 12 });
+    ribbon.fit();
+    audrey.style.display = sh ? 'none' : '';
     // Audrey at the lower left corner, Wren on the cabinet's edge
     audrey.innerHTML = '';
     const ah = ahA;
     const af = figureBox(personSvg('audrey', { pose: boxes.length ? 'glad' : 'idle' }), { x: land ? insets.left + 12 + (sideW - 12) / 2 : insets.left + ah * 0.35 + 8, bottom: h - ry + 14, h: ah });
     audrey.append(af);
     if (!audrey.parentNode) root.append(audrey);
-    wren.style.cssText = `position:absolute;left:${cx + cw - 110}px;top:${top + 80 + lift - 52}px;width:78px;height:70px;z-index:3`;
+    wren.style.cssText = `position:absolute;left:${cx + cw - 110}px;top:${top + gapTop + lift - 52}px;width:78px;height:70px;z-index:3`;
     if (!wren.parentNode) root.append(wren);
   }
   const railEl = () => { const r = el('div', 'shrail'); return r; };

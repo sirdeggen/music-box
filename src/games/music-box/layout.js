@@ -327,8 +327,13 @@ export function pagedShelfPlan({ innerW, hAvail, total, rowsMax = 1, gap = 10, a
   }
   // no size is comfortable: the smallest box that is still a finger wide, on as many shelves as there are
   if (best) return best;
-  const pages = Math.ceil(count / rowsMax);
-  return { rows: rowsMax, sw: minW, perRow: 1, perPage: rowsMax, pages, arrows: pages === 1 ? 'none' : sideArrows ? 'sides' : 'bottom' };
+  // no size is comfortable: the smallest box that is still a finger wide, as many to a row as fit, on as many shelves as there are
+  const fitsAll = count <= Math.max(1, Math.floor((innerW + gap) / (minW + gap))) * rowsMax;
+  const arrows = fitsAll ? 'none' : sideArrows ? 'sides' : 'bottom';
+  const room = arrows === 'sides' ? innerW - 2 * (arrow + gap) : innerW;
+  const perRow = Math.max(1, Math.floor((room + gap) / (minW + gap)));
+  const perPage = perRow * rowsMax;
+  return { rows: rowsMax, sw: minW, perRow, perPage, pages: Math.ceil(count / perPage), arrows: Math.ceil(count / perPage) === 1 ? 'none' : arrows };
 }
 
 /**

@@ -149,11 +149,13 @@ import { pagedShelfPlan } from '../src/games/music-box/layout.js';
 
 test('a cabinet pages its boxes: every box is a finger wide, and the arrows are only there when there is a second page', () => {
   // a phone on its side: one shelf, arrows at its ends
-  for (const [innerW, hAvail] of [[430, 120], [520, 150], [240, 120], [700, 200]]) for (const total of [1, 3, 4, 7, 8, 15]) {
+  for (const [innerW, hAvail] of [[430, 120], [520, 150], [240, 120], [700, 200], [430, 194], [220, 194]]) for (const total of [1, 3, 4, 7, 8, 15]) {
     const p = pagedShelfPlan({ innerW, hAvail, total, rowsMax: 1, sideArrows: true });
     assert.ok(p.sw >= 60 && p.sw <= 110, `box of ${p.sw}`);
     assert.equal(p.arrows === 'none', p.pages === 1, 'arrows exactly when there are pages');
     assert.ok(p.perPage * p.pages >= total, 'every box has a page');
+    // a row is filled with boxes, not one box to a page, when the width has room for several (the plan was degenerate once)
+    assert.ok(p.perRow >= Math.min(total, (p.arrows === 'sides' ? innerW - 140 : innerW) >= 130 ? 2 : 1), `a row of ${p.perRow} for ${total} boxes in ${innerW} px`);
     const used = p.arrows === 'sides' ? innerW - 2 * 70 : innerW;
     assert.ok(p.perRow * p.sw + (p.perRow - 1) * 10 <= Math.max(used, p.sw), `a row of ${p.perRow} boxes of ${p.sw} fits ${used}`);
   }
