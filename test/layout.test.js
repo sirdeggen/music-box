@@ -166,3 +166,21 @@ test('a cabinet pages its boxes: every box is a finger wide, and the arrows are 
   assert.equal(roomy.pages, 1);
   assert.equal(roomy.sw, 110);
 });
+
+test('beats that do not fit are reached with two big squares, Earlier and Later, never with a bead of 22 px', () => {
+  for (const [w, h, ins] of IPAD_VIEWS) for (const n of [4, 8, 12, 16, 32]) {
+    const L = benchLayout(w, h, ins, { n, controls: KEYS, lamps: 5 });
+    const keys = L.controls.map((c) => c.key);
+    assert.equal(keys.includes('earlier') && keys.includes('later'), n > L.W, `${w}x${h} n=${n}`);
+    assert.equal(L.timeArrows, n > L.W);
+    for (const c of L.controls.filter((x) => x.key === 'earlier' || x.key === 'later')) {
+      assert.ok(c.s >= 72, 'a finger wide');
+      assert.ok(inside(asBox(c), w, h, ins), `${c.key} inside the window`);
+      // the crank stands clear of them
+      const cr = L.crank;
+      const nearX = Math.max(c.x, Math.min(cr.cx, c.x + c.s));
+      const nearY = Math.max(c.y, Math.min(cr.cy, c.y + c.s));
+      assert.ok(Math.hypot(nearX - cr.cx, nearY - cr.cy) >= cr.r - 1, `${w}x${h}: the crank is on ${c.key}`);
+    }
+  }
+});

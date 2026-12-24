@@ -464,7 +464,7 @@ export function createBoard(ctx, cfg) {
 
   // --- the pan bead ------------------------------------------------------------
   function updatePan() {
-    const need = n() > state.W && !state.L?.short;
+    const need = n() > state.W && !state.L?.timeArrows;
     pan.hidden = !need;
     if (!need) return;
     const w = state.W * state.cell;

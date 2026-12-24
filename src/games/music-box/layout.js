@@ -70,14 +70,21 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
     L.lamps = box(areaX, y0, areaW, lampsH);
     L.plate = box(px, y0 + lampsH + 6, plateW, plateH);
     const cy = L.plate.y + plateH + 6;
-    const items = [...keys, 'play'];
-    const total = items.length * BTN + (items.length - 1) * GAP;
+    // beats that do not fit are reached with Earlier and Later (two squares in this row), not with a bead too small to hold
+    const pan = n > cols;
+    L.timeArrows = pan;
+    const items = [...keys, ...(pan ? ['earlier', 'later'] : []), 'play'];
+    // when the row is too long for the full size, the squares are 72 px and Play stays 84
+    const small = items.length * BTN + (items.length - 1) * GAP > areaW ? BTN_SMALL : BTN;
+    const sizeOf = (key) => (key === 'play' ? BTN : small);
+    const total = items.reduce((t, k) => t + sizeOf(k), 0) + (items.length - 1) * GAP;
     const rowW = Math.max(plateW, Math.min(areaW, total));
     let cx = areaX + Math.max(0, (areaW - Math.min(total, areaW)) / 2);
-    const gap = total > areaW ? (areaW - items.length * BTN) / (items.length - 1) : GAP;
+    const gap = total > areaW ? (areaW - items.reduce((t, k) => t + sizeOf(k), 0)) / (items.length - 1) : GAP;
     L.controls = [];
     for (const key of items) {
-      const c = { key, x: cx, y: cy, s: BTN };
+      const sz = sizeOf(key);
+      const c = { key, x: cx, y: cy + (BTN - sz) / 2, s: sz };
       if (key === 'play') L.play = c; else L.controls.push(c);
       cx += BTN + gap;
     }
@@ -85,7 +92,7 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
     L.ribbon = box(left + 12, i.top + 12 + BTN_SMALL + 10, LEFT_COL - 20, 192);
     const colBottom = height - i.bottom;
     // The crank is part of the machine: it stands to the right of the buttons when there is room.
-    const lastX = Math.max(...L.controls.map((c) => c.x), L.play.x) + BTN;
+    const lastX = Math.max(...L.controls.map((c) => c.x + c.s), L.play.x + BTN);
     const cr = 52;
     const roomR = width - i.right - lastX;
     const beside = roomR >= cr * 2 + 40;
@@ -170,6 +177,14 @@ export function benchLayout(width, height, insets = {}, spec = {}) {
   const crankX = L.friend ? (L.friend.x + L.friend.w + (L.globe.cx - globeD / 2)) / 2 : L.audrey.x + aW + 70;
   L.crank = compact ? { cx: -200, cy: -200, r: 40, hidden: true } : { cx: Math.min(crankX, L.globe.cx - globeD / 2 - 54), cy: L.ribbon.y - 4 - 52, r: 46 };
   L.play = L.playInRow || { key: 'play', x: width - i.right - 12 - BTN, y: Math.min(L.ribbon.y - 8 - BTN, L.globe.cy + globeD / 2 + 8), s: BTN };
+  // beats that do not fit are reached with Earlier and Later, two squares beside Play, and the crank stands clear of them
+  L.timeArrows = n > cols;
+  if (!compact && L.timeArrows) {
+    const as = BTN_SMALL;
+    const ay = L.play.y + (BTN - as) / 2;
+    L.controls.push({ key: 'later', x: L.play.x - GAP - as, y: ay, s: as }, { key: 'earlier', x: L.play.x - 2 * (GAP + as), y: ay, s: as });
+    L.crank.cx = Math.min(L.crank.cx, L.play.x - 2 * (GAP + as) - 8 - L.crank.r);
+  }
   // a phone with many tags and buttons squeezes the plate (cells down to 36 px) rather than lose the ribbon over the top edge
   if (compact && L.ribbon.y < i.top + 84 && cell > 36) return benchLayout(width, height, insets, { ...spec, cell: cell - 4 });
   L.tight = tight;

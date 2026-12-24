@@ -553,8 +553,8 @@
 .bench.short .sq .gearart.g12 { width: 32px; height: 32px; }
 .bench.short .sq .gearart.g8 { width: 26px; height: 26px; margin: 3px 0 0; }
 .bench.short .sq .dishart { width: 40px; height: 24px; margin-bottom: -3px; }
-.bench.short .sq.edge { opacity: .6; }
-.bench.short .sq.more::after { content: ''; position: absolute; right: 6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #E3A59B; box-shadow: 0 0 0 2px #fff, 0 0 8px rgba(255, 201, 138, .95); pointer-events: none; }
+.bench .sq.edge { opacity: .6; }
+.bench .sq.more::after { content: ''; position: absolute; right: 6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #E3A59B; box-shadow: 0 0 0 2px #fff, 0 0 8px rgba(255, 201, 138, .95); pointer-events: none; }
 .bench.short .pill { padding: 0 14px 0 12px; gap: 8px; }
 .bench.short .pill .lb { font-size: 20px; }
 .bench.short .ribbon { padding: 8px 10px 8px 12px; border-radius: 18px; }
@@ -629,8 +629,8 @@
 .bench.short .sq .gearart.g12 { width: 32px; height: 32px; }
 .bench.short .sq .gearart.g8 { width: 26px; height: 26px; margin: 3px 0 0; }
 .bench.short .sq .dishart { width: 40px; height: 24px; margin-bottom: -3px; }
-.bench.short .sq.edge { opacity: .6; }
-.bench.short .sq.more::after { content: ''; position: absolute; right: 6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #E3A59B; box-shadow: 0 0 0 2px #fff, 0 0 8px rgba(255, 201, 138, .95); pointer-events: none; }
+.bench .sq.edge { opacity: .6; }
+.bench .sq.more::after { content: ''; position: absolute; right: 6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #E3A59B; box-shadow: 0 0 0 2px #fff, 0 0 8px rgba(255, 201, 138, .95); pointer-events: none; }
 .bench.short .pill { padding: 0 14px 0 12px; gap: 8px; }
 .bench.short .pill .lb { font-size: 20px; }
 .bench.short .ribbon { padding: 8px 10px 8px 12px; border-radius: 18px; }

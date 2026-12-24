@@ -332,7 +332,7 @@ export function mountBench(ctx, params) {
   }
   /** Higher/Lower and Earlier/Later glow a little dot when something she has made (or a dimple) is out of sight in that direction. */
   function updateArrows() {
-    if (!L || !L.short) return;
+    if (!L || !(ctl.earlier || ctl.higher)) return;
     const cols = columns();
     const hidden = { higher: false, lower: false, earlier: false, later: false };
     const base = rowBase();
