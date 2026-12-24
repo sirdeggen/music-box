@@ -72,11 +72,12 @@ for (const [w, h] of SHAPES.filter(([a, b]) => isShortLand(a, b, NONE))) {
 test('the window of rows is the lowest rows, the notes keep their order, and a puzzle that never goes high asks for no sliding', () => {
   const by = Object.fromEntries(PUZZLES.filter((p) => !p.tiles).map((p) => [p.id, rowsNeeded(p)]));
   assert.equal(by['1.1'], 5);
+  assert.equal(by['1.4'], 8, 'a hummed tune may be pinned anywhere');
   assert.equal(by['1.2'], 4);
   assert.equal(by['2.1'], 3);
   assert.equal(by['3.1'], 6);
   for (const id of ['2.2', '2.4', '3.2', '3.3', '3.4', '4.2', '4.3', '5.2', '5.3']) assert.equal(by[id], 8, id);
-  for (const id of ['1.1', '1.2', '1.3', '1.4', '2.1', '2.3', '3.1', '4.1']) {
+  for (const id of ['1.1', '1.2', '1.3', '2.1', '2.3', '3.1', '4.1']) {
     const L = shortBench(667, 375, NONE, { n: PUZZLES.find((p) => p.id === id).n, keys: puzzleKeys(META[id].ui), lamps: 1, need: by[id], rowsTotal: 8 });
     assert.ok(!L.controls.some((c) => c.key === 'higher'), id);
   }

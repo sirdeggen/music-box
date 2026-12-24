@@ -43,7 +43,8 @@ export function puzzleKeys(ui = []) {
 
 /** How many rows from the bottom a story puzzle can ask for: dimples and locked pins reach only what they show, every other puzzle may use all eight. */
 export function rowsNeeded(P) {
-  if (P.tiles) return 8;
+  // a tune played by ear (a hum) may be pinned anywhere she likes: every row stays within reach
+  if (P.tiles || P.hum) return 8;
   const target = P.rules.length === 1 && P.rules[0].k === 'fill' ? P.rules[0].target : P.locked === true ? P.preset : null;
   if (!target) return 8;
   const rows = [...target, ...(P.preset || [])].filter((r) => r !== null && r !== undefined);
